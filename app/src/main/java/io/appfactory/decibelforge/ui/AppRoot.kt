@@ -18,10 +18,13 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -41,6 +44,7 @@ import io.appfactory.decibelforge.ui.screens.rta.RtaScreen
 import io.appfactory.decibelforge.ui.screens.settings.SettingsScreen
 import io.appfactory.decibelforge.ui.screens.settings.SettingsViewModel
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AppRoot(modifier: Modifier = Modifier, container: AppContainer? = null, requestedRoute: String? = null) {
     val context = LocalContext.current
@@ -78,7 +82,7 @@ fun AppRoot(modifier: Modifier = Modifier, container: AppContainer? = null, requ
     }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
         contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
             if (isCompact) {

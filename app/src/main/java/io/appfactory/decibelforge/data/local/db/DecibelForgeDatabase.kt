@@ -20,18 +20,12 @@ abstract class DecibelForgeDatabase : RoomDatabase() {
     abstract fun acousticSessionDao(): AcousticSessionDao
 
     companion object {
-        @Volatile
-        private var instance: DecibelForgeDatabase? = null
-
-        fun getInstance(context: Context): DecibelForgeDatabase = instance ?: synchronized(this) {
-            instance ?: Room
-                .databaseBuilder(
-                    context.applicationContext,
-                    DecibelForgeDatabase::class.java,
-                    "decibel_forge.db",
-                ).fallbackToDestructiveMigration()
-                .build()
-                .also { instance = it }
-        }
+        fun create(context: Context): DecibelForgeDatabase = Room
+            .databaseBuilder(
+                context.applicationContext,
+                DecibelForgeDatabase::class.java,
+                "decibel_forge.db",
+            ).fallbackToDestructiveMigration()
+            .build()
     }
 }

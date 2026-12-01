@@ -1,0 +1,32 @@
+appId: io.appfactory.decibelforge
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "nav_rta"
+- assertVisible:
+    id: "rta_canvas"
+- assertVisible:
+    id: "calibration_readout"
+    text: "+0.0 dB"
+- takeScreenshot: "03-rta-spectrum"
+- scrollUntilVisible:
+    element:
+      id: "cal_plus_btn"
+    direction: DOWN
+- tapOn:
+    id: "cal_plus_btn"
+- assertVisible:
+    id: "calibration_readout"
+    text: "+0.5 dB"
+- scrollUntilVisible:
+    element:
+      id: "profile_CALIBRATION_TONE_1KHZ"
+    direction: DOWN
+- tapOn:
+    id: "profile_CALIBRATION_TONE_1KHZ"
+- takeScreenshot: "04-rta-calibration-1khz"
+- tapOn:
+    id: "nav_meter"
+- assertVisible:
+    id: "meter_db_readout"

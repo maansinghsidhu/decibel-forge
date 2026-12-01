@@ -137,6 +137,23 @@ class LiveAcousticMonitor(
                         stopAndSaveSession()
                     }
                 }
+                launch {
+                    entitlementRepository.tier.collect { currentTier ->
+                        if (currentTier != AppTier.PRO && activeLogBuffer != null) {
+                            activeLogBuffer = null
+                            LoggingNotificationBridge.update(LiveLoggingNotificationState(active = false))
+                            AcousticLoggingService.stop(appContext)
+                            _state.update {
+                                it.copy(
+                                    isLogging = false,
+                                    loggingElapsedSec = 0,
+                                    loggingExceedanceCount = 0,
+                                    statusNotice = "Pro Preview disabled — active log stopped",
+                                )
+                            }
+                        }
+                    }
+                }
             }
     }
 

@@ -76,6 +76,14 @@ fun LogsScreen(viewModel: LogsViewModel, onOpenSettings: () -> Unit, modifier: M
             TierBadgePill(tier = state.tier)
         }
 
+        if (!state.statusMessage.isNullOrBlank() && state.lastExport == null) {
+            Text(
+                text = state.statusMessage.orEmpty(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
+
         if (state.sessions.isEmpty()) {
             InstrumentCard {
                 Text(

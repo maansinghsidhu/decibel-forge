@@ -253,9 +253,10 @@ private fun MeterDialCard(
                     selected = state.preferences.weighting == w,
                     onClick = { onWeightingChange(w) },
                     shape = SegmentedButtonDefaults.itemShape(idx, FrequencyWeighting.entries.size),
+                    icon = {},
                     modifier = Modifier.testTag("weighting_${w.name}"),
                 ) {
-                    Text(w.unitLabel, style = MaterialTheme.typography.labelLarge)
+                    Text(w.unitLabel, style = MaterialTheme.typography.labelLarge, maxLines = 1)
                 }
             }
         }
