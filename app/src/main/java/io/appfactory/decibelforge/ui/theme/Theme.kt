@@ -11,25 +11,74 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
-// Replace these starter tokens with your bespoke palette from docs/DESIGN_IDENTITY.md
 private val LightColors =
     lightColorScheme(
-        primary = Color(0xFF1F5E5B),
-        onPrimary = Color(0xFFFFFFFF),
-        surface = Color(0xFFFBF9F5),
-        onSurface = Color(0xFF191C1B),
+        primary = LightSafetyOrange,
+        onPrimary = Color.White,
+        primaryContainer = LightSafetyOrangeContainer,
+        onPrimaryContainer = LightOnSafetyOrangeContainer,
+        secondary = LightAmber,
+        onSecondary = Color.White,
+        secondaryContainer = LightAmberContainer,
+        onSecondaryContainer = LightOnAmberContainer,
+        tertiary = LightSafeEmerald,
+        onTertiary = Color.White,
+        tertiaryContainer = LightSafeEmeraldContainer,
+        onTertiaryContainer = LightOnSafeEmeraldContainer,
+        error = LightAlertRed,
+        onError = Color.White,
+        errorContainer = LightAlertRedContainer,
+        onErrorContainer = LightOnAlertRedContainer,
+        background = LightBackground,
+        onBackground = LightOnSurface,
+        surface = LightBackground,
+        onSurface = LightOnSurface,
+        surfaceVariant = LightSurfaceVariant,
+        onSurfaceVariant = LightOnSurfaceVariant,
+        surfaceContainerLowest = Color.White,
+        surfaceContainerLow = LightSurfaceContainerLow,
+        surfaceContainer = LightSurfaceContainer,
+        surfaceContainerHigh = LightSurfaceContainerHigh,
+        surfaceContainerHighest = LightSurfaceVariant,
+        outline = LightOutline,
+        outlineVariant = LightOutlineVariant,
     )
 
 private val DarkColors =
     darkColorScheme(
-        primary = Color(0xFF7FD5CE),
-        onPrimary = Color(0xFF003734),
-        surface = Color(0xFF111413),
-        onSurface = Color(0xFFE1E3E1),
+        primary = SafetyOrange,
+        onPrimary = DarkBackground,
+        primaryContainer = SafetyOrangeDarkContainer,
+        onPrimaryContainer = SafetyOrangeOnDarkContainer,
+        secondary = PhosphorAmber,
+        onSecondary = DarkBackground,
+        secondaryContainer = PhosphorAmberDarkContainer,
+        onSecondaryContainer = PhosphorAmberOnDarkContainer,
+        tertiary = SafeEmerald,
+        onTertiary = DarkBackground,
+        tertiaryContainer = SafeEmeraldDarkContainer,
+        onTertiaryContainer = SafeEmeraldOnDarkContainer,
+        error = AlertRed,
+        onError = Color.White,
+        errorContainer = AlertRedDarkContainer,
+        onErrorContainer = AlertRedOnDarkContainer,
+        background = DarkBackground,
+        onBackground = DarkOnSurface,
+        surface = DarkBackground,
+        onSurface = DarkOnSurface,
+        surfaceVariant = DarkSurfaceVariant,
+        onSurfaceVariant = DarkOnSurfaceVariant,
+        surfaceContainerLowest = Color(0xFF0D0F12),
+        surfaceContainerLow = DarkSurfaceContainerLow,
+        surfaceContainer = DarkSurfaceContainer,
+        surfaceContainerHigh = DarkSurfaceContainerHigh,
+        surfaceContainerHighest = DarkSurfaceVariant,
+        outline = DarkOutline,
+        outlineVariant = DarkOutlineVariant,
     )
 
 @Composable
-fun AppFactoryTheme(
+fun DecibelForgeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
@@ -46,6 +95,17 @@ fun AppFactoryTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
+        typography = DecibelTypography,
+        shapes = DecibelShapes,
         content = content,
     )
+}
+
+@Composable
+fun AppFactoryTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    DecibelForgeTheme(darkTheme = darkTheme, dynamicColor = dynamicColor, content = content)
 }

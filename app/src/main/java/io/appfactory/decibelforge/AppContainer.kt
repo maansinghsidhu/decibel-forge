@@ -3,6 +3,7 @@ package io.appfactory.decibelforge
 import android.content.Context
 import io.appfactory.decibelforge.data.audio.AndroidAudioRecordSource
 import io.appfactory.decibelforge.data.audio.AudioCaptureSource
+import io.appfactory.decibelforge.data.audio.LiveAcousticMonitor
 import io.appfactory.decibelforge.data.local.UserPreferencesRepository
 import io.appfactory.decibelforge.data.local.db.DecibelForgeDatabase
 import io.appfactory.decibelforge.data.repository.AcousticSessionRepository
@@ -40,6 +41,16 @@ class AppContainer(context: Context) {
 
     val audioCaptureSource: AudioCaptureSource by lazy {
         AndroidAudioRecordSource(appContext)
+    }
+
+    val liveMonitor: LiveAcousticMonitor by lazy {
+        LiveAcousticMonitor(
+            appContext = appContext,
+            preferencesRepository = userPreferencesRepository,
+            sessionRepository = sessionRepository,
+            entitlementRepository = entitlementRepository,
+            audioCaptureSource = audioCaptureSource,
+        )
     }
 
     val accountAuthRepository: AccountAuthRepository by lazy {

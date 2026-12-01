@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DecibelForge</string>
+    <string name="widget_description">Latest calibrated LAeq, peak SPL, and active mic offset.</string>
+    <string name="qs_tile_label">Instant dB Check</string>
+    <string name="shortcut_meter_short">dB Meter</string>
+    <string name="shortcut_rta_short">1/3-Oct RTA</string>
+    <string name="shortcut_room_short">RT60 Audit</string>
+    <string name="logging_channel_name">Acoustic Dosimetry Logger</string>
 </resources>

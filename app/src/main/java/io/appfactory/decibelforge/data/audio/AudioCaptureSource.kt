@@ -59,9 +59,10 @@ class AndroidAudioRecordSource(
     private val context: Context,
     private val simulator: SimulatedAcousticEngine = SimulatedAcousticEngine(),
 ) : AudioCaptureSource {
-    override fun hasMicrophonePermission(): Boolean =
+    override fun hasMicrophonePermission(): Boolean = runCatching {
         ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
+    }.getOrDefault(false)
 
     override fun observeFrames(
         requestedMode: SignalSourceMode,
