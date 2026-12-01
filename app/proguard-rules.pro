@@ -23,10 +23,27 @@
     static <1>$Companion Companion;
 }
 
-# Room & domain models
+# Domain models & reports
+-keep class io.appfactory.decibelforge.domain.model.** { *; }
+-keep class io.appfactory.decibelforge.domain.engine.SignedAcousticJsonReport { *; }
+
+# Room entities, DAOs, database & type converters
 -keep class * extends androidx.room.RoomDatabase
 -keep @androidx.room.Entity class * { *; }
 -keep @androidx.room.Dao class * { *; }
+-keep class io.appfactory.decibelforge.data.local.db.AcousticConverters { *; }
+-keep class io.appfactory.decibelforge.data.local.db.AcousticSessionWithDetails { *; }
 
-# Coroutines
+# Jetpack Glance AppWidget & Android components
+-keep class io.appfactory.decibelforge.platform.DecibelGlanceWidget { *; }
+-keep class io.appfactory.decibelforge.platform.DecibelGlanceWidgetReceiver { *; }
+-keep class io.appfactory.decibelforge.platform.QuickMeterTileService { *; }
+-keep class io.appfactory.decibelforge.platform.AcousticLoggingService { *; }
+-keep class io.appfactory.decibelforge.platform.PlatformAccountAuthRepository { *; }
+-keep class * extends androidx.glance.appwidget.GlanceAppWidget { *; }
+-keep class * extends androidx.glance.appwidget.GlanceAppWidgetReceiver { *; }
+
+# Coroutines & Play fallback safety
 -dontwarn kotlinx.coroutines.debug.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**

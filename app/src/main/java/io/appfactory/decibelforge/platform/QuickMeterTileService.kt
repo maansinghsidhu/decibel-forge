@@ -5,6 +5,8 @@ import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import androidx.core.service.quicksettings.PendingIntentActivityWrapper
+import androidx.core.service.quicksettings.TileServiceCompat
 import io.appfactory.decibelforge.MainActivity
 
 class QuickMeterTileService : TileService() {
@@ -29,19 +31,15 @@ class QuickMeterTileService : TileService() {
                 putExtra(MainActivity.EXTRA_ROUTE, "meter")
                 putExtra(MainActivity.EXTRA_QUICK_CHECK, true)
             }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val pending =
-                PendingIntent.getActivity(
-                    this,
-                    QUICK_TILE_REQUEST_CODE,
-                    launchIntent,
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                )
-            startActivityAndCollapse(pending)
-        } else {
-            @Suppress("DEPRECATION")
-            startActivityAndCollapse(launchIntent)
-        }
+        val wrapper =
+            PendingIntentActivityWrapper(
+                this,
+                QUICK_TILE_REQUEST_CODE,
+                launchIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT,
+                false,
+            )
+        TileServiceCompat.startActivityAndCollapse(this, wrapper)
     }
 
     companion object {
