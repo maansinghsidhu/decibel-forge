@@ -161,11 +161,15 @@ class LogsViewModel(
             }
 
         val uri =
-            FileProvider.getUriForFile(
-                appContext,
-                "${appContext.packageName}.fileprovider",
-                outFile,
-            )
+            runCatching {
+                FileProvider.getUriForFile(
+                    appContext,
+                    "${appContext.packageName}.fileprovider",
+                    outFile,
+                )
+            }.getOrElse {
+                Uri.fromFile(outFile)
+            }
         return ExportedArtifact(
             format = format,
             fileName = fileName,

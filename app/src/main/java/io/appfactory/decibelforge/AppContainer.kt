@@ -17,19 +17,24 @@ import io.appfactory.decibelforge.platform.PlatformAccountAuthRepository
 /**
  * Lightweight manual dependency container keeping build times fast and flavor boundaries crisp.
  */
-class AppContainer(context: Context) {
+class AppContainer(
+    context: Context,
+    private val databaseOverride: DecibelForgeDatabase? = null,
+    private val entitlementOverride: EntitlementRepository? = null,
+    private val preferencesOverride: UserPreferencesRepository? = null,
+) {
     private val appContext = context.applicationContext
 
     val database: DecibelForgeDatabase by lazy {
-        DecibelForgeDatabase.getInstance(appContext)
+        databaseOverride ?: DecibelForgeDatabase.create(appContext)
     }
 
     val entitlementRepository: EntitlementRepository by lazy {
-        LocalPreviewEntitlementRepository(appContext)
+        entitlementOverride ?: LocalPreviewEntitlementRepository(appContext)
     }
 
     val userPreferencesRepository: UserPreferencesRepository by lazy {
-        UserPreferencesRepository(appContext)
+        preferencesOverride ?: UserPreferencesRepository(appContext)
     }
 
     val sessionRepository: AcousticSessionRepository by lazy {

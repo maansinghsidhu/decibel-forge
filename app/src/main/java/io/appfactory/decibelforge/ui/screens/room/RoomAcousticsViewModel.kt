@@ -70,9 +70,24 @@ class RoomAcousticsViewModel(
         )
 
     fun updateDimension(length: String? = null, width: String? = null, height: String? = null) {
-        length?.let { lengthText.value = it.take(5) }
-        width?.let { widthText.value = it.take(5) }
-        height?.let { heightText.value = it.take(5) }
+        length?.let { lengthText.value = sanitizeDecimal(it) }
+        width?.let { widthText.value = sanitizeDecimal(it) }
+        height?.let { heightText.value = sanitizeDecimal(it) }
+    }
+
+    private fun sanitizeDecimal(raw: String): String {
+        val builder = StringBuilder()
+        var dotSeen = false
+        for (ch in raw) {
+            if (ch.isDigit()) {
+                builder.append(ch)
+            } else if (ch == '.' && !dotSeen) {
+                dotSeen = true
+                builder.append(ch)
+            }
+            if (builder.length >= 5) break
+        }
+        return builder.toString()
     }
 
     fun applyPreset(lengthM: Float, widthM: Float, heightM: Float) {
