@@ -1,0 +1,50 @@
+package io.appfactory.decibelforge
+
+import android.content.Context
+import io.appfactory.decibelforge.data.audio.AndroidAudioRecordSource
+import io.appfactory.decibelforge.data.audio.AudioCaptureSource
+import io.appfactory.decibelforge.data.local.UserPreferencesRepository
+import io.appfactory.decibelforge.data.local.db.DecibelForgeDatabase
+import io.appfactory.decibelforge.data.repository.AcousticSessionRepository
+import io.appfactory.decibelforge.data.repository.RoomAcousticSessionRepository
+import io.appfactory.decibelforge.domain.engine.AcousticMeterEngine
+import io.appfactory.decibelforge.platform.AccountAuthRepository
+import io.appfactory.decibelforge.platform.EntitlementRepository
+import io.appfactory.decibelforge.platform.LocalPreviewEntitlementRepository
+import io.appfactory.decibelforge.platform.PlatformAccountAuthRepository
+
+/**
+ * Lightweight manual dependency container keeping build times fast and flavor boundaries crisp.
+ */
+class AppContainer(context: Context) {
+    private val appContext = context.applicationContext
+
+    val database: DecibelForgeDatabase by lazy {
+        DecibelForgeDatabase.getInstance(appContext)
+    }
+
+    val entitlementRepository: EntitlementRepository by lazy {
+        LocalPreviewEntitlementRepository(appContext)
+    }
+
+    val userPreferencesRepository: UserPreferencesRepository by lazy {
+        UserPreferencesRepository(appContext)
+    }
+
+    val sessionRepository: AcousticSessionRepository by lazy {
+        RoomAcousticSessionRepository(
+            dao = database.acousticSessionDao(),
+            entitlementRepository = entitlementRepository,
+        )
+    }
+
+    val audioCaptureSource: AudioCaptureSource by lazy {
+        AndroidAudioRecordSource(appContext)
+    }
+
+    val accountAuthRepository: AccountAuthRepository by lazy {
+        PlatformAccountAuthRepository(appContext)
+    }
+
+    fun createMeterEngine(): AcousticMeterEngine = AcousticMeterEngine()
+}
