@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_decibel"
+        android:shortcutId="shortcut_meter"
+        android:shortcutShortLabel="@string/shortcut_meter_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.appfactory.decibelforge.MainActivity"
+            android:targetPackage="io.appfactory.decibelforge">
+            <extra
+                android:name="decibelforge.route"
+                android:value="meter" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_decibel"
+        android:shortcutId="shortcut_rta"
+        android:shortcutShortLabel="@string/shortcut_rta_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.appfactory.decibelforge.MainActivity"
+            android:targetPackage="io.appfactory.decibelforge">
+            <extra
+                android:name="decibelforge.route"
+                android:value="rta" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_decibel"
+        android:shortcutId="shortcut_room"
+        android:shortcutShortLabel="@string/shortcut_room_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.appfactory.decibelforge.MainActivity"
+            android:targetPackage="io.appfactory.decibelforge">
+            <extra
+                android:name="decibelforge.route"
+                android:value="room" />
+        </intent>
+    </shortcut>
+</shortcuts>
