@@ -1,8 +1,21 @@
-DecibelForge is an open-source, offline-first Android app built for speed, clarity, and privacy.
+DecibelForge is a precision, calibrated decibel meter — no ads, offline, and open source — engineered like a laboratory acoustic instrument for sound engineers, home studio builders, and everyday hearing safety.
 
-Features:
-- Works 100% offline with zero account required
-- Zero ads, zero analytics, zero tracking
-- Modern Material 3 design with dark mode
+Whether you need a sound level meter calibrated for Android, an audio frequency spectrum analyzer (RTA), or a privacy-first noise logger & decibel dosimeter, DecibelForge delivers exact IEC 61672 A, C, and Z frequency weighting right on your device.
 
-Open source under an OSI-approved license.
+FREE INSTRUMENT FEATURES (100% OFFLINE, ZERO ADS)
+• Real-Time Calibrated dBA / dBC / dBZ Meter: Spring-damped analog VU arc gauge, live scrolling waveform oscilloscope, and Fast (125ms) / Slow (1.0s) / Impulse (35ms) time weighting.
+• 28-Band 1/3-Octave RTA Spectrum Analyzer: Full 31.5 Hz to 16 kHz Radix-2 FFT spectrum analyzer with phosphor-amber bars, resettable peak-hold markers, and tap-to-inspect frequency bands.
+• Acoustic Dosimetry & Safe Exposure: Live LAeq, LMax, LMin, and L90 statistics paired with NIOSH (3 dB exchange) and OSHA (5 dB exchange) safe-exposure guidance and reference dB scale.
+• Precision Mic Calibration (+/- 15.0 dB): Trim microphone gain in 0.5 dB steps against an external 94 dB SPL reference tone, plus built-in Lab Signal Generator profiles for verification.
+• Native Android Quick Settings Tile & Glance Widget: Launch instant ambient noise checks straight from Quick Settings or inspect your latest session LAeq & peak SPL on your home screen.
+
+PRO ACOUSTIC TOOLKIT (FREE <-> PRO PREVIEW TOGGLE IN SETTINGS)
+• Long-Duration Acoustic Session & Incident Logger: Record timestamped LAeq timelines and threshold exceedance events into local Room storage — zero raw audio is ever saved for complete privacy.
+• Room Acoustics SPL Meter & RT60 Clap-Decay Analyzer: Measure T20/T30 reverberation time (RT60), inspect exponential decay curves, and match measured FFT resonance peaks to axial room standing-wave modes.
+• Custom Threshold Alert Triggers: Set custom 40–125 dB limits with haptic feedback detents and exceedance counters.
+• Signed Acoustic Report Export: Generate offline PDF charts, CSV time-series, and JSON reports stamped with calibration metadata and SHA-256 verification digests.
+
+PRIVACY & OPEN-SOURCE GUARANTEE
+• Zero INTERNET permission requested in the FOSS build — your acoustic environment never leaves your phone.
+• Zero ads, zero trackers, zero mandatory sign-up walls.
+• Dual-flavor open-source Kotlin + Jetpack Compose architecture supporting F-Droid, IzzyOnDroid, and Google Play.

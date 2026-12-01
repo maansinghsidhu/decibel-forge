@@ -1,1 +1,5 @@
-Initial release of DecibelForge.
+v1.0.0 — Initial open-source release of DecibelForge:
+• IEC 61672 A/C/Z calibrated dB SPL meter with spring-damped VU arc & waveform oscilloscope
+• 28-band 1/3-octave RTA spectrum analyzer (31.5 Hz–16 kHz) with peak-hold markers
+• LAeq/LMax/LMin/L90 statistics, OSHA/NIOSH safe exposure limits & +/-15 dB mic calibration
+• Quick Settings Tile, Jetpack Glance widget, and Pro RT60 / Session Logger / Signed PDF-CSV-JSON Export

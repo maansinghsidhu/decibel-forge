@@ -1,0 +1,62 @@
+# DecibelForge (`io.appfactory.decibelforge`)
+
+**Calibrated A/C/Z-weighted dB SPL meter, 28-band 1/3-octave RTA spectrum analyzer & privacy-first noise dosimeter — 100% offline, open source, and zero ads.**
+
+---
+
+## Key Capabilities
+
+### Free Tier (100% Offline, Generous & Ad-Free)
+- **Calibrated A / C / Z-Weighted dB SPL Meter**: Pure-Kotlin 44.1 kHz PCM capture + 4096-pt Radix-2 Cooley-Tukey FFT + exact IEC 61672-1 frequency weighting and Fast / Slow / Impulse time integration.
+- **Spring-Damped Analog VU Arc & Live Waveform**: Custom Compose `Canvas` dial with safety-orange needle, peak-hold marker, threshold tick, and live oscilloscope ribbon.
+- **28-Band 1/3-Octave RTA (31.5 Hz – 16 kHz)**: IEC 61260 bands with phosphor-amber levels, resettable peak-hold markers, and tap-to-inspect band telemetry.
+- **Acoustic Statistics & Safe Exposure**: Running `LAeq`, `LMax`, `LMin`, and `L90` percentiles paired with NIOSH (85 dBA / 3 dB exchange) & OSHA (90 dBA / 5 dB exchange) exposure limits.
+- **Custom Calibration & Lab Signal Generator**: `±15.0 dB` microphone gain offset and deterministic acoustic profiles (`Quiet Studio`, `Office Speech`, `Urban Traffic`, `Live Venue`, `1 kHz Ref Tone`, `Room Clap Impulse`).
+- **Native Android Superpowers**: Quick Settings Tile (*Instant dB Check*), Jetpack Glance Home Screen Widget (*Last Session LAeq / Peak*), static App Shortcuts, and Foreground Logging Notification.
+
+### Pro Tier (Testable Offline via Settings `Free <-> Pro Preview`)
+- **Long-Duration Acoustic Session & Incident Logger**: Room DB timeline of `LAeq` samples and exceedance incident markers — **zero raw audio is ever recorded or stored**.
+- **Room Acoustics RT60 & Standing-Wave Finder**: Clap-decay `T20` / `T30` -> `RT60` linear regression paired with theoretical axial room mode calculation and measured FFT resonance matching.
+- **Custom dB Threshold Alert Triggers**: Configurable `40–125 dB` exceedance threshold with tactile haptic alerts and event logging.
+- **Signed Report Export (PDF / CSV / JSON)**: Offline vector PDF timeline charts, CSV time-series, and JSON reports stamped with calibration/weighting metadata and a **SHA-256 verification digest**.
+
+---
+
+## Offline & Privacy Guarantee
+
+| Guarantee | Implementation |
+|---|---|
+| **Zero Network Dependency** | Core app declares **no `INTERNET` permission** — all DSP, Room logging, RT60 math, and PDF/CSV/JSON exports execute 100% locally. |
+| **Zero Raw Audio Storage** | Session logger records only scalar dB metrics and dominant frequency band indices; raw PCM buffers are discarded immediately after FFT processing. |
+| **Zero Ads or Trackers** | `foss` flavor contains zero proprietary libraries, zero Google Play Services, and zero analytics. |
+
+---
+
+## Dual-Flavor Architecture (`foss` vs `play`)
+
+| Flavor | Purpose | Dependencies & Isolation |
+|---|---|---|
+| `foss` | F-Droid, IzzyOnDroid & GitHub Releases | 100% open-source, reproducible APK (`dependenciesInfo` disabled), local profile stub only. |
+| `play` | Google Play Store AAB/APK | Optional Google OAuth (`Credential Manager` + `Firebase Auth`) isolated strictly under `src/play/`, with automatic Local Preview fallback when `google-services.json` is not present. |
+
+---
+
+## Build from Source
+
+Requires JDK 17 and Android SDK 35.
+
+```bash
+# Run formatting, static analysis, and unit/Robolectric tests
+./gradlew spotlessCheck detekt testFossDebugUnitTest
+
+# Build FOSS debug or reproducible release APK
+./gradlew assembleFossDebug
+./gradlew assembleFossRelease
+
+# Build Play release APK (compiles cleanly with or without google-services.json)
+./gradlew assemblePlayRelease
+```
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).
