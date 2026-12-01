@@ -14,6 +14,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -66,6 +67,13 @@ fun AppRoot(modifier: Modifier = Modifier, container: AppContainer? = null, requ
     LaunchedEffect(requestedRoute) {
         if (!requestedRoute.isNullOrBlank() && DecibelRoute.entries.any { it.route == requestedRoute }) {
             navigateTo(requestedRoute)
+        }
+    }
+
+    DisposableEffect(resolvedContainer) {
+        resolvedContainer.liveMonitor.start()
+        onDispose {
+            resolvedContainer.liveMonitor.stop()
         }
     }
 

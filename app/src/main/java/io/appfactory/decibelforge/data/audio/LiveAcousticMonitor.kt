@@ -7,6 +7,7 @@ import io.appfactory.decibelforge.data.repository.ProFeatureRequiredException
 import io.appfactory.decibelforge.domain.engine.AcousticMeterEngine
 import io.appfactory.decibelforge.domain.engine.SimulatedAcousticEngine
 import io.appfactory.decibelforge.domain.model.AcousticSession
+import io.appfactory.decibelforge.domain.model.AcousticSessionDetail
 import io.appfactory.decibelforge.domain.model.AcousticSnapshot
 import io.appfactory.decibelforge.domain.model.IncidentMarker
 import io.appfactory.decibelforge.domain.model.ProFeatureGate
@@ -24,6 +25,7 @@ import io.appfactory.decibelforge.platform.WidgetSummaryState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -65,6 +67,8 @@ class LiveAcousticMonitor(
     private val micPermissionVersion = MutableStateFlow(0)
     private val latestPreferences = MutableStateFlow(UserPreferences())
     private var activeLogBuffer: ActiveSessionBuffer? = null
+    private var monitorJob: Job? = null
+    private var cachedMicPermission: Boolean = audioCaptureSource.hasMicrophonePermission()
 
     private val _state =
         MutableStateFlow(
@@ -80,54 +84,65 @@ class LiveAcousticMonitor(
                     frameDurationMs = 93f,
                     timestampMs = System.currentTimeMillis(),
                 ),
-                hasMicPermission = audioCaptureSource.hasMicrophonePermission(),
+                hasMicPermission = cachedMicPermission,
             ),
         )
     val state: StateFlow<LiveMonitorState> = _state.asStateFlow()
 
-    init {
-        scope.launch {
-            sessionRepository.ensureSeeded()
-            sessionRepository.getLatestSession()?.let { latest ->
-                AcousticWidgetStateStore.saveAndRefresh(
-                    appContext,
-                    WidgetSummaryState(
-                        sessionTitle = latest.title,
-                        leqDb = latest.leqDb,
-                        peakDb = latest.lMaxDb,
-                        weightingUnit = latest.weighting.unitLabel,
-                        calibrationOffsetDb = latest.calibrationOffsetDb,
-                        isLiveLogging = false,
-                    ),
-                )
-            }
-        }
+    fun start() {
+        if (monitorJob?.isActive == true) return
+        cachedMicPermission = audioCaptureSource.hasMicrophonePermission()
+        _state.update { it.copy(hasMicPermission = cachedMicPermission) }
 
-        scope.launch {
-            preferencesRepository.preferences.collect { prefs ->
-                latestPreferences.value = prefs
-            }
-        }
-
-        scope.launch {
-            combine(
-                preferencesRepository.preferences,
-                micPermissionVersion,
-            ) { prefs, permVer ->
-                StreamKey(prefs.signalSourceMode, prefs.simulationProfile, permVer)
-            }.distinctUntilChanged()
-                .flatMapLatest { key ->
-                    audioCaptureSource.observeFrames(key.mode, key.profile)
-                }.collect { frame ->
-                    processIncomingFrame(frame)
+        monitorJob =
+            scope.launch {
+                launch {
+                    runCatching {
+                        sessionRepository.ensureSeeded()
+                        sessionRepository.getLatestSession()?.let { latest ->
+                            AcousticWidgetStateStore.saveAndRefresh(
+                                appContext,
+                                WidgetSummaryState(
+                                    sessionTitle = latest.title,
+                                    leqDb = latest.leqDb,
+                                    peakDb = latest.lMaxDb,
+                                    weightingUnit = latest.weighting.unitLabel,
+                                    calibrationOffsetDb = latest.calibrationOffsetDb,
+                                    isLiveLogging = false,
+                                ),
+                            )
+                        }
+                    }
                 }
-        }
-
-        scope.launch {
-            LoggingNotificationBridge.stopRequests.collect {
-                stopAndSaveSession()
+                launch {
+                    preferencesRepository.preferences.collect { prefs ->
+                        latestPreferences.value = prefs
+                    }
+                }
+                launch {
+                    combine(
+                        preferencesRepository.preferences,
+                        micPermissionVersion,
+                    ) { prefs, permVer ->
+                        StreamKey(prefs.signalSourceMode, prefs.simulationProfile, permVer)
+                    }.distinctUntilChanged()
+                        .flatMapLatest { key ->
+                            audioCaptureSource.observeFrames(key.mode, key.profile)
+                        }.collect { frame ->
+                            processIncomingFrame(frame)
+                        }
+                }
+                launch {
+                    LoggingNotificationBridge.stopRequests.collect {
+                        stopAndSaveSession()
+                    }
+                }
             }
-        }
+    }
+
+    fun stop() {
+        monitorJob?.cancel()
+        monitorJob = null
     }
 
     private fun processIncomingFrame(frame: AudioFrame) {
@@ -157,7 +172,7 @@ class LiveAcousticMonitor(
         _state.update { current ->
             current.copy(
                 snapshot = snapshot,
-                hasMicPermission = audioCaptureSource.hasMicrophonePermission(),
+                hasMicPermission = cachedMicPermission,
                 isLogging = buffer != null,
                 loggingElapsedSec = buffer?.elapsedSeconds(frame.timestampMs) ?: 0,
                 loggingExceedanceCount = buffer?.incidents?.size ?: 0,
@@ -166,8 +181,9 @@ class LiveAcousticMonitor(
     }
 
     fun refreshMicPermission() {
+        cachedMicPermission = audioCaptureSource.hasMicrophonePermission()
         micPermissionVersion.update { it + 1 }
-        _state.update { it.copy(hasMicPermission = audioCaptureSource.hasMicrophonePermission()) }
+        _state.update { it.copy(hasMicPermission = cachedMicPermission) }
     }
 
     fun resetMeterStats() {
@@ -176,10 +192,6 @@ class LiveAcousticMonitor(
 
     fun resetPeakHold() {
         meterEngine.resetPeakHold()
-    }
-
-    fun clearStatusNotice() {
-        _state.update { it.copy(statusNotice = null) }
     }
 
     fun startLoggingSession(title: String, location: String): Result<Unit> {
@@ -342,7 +354,7 @@ private class ActiveSessionBuffer(
         )
     }
 
-    fun finalizeSession(latest: AcousticSnapshot): io.appfactory.decibelforge.domain.model.AcousticSessionDetail {
+    fun finalizeSession(latest: AcousticSnapshot): AcousticSessionDetail {
         val snap = lastSnapshot ?: latest
         val endMs = System.currentTimeMillis().coerceAtLeast(startedAtMs + 1000L)
         val totalSec = ((endMs - startedAtMs) / 1000L).toInt().coerceAtLeast(1)
@@ -382,7 +394,7 @@ private class ActiveSessionBuffer(
                 notes = "Logged locally with ${prefs.signalSourceMode.label} (${prefs.weighting.unitLabel}).",
                 isStarterSample = false,
             )
-        return io.appfactory.decibelforge.domain.model.AcousticSessionDetail(
+        return AcousticSessionDetail(
             session = session,
             samples = samples,
             incidents = incidents,
