@@ -254,10 +254,7 @@ private fun ComparisonRow(text: String, badge: String, highlight: Boolean) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PlanSelectorSection(
-    selectedPlan: SubscriptionPlanOption,
-    onSelectPlan: (SubscriptionPlanOption) -> Unit,
-) {
+private fun PlanSelectorSection(selectedPlan: SubscriptionPlanOption, onSelectPlan: (SubscriptionPlanOption) -> Unit) {
     InstrumentCard {
         Text("SELECT PRO PLAN", style = MaterialTheme.typography.labelMedium)
         Spacer(modifier = Modifier.height(8.dp))

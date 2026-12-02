@@ -356,11 +356,7 @@ private fun GoogleSignInButton(isBusy: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun AuthModeToggle(
-    selectedMode: AuthMode,
-    enabled: Boolean,
-    onModeSelected: (AuthMode) -> Unit,
-) {
+private fun AuthModeToggle(selectedMode: AuthMode, enabled: Boolean, onModeSelected: (AuthMode) -> Unit) {
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
         AuthMode.entries.forEachIndexed { index, mode ->
             val label = if (mode == AuthMode.SIGN_IN) "Sign In" else "Create Account"

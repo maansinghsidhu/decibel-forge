@@ -511,11 +511,7 @@ private fun SignedInSyncRow(state: SettingsUiState, onSyncNow: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SignedInActionsRow(
-    isBusy: Boolean,
-    onRequestLogout: () -> Unit,
-    onRequestDeleteAccount: () -> Unit,
-) {
+private fun SignedInActionsRow(isBusy: Boolean, onRequestLogout: () -> Unit, onRequestDeleteAccount: () -> Unit) {
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,

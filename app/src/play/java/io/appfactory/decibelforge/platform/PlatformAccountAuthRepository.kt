@@ -209,20 +209,19 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         _accountState.value = AccountState.SignedOut
     }
 
-    private suspend fun deleteFirebaseUser(
-        user: FirebaseUser,
-        providerType: AuthProviderType,
-    ): DeleteAccountResult = try {
-        user.delete().await()
-        runCatching { tenantAuth().signOut() }
-        _accountState.value = AccountState.SignedOut
-        DeleteAccountResult.Success
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: FirebaseAuthRecentLoginRequiredException) {
-        DeleteAccountResult.RequiresRecentLogin(providerType)
-    } catch (e: Throwable) {
-        DeleteAccountResult.Failure(mapAuthError(e))
+    private suspend fun deleteFirebaseUser(user: FirebaseUser, providerType: AuthProviderType): DeleteAccountResult {
+        return try {
+            user.delete().await()
+            runCatching { tenantAuth().signOut() }
+            _accountState.value = AccountState.SignedOut
+            DeleteAccountResult.Success
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: FirebaseAuthRecentLoginRequiredException) {
+            DeleteAccountResult.RequiresRecentLogin(providerType)
+        } catch (e: Throwable) {
+            DeleteAccountResult.Failure(mapAuthError(e))
+        }
     }
 
     private suspend fun isRecentAuthFresh(user: FirebaseUser): Boolean {

@@ -19,8 +19,7 @@ class PlatformAccountAuthRepository() : AccountAuthRepository {
     override val isFirebaseConfigured: Boolean = false
     override val supportsCloudAuth: Boolean = false
 
-    override suspend fun signInWithGoogle(activity: Activity?): Result<AccountState.SignedIn> =
-        activateLocalProfile()
+    override suspend fun signInWithGoogle(activity: Activity?): Result<AccountState.SignedIn> = activateLocalProfile()
 
     override suspend fun signInWithEmail(email: String, password: String): Result<AccountState.SignedIn> =
         activateLocalProfile()

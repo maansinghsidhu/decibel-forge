@@ -193,10 +193,8 @@ class AccountAuthAndSubscriptionTest {
     }
 }
 
-private class TestAccountAuthRepo(
-    initialSignedIn: Boolean = false,
-    private var requireRecentLogin: Boolean = false,
-) : AccountAuthRepository {
+private class TestAccountAuthRepo(initialSignedIn: Boolean = false, private var requireRecentLogin: Boolean = false) :
+    AccountAuthRepository {
     private val _accountState =
         MutableStateFlow<AccountState>(
             if (initialSignedIn) {
