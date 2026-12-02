@@ -1,5 +1,6 @@
 package io.appfactory.decibelforge
 
+import android.app.Activity
 import android.content.Context
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
@@ -10,19 +11,31 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.appfactory.decibelforge.data.local.UserPreferencesRepository
 import io.appfactory.decibelforge.data.local.db.DecibelForgeDatabase
+import io.appfactory.decibelforge.platform.AccountAuthRepository
+import io.appfactory.decibelforge.platform.AccountState
+import io.appfactory.decibelforge.platform.AuthProviderType
+import io.appfactory.decibelforge.platform.CloudSyncRepository
+import io.appfactory.decibelforge.platform.CloudSyncState
+import io.appfactory.decibelforge.platform.DeleteAccountResult
 import io.appfactory.decibelforge.platform.LocalPreviewEntitlementRepository
+import io.appfactory.decibelforge.platform.SyncStatus
 import io.appfactory.decibelforge.ui.AppRoot
 import io.appfactory.decibelforge.ui.theme.DecibelForgeTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -40,6 +53,8 @@ class AppRootUiTest {
     private lateinit var testScope: CoroutineScope
     private lateinit var database: DecibelForgeDatabase
     private lateinit var container: AppContainer
+    private lateinit var fakeAuth: FakeCloudAuthRepository
+    private lateinit var fakeSync: FakeCloudSyncRepository
 
     @Before
     fun setUp() {
@@ -59,12 +74,16 @@ class AppRootUiTest {
             PreferenceDataStoreFactory.create(scope = testScope) {
                 File(tempDir, "prefs.preferences_pb")
             }
+        fakeAuth = FakeCloudAuthRepository()
+        fakeSync = FakeCloudSyncRepository()
         container =
             AppContainer(
                 context = context,
                 databaseOverride = database,
                 entitlementOverride = LocalPreviewEntitlementRepository(entDs, testScope),
                 preferencesOverride = UserPreferencesRepository(prefsDs),
+                accountAuthOverride = fakeAuth,
+                cloudSyncOverride = fakeSync,
             )
     }
 
@@ -110,12 +129,14 @@ class AppRootUiTest {
         composeRule.onNodeWithTag("cal_plus_btn").performScrollTo().performClick()
         waitForTextInTag("calibration_readout", "+0.5 dB")
 
-        // Navigate to Setup -> enable Pro Preview
+        // Navigate to Setup -> expand Developer Preview -> enable Pro Preview
         composeRule.onNodeWithTag("nav_settings").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("tier_status_label").assertTextContains("Free Tier Active")
-        composeRule.onNodeWithTag("pro_preview_switch").performClick()
-        waitForTextInTag("tier_status_label", "Pro Preview Unlocked")
+        composeRule.onNodeWithTag("developer_section_toggle").performScrollTo().performClick()
+        composeRule.onNodeWithTag("pro_preview_switch").performScrollTo().performClick()
+        composeRule.onNodeWithTag("tier_status_label").performScrollTo()
+        waitForTextInTag("tier_status_label", "Pro Toolkit Unlocked")
 
         // Navigate to Room Acoustics -> run simulated RT60 clap test
         composeRule.onNodeWithTag("nav_room").performClick()
@@ -134,7 +155,8 @@ class AppRootUiTest {
         // Downgrade back to Free -> verify Room Acoustics gates cleanly
         composeRule.onNodeWithTag("nav_settings").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("pro_preview_switch").performClick()
+        composeRule.onNodeWithTag("pro_preview_switch").performScrollTo().performClick()
+        composeRule.onNodeWithTag("tier_status_label").performScrollTo()
         waitForTextInTag("tier_status_label", "Free Tier Active")
 
         composeRule.onNodeWithTag("nav_room").performClick()
@@ -142,12 +164,64 @@ class AppRootUiTest {
         composeRule.onNodeWithTag("room_pro_unlock_btn").performScrollTo().assertIsDisplayed()
     }
 
+    @Test
+    fun authSubscriptionLogoutAndDeleteAccountFlowsWorkEndToEnd() {
+        composeRule.setContent {
+            DecibelForgeTheme(darkTheme = true) {
+                AppRoot(container = container)
+            }
+        }
+
+        // Open Setup -> open Subscription screen & verify plan selection + upgrade
+        composeRule.onNodeWithTag("nav_settings").performClick()
+        waitForTagExists("open_subscription_btn")
+        composeRule.onNodeWithTag("open_subscription_btn").performScrollTo().performClick()
+        waitForTagExists("subscription_status_label")
+        composeRule.onNodeWithTag("plan_LIFETIME").performScrollTo().performClick()
+        composeRule.onNodeWithTag("subscription_upgrade_btn").performScrollTo().performClick()
+        waitForTextInTag("subscription_status_label", "DecibelForge Pro Active")
+        composeRule.onNodeWithTag("subscription_back_btn").performClick()
+
+        // Open Auth screen -> sign in with Email -> verify returned to Setup signed in
+        waitForTagExists("account_auth_btn")
+        composeRule.onNodeWithTag("account_auth_btn").performScrollTo().performClick()
+        waitForTagExists("auth_email_input")
+        composeRule.onNodeWithTag("auth_email_input").performScrollTo().performTextInput("acoustic@studio.io")
+        composeRule.onNodeWithTag("auth_password_input").performScrollTo().performTextInput("secret123")
+        composeRule.onNodeWithTag("auth_submit_btn").performScrollTo().performClick()
+
+        waitForTagExists("sync_now_btn")
+        composeRule.onNodeWithTag("sync_now_btn").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertTrue(fakeSync.syncCalls > 0)
+
+        // Delete Account requiring recent login -> verify re-auth modal appears -> complete delete
+        fakeAuth.requireRecentLoginOnNextDelete = true
+        composeRule.onNodeWithTag("delete_account_btn").performScrollTo().performClick()
+        composeRule.onNodeWithTag("delete_step1_continue_btn").performClick()
+        composeRule.onNodeWithTag("delete_step2_confirm_btn").performClick()
+
+        waitForTagExists("reauth_password_input")
+        composeRule.onNodeWithTag("reauth_password_input").performTextInput("secret123")
+        composeRule.onNodeWithTag("reauth_confirm_btn").performClick()
+
+        waitForTagExists("account_auth_btn")
+        assertTrue(fakeSync.cloudDataDeleted)
+    }
+
     private fun waitForTagExists(tag: String) {
-        composeRule.waitUntil(timeoutMillis = 5_000) {
+        val found =
             runCatching {
-                composeRule.onNodeWithTag(tag).assertExists()
+                composeRule.waitUntil(timeoutMillis = 5_000) {
+                    runCatching {
+                        composeRule.onNodeWithTag(tag).assertExists()
+                        true
+                    }.getOrDefault(false)
+                }
                 true
             }.getOrDefault(false)
+        if (!found) {
+            throw AssertionError("Timed out waiting for semantics node with testTag='$tag'")
         }
     }
 
@@ -165,5 +239,102 @@ class AppRootUiTest {
         if (!matched) {
             composeRule.onNodeWithTag(tag).assertTextContains(expectedSubstring)
         }
+    }
+}
+
+private class FakeCloudAuthRepository : AccountAuthRepository {
+    private val _accountState = MutableStateFlow<AccountState>(AccountState.SignedOut)
+    override val accountState: StateFlow<AccountState> = _accountState.asStateFlow()
+    override val isFirebaseConfigured: Boolean = true
+    override val supportsCloudAuth: Boolean = true
+    var requireRecentLoginOnNextDelete: Boolean = false
+
+    override suspend fun signInWithGoogle(activity: Activity?): Result<AccountState.SignedIn> {
+        val user =
+            AccountState.SignedIn(
+                uid = "uid-google",
+                displayName = "Google Engineer",
+                email = "engineer@gmail.com",
+                provider = "Google",
+                providerType = AuthProviderType.GOOGLE,
+            )
+        _accountState.value = user
+        return Result.success(user)
+    }
+
+    override suspend fun signInWithEmail(email: String, password: String): Result<AccountState.SignedIn> {
+        val user =
+            AccountState.SignedIn(
+                uid = "uid-email",
+                displayName = email.substringBefore('@'),
+                email = email,
+                provider = "Email",
+                providerType = AuthProviderType.EMAIL_PASSWORD,
+            )
+        _accountState.value = user
+        return Result.success(user)
+    }
+
+    override suspend fun signUpWithEmail(
+        displayName: String,
+        email: String,
+        password: String,
+    ): Result<AccountState.SignedIn> = signInWithEmail(email, password)
+
+    override suspend fun sendPasswordReset(email: String): Result<Unit> = Result.success(Unit)
+
+    override suspend fun reauthenticateWithGoogle(activity: Activity?): Result<Unit> = Result.success(Unit)
+
+    override suspend fun reauthenticateWithPassword(password: String): Result<Unit> {
+        requireRecentLoginOnNextDelete = false
+        return Result.success(Unit)
+    }
+
+    override suspend fun deleteAccount(onDeleteCloudData: suspend (uid: String) -> Result<Unit>): DeleteAccountResult {
+        val current = _accountState.value as? AccountState.SignedIn
+        val outcome =
+            when {
+                current == null -> DeleteAccountResult.Success
+                requireRecentLoginOnNextDelete -> DeleteAccountResult.RequiresRecentLogin(current.providerType)
+                else -> {
+                    onDeleteCloudData(current.uid)
+                    _accountState.value = AccountState.SignedOut
+                    DeleteAccountResult.Success
+                }
+            }
+        return outcome
+    }
+
+    override suspend fun signOut() {
+        _accountState.value = AccountState.SignedOut
+    }
+}
+
+private class FakeCloudSyncRepository : CloudSyncRepository {
+    private val _syncState = MutableStateFlow(CloudSyncState())
+    override val syncState: StateFlow<CloudSyncState> = _syncState.asStateFlow()
+    var syncCalls: Int = 0
+    var cloudDataDeleted: Boolean = false
+
+    override suspend fun syncNow(account: AccountState.SignedIn): Result<CloudSyncState> {
+        syncCalls++
+        val next =
+            CloudSyncState(
+                status = SyncStatus.SYNCED,
+                lastSyncedEpochMs = 1_700_000_000_000L,
+                syncedSessionCount = 3,
+                statusMessage = "Backed up 3 sessions",
+            )
+        _syncState.value = next
+        return Result.success(next)
+    }
+
+    override suspend fun deleteUserCloudData(uid: String): Result<Unit> {
+        cloudDataDeleted = true
+        return Result.success(Unit)
+    }
+
+    override suspend fun resetLocalSyncMetadata() {
+        _syncState.value = CloudSyncState()
     }
 }

@@ -14,7 +14,7 @@
 - **Custom Calibration & Lab Signal Generator**: `±15.0 dB` microphone gain offset and deterministic acoustic profiles (`Quiet Studio`, `Office Speech`, `Urban Traffic`, `Live Venue`, `1 kHz Ref Tone`, `Room Clap Impulse`).
 - **Native Android Superpowers**: Quick Settings Tile (*Instant dB Check*), Jetpack Glance Home Screen Widget (*Last Session LAeq / Peak*), static App Shortcuts, and Foreground Logging Notification.
 
-### Pro Tier (Testable Offline via Settings `Free <-> Pro Preview`)
+### Pro Acoustic Toolkit
 - **Long-Duration Acoustic Session & Incident Logger**: Room DB timeline of `LAeq` samples and exceedance incident markers — **zero raw audio is ever recorded or stored**.
 - **Room Acoustics RT60 & Standing-Wave Finder**: Clap-decay `T20` / `T30` -> `RT60` linear regression paired with theoretical axial room mode calculation and measured FFT resonance matching.
 - **Custom dB Threshold Alert Triggers**: Configurable `40–125 dB` exceedance threshold with tactile haptic alerts and event logging.
@@ -36,8 +36,8 @@
 
 | Flavor | Purpose | Dependencies & Isolation |
 |---|---|---|
-| `foss` | F-Droid, IzzyOnDroid & GitHub Releases | 100% open-source, reproducible APK (`dependenciesInfo` disabled), local profile stub only. |
-| `play` | Google Play Store AAB/APK | Optional Google OAuth (`Credential Manager` + `Firebase Auth`) isolated strictly under `src/play/`, with automatic Local Preview fallback when `google-services.json` is not present. |
+| `foss` | F-Droid, IzzyOnDroid & GitHub Releases | 100% open-source, reproducible APK (`dependenciesInfo` disabled), local profile only, zero network permissions. |
+| `play` | Google Play Store AAB/APK | Optional Google/Email Auth (Credential Manager + tenant-isolated Firebase Auth), isolated Named Firestore Cloud Sync (`decibel-forge`), Play-compliant account deletion, and offline fallback when unprovisioned. |
 
 ---
 

@@ -25,6 +25,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -34,6 +36,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.appfactory.decibelforge.AppContainer
 import io.appfactory.decibelforge.DecibelForgeApplication
+import io.appfactory.decibelforge.ui.screens.auth.AuthScreen
+import io.appfactory.decibelforge.ui.screens.auth.AuthViewModel
 import io.appfactory.decibelforge.ui.screens.logs.LogsScreen
 import io.appfactory.decibelforge.ui.screens.logs.LogsViewModel
 import io.appfactory.decibelforge.ui.screens.meter.MeterScreen
@@ -43,24 +47,33 @@ import io.appfactory.decibelforge.ui.screens.room.RoomAcousticsViewModel
 import io.appfactory.decibelforge.ui.screens.rta.RtaScreen
 import io.appfactory.decibelforge.ui.screens.settings.SettingsScreen
 import io.appfactory.decibelforge.ui.screens.settings.SettingsViewModel
+import io.appfactory.decibelforge.ui.screens.subscription.SubscriptionPlanOption
+import io.appfactory.decibelforge.ui.screens.subscription.SubscriptionScreen
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun AppRoot(modifier: Modifier = Modifier, container: AppContainer? = null, requestedRoute: String? = null) {
+fun AppRoot(
+    modifier: Modifier = Modifier,
+    container: AppContainer? = null,
+    requestedRoute: RouteRequest? = null,
+    onRouteRequestConsumed: () -> Unit = {},
+) {
     val context = LocalContext.current
+    val appContext = context.applicationContext
     val resolvedContainer =
-        remember(container, context) {
+        remember(container, appContext) {
             container
-                ?: (context.applicationContext as? DecibelForgeApplication)?.container
-                ?: AppContainer(context.applicationContext)
+                ?: (appContext as? DecibelForgeApplication)?.container
+                ?: AppContainer(appContext)
         }
 
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: DecibelRoute.METER.route
+    val isTopLevelTab = DecibelRoute.entries.any { it.route == currentRoute }
     val isCompact = LocalConfiguration.current.screenWidthDp < 600
 
-    val navigateTo: (String) -> Unit = { dest ->
+    val navigateToTab: (String) -> Unit = { dest ->
         navController.navigate(dest) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
@@ -68,9 +81,13 @@ fun AppRoot(modifier: Modifier = Modifier, container: AppContainer? = null, requ
         }
     }
 
-    LaunchedEffect(requestedRoute) {
-        if (!requestedRoute.isNullOrBlank() && DecibelRoute.entries.any { it.route == requestedRoute }) {
-            navigateTo(requestedRoute)
+    LaunchedEffect(requestedRoute?.id) {
+        val target = requestedRoute?.route
+        if (!target.isNullOrBlank() && DecibelRoute.entries.any { it.route == target }) {
+            navigateToTab(target)
+        }
+        if (requestedRoute != null) {
+            onRouteRequestConsumed()
         }
     }
 
@@ -85,19 +102,19 @@ fun AppRoot(modifier: Modifier = Modifier, container: AppContainer? = null, requ
         modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
         contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
-            if (isCompact) {
-                DecibelBottomBar(currentRoute = currentRoute, onNavigate = navigateTo)
+            if (isCompact && isTopLevelTab) {
+                DecibelBottomBar(currentRoute = currentRoute, onNavigate = navigateToTab)
             }
         },
     ) { innerPadding ->
         Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            if (!isCompact) {
-                DecibelNavRail(currentRoute = currentRoute, onNavigate = navigateTo)
+            if (!isCompact && isTopLevelTab) {
+                DecibelNavRail(currentRoute = currentRoute, onNavigate = navigateToTab)
             }
             DecibelNavHost(
                 navController = navController,
                 container = resolvedContainer,
-                onNavigate = navigateTo,
+                onNavigateTab = navigateToTab,
                 modifier = Modifier.weight(1f).fillMaxSize(),
             )
         }
@@ -112,7 +129,14 @@ private fun DecibelBottomBar(currentRoute: String, onNavigate: (String) -> Unit)
                 selected = currentRoute == tab.route,
                 onClick = { onNavigate(tab.route) },
                 icon = { Icon(tab.icon, contentDescription = tab.label) },
-                label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
+                label = {
+                    Text(
+                        text = tab.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 modifier = Modifier.testTag(tab.testTag),
             )
         }
@@ -121,13 +145,23 @@ private fun DecibelBottomBar(currentRoute: String, onNavigate: (String) -> Unit)
 
 @Composable
 private fun DecibelNavRail(currentRoute: String, onNavigate: (String) -> Unit) {
-    NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+    NavigationRail(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        windowInsets = WindowInsets(0),
+    ) {
         DecibelRoute.entries.forEach { tab ->
             NavigationRailItem(
                 selected = currentRoute == tab.route,
                 onClick = { onNavigate(tab.route) },
                 icon = { Icon(tab.icon, contentDescription = tab.label) },
-                label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
+                label = {
+                    Text(
+                        text = tab.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 modifier = Modifier.testTag(tab.testTag),
             )
         }
@@ -138,14 +172,21 @@ private fun DecibelNavRail(currentRoute: String, onNavigate: (String) -> Unit) {
 private fun DecibelNavHost(
     navController: NavHostController,
     container: AppContainer,
-    onNavigate: (String) -> Unit,
+    onNavigateTab: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val meterVm: MeterViewModel = viewModel(factory = MeterViewModel.factory(container))
     val logsVm: LogsViewModel = viewModel(factory = LogsViewModel.factory(context, container))
     val roomVm: RoomAcousticsViewModel = viewModel(factory = RoomAcousticsViewModel.factory(container))
-    val settingsVm: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(container))
+    val settingsVm: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(context, container))
+
+    val openSubscription: () -> Unit = {
+        navController.navigate(DecibelSubRoutes.SUBSCRIPTION) { launchSingleTop = true }
+    }
+    val openAuth: () -> Unit = {
+        navController.navigate(DecibelSubRoutes.AUTH) { launchSingleTop = true }
+    }
 
     NavHost(
         navController = navController,
@@ -155,8 +196,8 @@ private fun DecibelNavHost(
         composable(DecibelRoute.METER.route) {
             MeterScreen(
                 viewModel = meterVm,
-                onOpenSettings = { onNavigate(DecibelRoute.SETTINGS.route) },
-                onOpenRta = { onNavigate(DecibelRoute.RTA.route) },
+                onOpenSettings = openSubscription,
+                onOpenRta = { onNavigateTab(DecibelRoute.RTA.route) },
             )
         }
         composable(DecibelRoute.RTA.route) {
@@ -165,17 +206,43 @@ private fun DecibelNavHost(
         composable(DecibelRoute.LOGS.route) {
             LogsScreen(
                 viewModel = logsVm,
-                onOpenSettings = { onNavigate(DecibelRoute.SETTINGS.route) },
+                onOpenSettings = openSubscription,
             )
         }
         composable(DecibelRoute.ROOM.route) {
             RoomAcousticsScreen(
                 viewModel = roomVm,
-                onOpenSettings = { onNavigate(DecibelRoute.SETTINGS.route) },
+                onOpenSettings = openSubscription,
             )
         }
         composable(DecibelRoute.SETTINGS.route) {
-            SettingsScreen(viewModel = settingsVm)
+            SettingsScreen(
+                viewModel = settingsVm,
+                onOpenAuth = openAuth,
+                onOpenSubscription = openSubscription,
+            )
+        }
+        composable(DecibelSubRoutes.AUTH) {
+            val authVm: AuthViewModel = viewModel(factory = AuthViewModel.factory(container))
+            AuthScreen(
+                viewModel = authVm,
+                onContinueOffline = { navController.popBackStack() },
+                onAuthSuccess = { navController.popBackStack() },
+            )
+        }
+        composable(DecibelSubRoutes.SUBSCRIPTION) {
+            val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
+            SubscriptionScreen(
+                state = settingsState,
+                onUpgradeSelected = { plan: SubscriptionPlanOption ->
+                    settingsVm.setProTier(enabled = true, planTitle = plan.title)
+                },
+                onRestorePurchases = settingsVm::restorePurchases,
+                onBack = {
+                    settingsVm.clearTransientState(clearSubscription = true)
+                    navController.popBackStack()
+                },
+            )
         }
     }
 }

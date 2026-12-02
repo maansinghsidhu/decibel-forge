@@ -9,7 +9,7 @@ FREE INSTRUMENT FEATURES (100% OFFLINE, ZERO ADS)
 • Precision Mic Calibration (+/- 15.0 dB): Trim microphone gain in 0.5 dB steps against an external 94 dB SPL reference tone, plus built-in Lab Signal Generator profiles for verification.
 • Native Android Quick Settings Tile & Glance Widget: Launch instant ambient noise checks straight from Quick Settings or inspect your latest session LAeq & peak SPL on your home screen.
 
-PRO ACOUSTIC TOOLKIT (FREE <-> PRO PREVIEW TOGGLE IN SETTINGS)
+PRO ACOUSTIC TOOLKIT
 • Long-Duration Acoustic Session & Incident Logger: Record timestamped LAeq timelines and threshold exceedance events into local Room storage — zero raw audio is ever saved for complete privacy.
 • Room Acoustics SPL Meter & RT60 Clap-Decay Analyzer: Measure T20/T30 reverberation time (RT60), inspect exponential decay curves, and match measured FFT resonance peaks to axial room standing-wave modes.
 • Custom Threshold Alert Triggers: Set custom 40–125 dB limits with haptic feedback detents and exceedance counters.

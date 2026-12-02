@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.util.Locale
 import kotlin.math.PI
@@ -76,14 +77,16 @@ fun AnalogVuGauge(
 
     val formattedDb = String.format(Locale.US, "%.1f", currentDb)
     Box(
-        modifier =
-        modifier
-            .fillMaxWidth()
-            .height(226.dp)
-            .semantics { contentDescription = "$formattedDb $unitLabel, $timeWeightingLabel" },
+        modifier = modifier.fillMaxWidth().height(226.dp),
         contentAlignment = Alignment.BottomCenter,
     ) {
-        Canvas(modifier = Modifier.fillMaxWidth().height(226.dp)) {
+        Canvas(
+            modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(226.dp)
+                .semantics { contentDescription = "Analog VU gauge $formattedDb $unitLabel, $timeWeightingLabel" },
+        ) {
             val radius = minOf(size.width, size.height * 1.45f) * 0.43f
             val center = Offset(size.width / 2f, size.height * 0.72f)
             drawArcZones(center, radius, palette)
@@ -126,6 +129,8 @@ private fun VuReadoutOverlay(
                 } else {
                     MaterialTheme.colorScheme.onSurface
                 },
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
                 modifier = Modifier.testTag("meter_db_readout"),
             )
             Spacer(modifier = Modifier.width(6.dp))
@@ -133,6 +138,7 @@ private fun VuReadoutOverlay(
                 text = unitLabel,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
                 modifier = Modifier.padding(bottom = 8.dp).testTag("meter_unit_label"),
             )
         }

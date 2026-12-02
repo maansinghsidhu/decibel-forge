@@ -2,6 +2,8 @@ package io.appfactory.decibelforge.ui.screens.room
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.decibelforge.domain.engine.AcousticReferenceCatalog
@@ -53,12 +56,19 @@ fun RoomAcousticsScreen(viewModel: RoomAcousticsViewModel, onOpenSettings: () ->
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column {
-                Text("ROOM ACOUSTICS", style = MaterialTheme.typography.headlineMedium)
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(
+                    text = "ROOM ACOUSTICS",
+                    style = MaterialTheme.typography.headlineMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Text(
                     text = "RT60 clap decay & standing-wave modes",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             TierBadgePill(tier = state.tier)
@@ -91,6 +101,7 @@ fun RoomAcousticsScreen(viewModel: RoomAcousticsViewModel, onOpenSettings: () ->
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RoomGeometryCard(
     state: RoomAcousticsUiState,
@@ -107,7 +118,7 @@ private fun RoomGeometryCard(
             OutlinedTextField(
                 value = state.lengthInput,
                 onValueChange = { onDimensionChange(it, null, null) },
-                label = { Text("Length (m)") },
+                label = { Text("L (m)", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.weight(1f).testTag("room_length_input"),
@@ -115,7 +126,7 @@ private fun RoomGeometryCard(
             OutlinedTextField(
                 value = state.widthInput,
                 onValueChange = { onDimensionChange(null, it, null) },
-                label = { Text("Width (m)") },
+                label = { Text("W (m)", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.weight(1f).testTag("room_width_input"),
@@ -123,28 +134,31 @@ private fun RoomGeometryCard(
             OutlinedTextField(
                 value = state.heightInput,
                 onValueChange = { onDimensionChange(null, null, it) },
-                label = { Text("Height (m)") },
+                label = { Text("H (m)", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.weight(1f).testTag("room_height_input"),
             )
         }
         Spacer(modifier = Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             FilterChip(
                 selected = false,
                 onClick = { onPreset(2.4f, 2.0f, 2.3f) },
-                label = { Text("Vocal Booth") },
+                label = { Text("Vocal Booth", maxLines = 1) },
             )
             FilterChip(
                 selected = false,
                 onClick = { onPreset(4.8f, 3.6f, 2.7f) },
-                label = { Text("Studio") },
+                label = { Text("Studio", maxLines = 1) },
             )
             FilterChip(
                 selected = false,
                 onClick = { onPreset(6.0f, 4.5f, 2.9f) },
-                label = { Text("Living Room") },
+                label = { Text("Living Room", maxLines = 1) },
             )
         }
     }
@@ -174,7 +188,7 @@ private fun ProLockedRoomCard(previewModes: List<StandingWaveMode>, onOpenSettin
             onClick = onOpenSettings,
             modifier = Modifier.fillMaxWidth().testTag("room_pro_unlock_btn"),
         ) {
-            Text("Enable Pro Preview in Settings")
+            Text("View Pro Plans", maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -255,13 +269,12 @@ private fun StandingWaveTableCard(modes: List<StandingWaveMode>) {
                     val prom = mode.prominenceDb ?: 0f
                     String.format(Locale.US, "MATCHED %.0f Hz (+%.1f dB)", peak, prom)
                 } ?: "Calculated"
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
+            Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Text(
                     text = "${mode.axis} Mode #${mode.order}",
                     style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = String.format(Locale.US, "%.1f Hz • %s", mode.frequencyHz, matchText),
@@ -272,6 +285,8 @@ private fun StandingWaveTableCard(modes: List<StandingWaveMode>) {
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

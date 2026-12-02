@@ -2,6 +2,9 @@ appId: io.appfactory.decibelforge
 ---
 - launchApp:
     clearState: true
+- tapOn:
+    text: "Close app"
+    optional: true
 - assertVisible: "DecibelForge"
 - assertVisible:
     id: "meter_db_readout"
@@ -24,4 +27,7 @@ appId: io.appfactory.decibelforge
     id: "time_weighting_SLOW"
 - tapOn:
     id: "reset_stats_btn"
+- scrollUntilVisible:
+    element: "OSHA / NIOSH EXPOSURE"
+    direction: DOWN
 - assertVisible: "OSHA / NIOSH EXPOSURE"

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.decibelforge.domain.model.FrequencyWeighting
@@ -60,12 +62,14 @@ fun RtaScreen(viewModel: MeterViewModel, modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column {
-                Text("1/3-OCTAVE RTA", style = MaterialTheme.typography.headlineMedium)
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                Text("1/3-OCTAVE RTA", style = MaterialTheme.typography.headlineMedium, maxLines = 1)
                 Text(
                     text = "31.5 Hz – 16 kHz • 4096-pt Radix-2 FFT",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             OutlinedButton(
@@ -75,7 +79,7 @@ fun RtaScreen(viewModel: MeterViewModel, modifier: Modifier = Modifier) {
                 },
                 modifier = Modifier.testTag("clear_peaks_btn"),
             ) {
-                Text("Clear Peaks", style = MaterialTheme.typography.labelMedium)
+                Text("Clear Peaks", style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
         }
 
@@ -104,6 +108,7 @@ fun RtaScreen(viewModel: MeterViewModel, modifier: Modifier = Modifier) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RtaAnalyzerCard(
     state: MeterUiState,
@@ -115,39 +120,39 @@ private fun RtaAnalyzerCard(
     val inspected = selectedBandIndex?.let { bands.getOrNull(it) }
 
     InstrumentCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+        Text(
+            text =
+            if (inspected != null) {
+                String.format(
+                    Locale.US,
+                    "%s Hz: %.1f dB (Peak %.1f)",
+                    inspected.label,
+                    inspected.levelDb,
+                    inspected.peakHoldDb,
+                )
+            } else {
+                String.format(
+                    Locale.US,
+                    "Dominant Peak: %.0f Hz",
+                    state.monitor.snapshot.peakFrequencyHz,
+                )
+            },
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(
-                text =
-                if (inspected != null) {
-                    String.format(
-                        Locale.US,
-                        "%s Hz: %.1f dB (Peak %.1f)",
-                        inspected.label,
-                        inspected.levelDb,
-                        inspected.peakHoldDb,
-                    )
-                } else {
-                    String.format(
-                        Locale.US,
-                        "Dominant Peak: %.0f Hz",
-                        state.monitor.snapshot.peakFrequencyHz,
-                    )
-                },
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FrequencyWeighting.entries.forEach { w ->
-                    FilterChip(
-                        selected = state.preferences.weighting == w,
-                        onClick = { onSelectWeighting(w) },
-                        label = { Text(w.unitLabel, style = MaterialTheme.typography.labelSmall) },
-                    )
-                }
+            FrequencyWeighting.entries.forEach { w ->
+                FilterChip(
+                    selected = state.preferences.weighting == w,
+                    onClick = { onSelectWeighting(w) },
+                    label = { Text(w.unitLabel, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
+                )
             }
         }
 
@@ -192,7 +197,7 @@ private fun CalibrationOffsetCard(offsetDb: Float, onOffsetChange: (Float) -> Un
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text("MIC GAIN CALIBRATION", style = MaterialTheme.typography.labelMedium)
                 Text(
                     text = "Trim against a 94 dB SPL reference calibrator",
@@ -221,25 +226,28 @@ private fun CalibrationOffsetCard(offsetDb: Float, onOffsetChange: (Float) -> Un
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OutlinedButton(
                 onClick = { onOffsetChange(offsetDb - 0.5f) },
-                modifier = Modifier.testTag("cal_minus_btn"),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f).testTag("cal_minus_btn"),
             ) {
-                Text("-0.5 dB", style = MaterialTheme.typography.labelMedium)
+                Text("-0.5 dB", style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
             TextButton(
                 onClick = { onOffsetChange(0.0f) },
-                modifier = Modifier.testTag("cal_reset_btn"),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f).testTag("cal_reset_btn"),
             ) {
-                Text("Zero Trim", style = MaterialTheme.typography.labelMedium)
+                Text("Zero", style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
             OutlinedButton(
                 onClick = { onOffsetChange(offsetDb + 0.5f) },
-                modifier = Modifier.testTag("cal_plus_btn"),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f).testTag("cal_plus_btn"),
             ) {
-                Text("+0.5 dB", style = MaterialTheme.typography.labelMedium)
+                Text("+0.5 dB", style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
         }
     }
@@ -254,17 +262,20 @@ private fun SignalGeneratorCard(
     InstrumentCard {
         Text("SIGNAL INPUT & LAB GENERATOR", style = MaterialTheme.typography.labelMedium)
         Spacer(modifier = Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             FilterChip(
                 selected = state.preferences.signalSourceMode == SignalSourceMode.MICROPHONE,
                 onClick = { onSelectSourceAndProfile(SignalSourceMode.MICROPHONE, null) },
-                label = { Text("Live Microphone") },
+                label = { Text("Live Microphone", maxLines = 1) },
                 modifier = Modifier.testTag("source_mic_btn"),
             )
             FilterChip(
                 selected = state.preferences.signalSourceMode == SignalSourceMode.SIMULATED,
                 onClick = { onSelectSourceAndProfile(SignalSourceMode.SIMULATED, null) },
-                label = { Text("Lab Signal Gen") },
+                label = { Text("Lab Signal Gen", maxLines = 1) },
                 modifier = Modifier.testTag("source_simulated_btn"),
             )
         }

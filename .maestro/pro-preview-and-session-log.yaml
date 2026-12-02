@@ -3,16 +3,33 @@ appId: io.appfactory.decibelforge
 - launchApp:
     clearState: true
 - tapOn:
+    text: "Close app"
+    optional: true
+- tapOn:
     id: "nav_settings"
 - assertVisible:
     id: "tier_status_label"
     text: "Free Tier Active"
 - takeScreenshot: "05-settings-free"
+- scrollUntilVisible:
+    element:
+      id: "developer_section_toggle"
+    direction: DOWN
+- tapOn:
+    id: "developer_section_toggle"
+- scrollUntilVisible:
+    element:
+      id: "pro_preview_switch"
+    direction: DOWN
 - tapOn:
     id: "pro_preview_switch"
+- scrollUntilVisible:
+    element:
+      id: "tier_status_label"
+    direction: UP
 - assertVisible:
     id: "tier_status_label"
-    text: "Pro Preview Unlocked"
+    text: "Pro Toolkit Unlocked"
 - takeScreenshot: "06-settings-pro-preview"
 - tapOn:
     id: "nav_meter"
@@ -34,6 +51,10 @@ appId: io.appfactory.decibelforge
     direction: DOWN
 - tapOn:
     id: "export_csv_btn"
+- extendedWaitUntil:
+    visible:
+      id: "export_sha256_badge"
+    timeout: 5000
 - scrollUntilVisible:
     element:
       id: "export_sha256_badge"

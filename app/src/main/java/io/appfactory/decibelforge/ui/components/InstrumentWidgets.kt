@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.decibelforge.domain.model.ProFeatureGate
 import io.appfactory.decibelforge.platform.AppTier
@@ -57,19 +58,23 @@ fun BezelMetricCell(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.Start,
         ) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleMedium,
                 color = valueColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -94,7 +99,7 @@ fun TierBadgePill(tier: AppTier, modifier: Modifier = Modifier) {
         ),
     ) {
         Text(
-            text = if (isPro) "PRO PREVIEW" else "FREE TIER",
+            text = if (isPro) "PRO ACTIVE" else "FREE TIER",
             style = MaterialTheme.typography.labelSmall,
             color =
             if (isPro) {
@@ -130,8 +135,8 @@ fun ProPreviewPromptDialog(
                 )
                 Text(
                     text =
-                    "DecibelForge runs completely offline with zero billing lock-in. " +
-                        "Enable 'Pro Preview' in Settings to test all Pro workflows immediately.",
+                    "Unlock DecibelForge Pro for long-duration session logging, Room RT60 decay, " +
+                        "custom threshold alerts, and SHA-256 signed reports.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -151,7 +156,7 @@ fun ProPreviewPromptDialog(
                 },
                 modifier = Modifier.testTag("pro_dialog_open_settings"),
             ) {
-                Text("Open Settings")
+                Text("View Pro Plans")
             }
         },
         dismissButton = {

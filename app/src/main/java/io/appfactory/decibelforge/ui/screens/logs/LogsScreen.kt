@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.decibelforge.domain.model.AcousticSession
@@ -60,21 +62,7 @@ fun LogsScreen(viewModel: LogsViewModel, onOpenSettings: () -> Unit, modifier: M
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column {
-                Text("ACOUSTIC LOGS", style = MaterialTheme.typography.headlineMedium)
-                Text(
-                    text = "Zero raw audio stored • SHA-256 signed export",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            TierBadgePill(tier = state.tier)
-        }
+        LogsHeader(tier = state.tier)
 
         if (!state.statusMessage.isNullOrBlank() && state.lastExport == null) {
             Text(
@@ -124,6 +112,27 @@ fun LogsScreen(viewModel: LogsViewModel, onOpenSettings: () -> Unit, modifier: M
 }
 
 @Composable
+private fun LogsHeader(tier: AppTier) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+            Text("ACOUSTIC LOGS", style = MaterialTheme.typography.headlineMedium, maxLines = 1)
+            Text(
+                text = "Zero raw audio stored • SHA-256 signed export",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        TierBadgePill(tier = tier)
+    }
+}
+
+@Composable
 private fun SessionSummaryRow(
     session: AcousticSession,
     selected: Boolean,
@@ -151,11 +160,18 @@ private fun SessionSummaryRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Text(session.title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = session.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Text(
                     text = "${session.locationLabel} • ${session.durationSeconds}s • ${session.exceedanceCount} alerts",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
@@ -276,21 +292,24 @@ private fun SessionExportSection(
     ) {
         OutlinedButton(
             onClick = { onExport(ExportFormat.CSV) },
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
             modifier = Modifier.weight(1f).testTag("export_csv_btn"),
         ) {
-            Text("CSV", style = MaterialTheme.typography.labelLarge)
+            Text("CSV", style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
         OutlinedButton(
             onClick = { onExport(ExportFormat.JSON) },
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
             modifier = Modifier.weight(1f).testTag("export_json_btn"),
         ) {
-            Text("JSON", style = MaterialTheme.typography.labelLarge)
+            Text("JSON", style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
         Button(
             onClick = { onExport(ExportFormat.PDF) },
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
             modifier = Modifier.weight(1f).testTag("export_pdf_btn"),
         ) {
-            Text("PDF", style = MaterialTheme.typography.labelLarge)
+            Text("PDF", style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }
 

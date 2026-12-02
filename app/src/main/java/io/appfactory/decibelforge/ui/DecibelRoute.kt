@@ -15,3 +15,10 @@ enum class DecibelRoute(val route: String, val label: String, val icon: ImageVec
     ROOM("room", "Room", Icons.Outlined.MeetingRoom, "nav_room"),
     SETTINGS("settings", "Setup", Icons.Outlined.Tune, "nav_settings"),
 }
+
+object DecibelSubRoutes {
+    const val AUTH = "auth"
+    const val SUBSCRIPTION = "subscription"
+}
+
+data class RouteRequest(val id: Long, val route: String)

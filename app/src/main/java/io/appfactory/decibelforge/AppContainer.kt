@@ -10,9 +10,11 @@ import io.appfactory.decibelforge.data.repository.AcousticSessionRepository
 import io.appfactory.decibelforge.data.repository.RoomAcousticSessionRepository
 import io.appfactory.decibelforge.domain.engine.AcousticMeterEngine
 import io.appfactory.decibelforge.platform.AccountAuthRepository
+import io.appfactory.decibelforge.platform.CloudSyncRepository
 import io.appfactory.decibelforge.platform.EntitlementRepository
 import io.appfactory.decibelforge.platform.LocalPreviewEntitlementRepository
 import io.appfactory.decibelforge.platform.PlatformAccountAuthRepository
+import io.appfactory.decibelforge.platform.PlatformCloudSyncRepository
 
 /**
  * Lightweight manual dependency container keeping build times fast and flavor boundaries crisp.
@@ -22,6 +24,8 @@ class AppContainer(
     private val databaseOverride: DecibelForgeDatabase? = null,
     private val entitlementOverride: EntitlementRepository? = null,
     private val preferencesOverride: UserPreferencesRepository? = null,
+    private val accountAuthOverride: AccountAuthRepository? = null,
+    private val cloudSyncOverride: CloudSyncRepository? = null,
 ) {
     private val appContext = context.applicationContext
 
@@ -59,7 +63,15 @@ class AppContainer(
     }
 
     val accountAuthRepository: AccountAuthRepository by lazy {
-        PlatformAccountAuthRepository(appContext)
+        accountAuthOverride ?: PlatformAccountAuthRepository(appContext)
+    }
+
+    val cloudSyncRepository: CloudSyncRepository by lazy {
+        cloudSyncOverride ?: PlatformCloudSyncRepository(
+            context = appContext,
+            sessionRepository = sessionRepository,
+            preferencesRepository = userPreferencesRepository,
+        )
     }
 
     fun createMeterEngine(): AcousticMeterEngine = AcousticMeterEngine()

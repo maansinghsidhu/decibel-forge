@@ -40,7 +40,7 @@ val LightOutlineVariant = Color(0xFFD0D5DD)
 val LightOnSurface = Color(0xFF121417)
 val LightOnSurfaceVariant = Color(0xFF4B5563)
 
-val LightSafetyOrange = Color(0xFFD94300)
+val LightSafetyOrange = Color(0xFFC73D00)
 val LightSafetyOrangeContainer = Color(0xFFFFE0D1)
 val LightOnSafetyOrangeContainer = Color(0xFF4A1500)
 

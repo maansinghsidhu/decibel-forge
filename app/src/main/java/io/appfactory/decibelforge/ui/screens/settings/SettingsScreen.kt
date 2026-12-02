@@ -1,47 +1,170 @@
 package io.appfactory.decibelforge.ui.screens.settings
 
-import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Feedback
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.decibelforge.BuildConfig
 import io.appfactory.decibelforge.domain.model.AppThemeMode
-import io.appfactory.decibelforge.domain.model.ProFeatureGate
 import io.appfactory.decibelforge.domain.model.UserPreferences
 import io.appfactory.decibelforge.platform.AccountState
 import io.appfactory.decibelforge.platform.AppTier
 import io.appfactory.decibelforge.platform.DistributionInfo
+import io.appfactory.decibelforge.platform.SyncStatus
 import io.appfactory.decibelforge.ui.components.InstrumentCard
 import io.appfactory.decibelforge.ui.components.TierBadgePill
+import io.appfactory.decibelforge.ui.components.findActivity
+import java.text.DateFormat
+import java.util.Date
 import java.util.Locale
 
+private const val REPO_URL = "https://github.com/maansinghsidhu/decibel-forge"
+
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    viewModel: SettingsViewModel,
+    onOpenAuth: () -> Unit,
+    onOpenSubscription: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
+    var deleteStep by rememberSaveable { mutableStateOf(0) }
+    var showClearCacheDialog by rememberSaveable { mutableStateOf(false) }
+    var activeLegalDoc by rememberSaveable { mutableStateOf<LegalDocType?>(null) }
+    var developerExpanded by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(state.pendingShareUri) {
+        val shareUri = state.pendingShareUri ?: return@LaunchedEffect
+        val intent =
+            Intent(Intent.ACTION_SEND).apply {
+                type = "application/json"
+                putExtra(Intent.EXTRA_STREAM, shareUri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        runCatching { context.startActivity(Intent.createChooser(intent, "Save DecibelForge Backup")) }
+        viewModel.clearTransientState(consumeShare = true)
+    }
+
+    LaunchedEffect(state.isAccountBusy, state.reauthRequiredProvider, state.accountState) {
+        val deleteFinished = state.reauthRequiredProvider != null || state.accountState is AccountState.SignedOut
+        if (deleteStep == 2 && !state.isAccountBusy && deleteFinished) {
+            deleteStep = 0
+        }
+    }
+
+    SettingsDialogsHost(
+        state = state,
+        showLogoutDialog = showLogoutDialog,
+        deleteStep = deleteStep,
+        showClearCacheDialog = showClearCacheDialog,
+        activeLegalDoc = activeLegalDoc,
+        onDismissLogout = { showLogoutDialog = false },
+        onConfirmLogout = {
+            showLogoutDialog = false
+            viewModel.signOut()
+        },
+        onDismissDelete = { deleteStep = 0 },
+        onContinueDeleteStep1 = { deleteStep = 2 },
+        onConfirmDeleteStep2 = viewModel::deleteAccount,
+        onReauthGoogle = { viewModel.reauthenticateAndDelete(activity = context.findActivity()) },
+        onReauthPassword = { pw -> viewModel.reauthenticateAndDelete(password = pw) },
+        onDismissReauth = { viewModel.clearTransientState(dismissReauth = true) },
+        onDismissClearCache = { showClearCacheDialog = false },
+        onConfirmClearCache = {
+            showClearCacheDialog = false
+            viewModel.clearCachedExports()
+        },
+        onDismissLegal = { activeLegalDoc = null },
+    )
+
+    SettingsContentList(
+        state = state,
+        developerExpanded = developerExpanded,
+        viewModel = viewModel,
+        onOpenAuth = onOpenAuth,
+        onOpenSubscription = onOpenSubscription,
+        onRequestLogout = { showLogoutDialog = true },
+        onRequestDelete = { deleteStep = 1 },
+        onRequestClearCache = { showClearCacheDialog = true },
+        onOpenLegal = { activeLegalDoc = it },
+        onToggleDeveloper = { developerExpanded = !developerExpanded },
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun SettingsContentList(
+    state: SettingsUiState,
+    developerExpanded: Boolean,
+    viewModel: SettingsViewModel,
+    onOpenAuth: () -> Unit,
+    onOpenSubscription: () -> Unit,
+    onRequestLogout: () -> Unit,
+    onRequestDelete: () -> Unit,
+    onRequestClearCache: () -> Unit,
+    onOpenLegal: (LegalDocType) -> Unit,
+    onToggleDeveloper: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val haptic = LocalHapticFeedback.current
-    val activity = LocalContext.current as? Activity
+    val context = LocalContext.current
 
     Column(
         modifier =
@@ -51,107 +174,415 @@ fun SettingsScreen(viewModel: SettingsViewModel, modifier: Modifier = Modifier) 
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column {
-                Text("INSTRUMENT SETUP", style = MaterialTheme.typography.headlineMedium)
-                Text(
-                    text = "Calibration, entitlements & theme",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            TierBadgePill(tier = state.tier)
+        SettingsHeader(tier = state.tier)
+
+        state.statusMessage?.let { msg ->
+            StatusBanner(
+                message = msg,
+                onDismiss = { viewModel.clearTransientState(clearStatus = true) },
+            )
         }
 
-        ProPreviewCard(
+        AccountAndSyncCard(
             state = state,
-            onTogglePro = { enabled ->
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                viewModel.setProPreviewEnabled(enabled)
-            },
+            onOpenAuth = onOpenAuth,
+            onSyncNow = viewModel::syncNow,
+            onRequestLogout = onRequestLogout,
+            onRequestDeleteAccount = onRequestDelete,
+            onExportLocalBackup = viewModel::exportLocalBackup,
         )
+
+        SubscriptionOverviewCard(tier = state.tier, onOpenSubscription = onOpenSubscription)
 
         ThresholdAlertCard(
             state = state,
-            onThresholdChange = { viewModel.setThresholdAlertDb(it) },
-            onToggleHaptics = { viewModel.updateAppearance(thresholdHapticsEnabled = it) },
+            onThresholdChange = { viewModel.updatePreferences(thresholdAlertDb = it) },
+            onToggleHaptics = { viewModel.updatePreferences(thresholdHapticsEnabled = it) },
         )
 
         AppearanceCard(
             state = state,
-            onThemeSelected = { viewModel.updateAppearance(themeMode = it) },
-            onDynamicColorChange = { viewModel.updateAppearance(dynamicColorEnabled = it) },
-            onPeakHoldChange = { viewModel.updateAppearance(peakHoldEnabled = it) },
+            onThemeSelected = { viewModel.updatePreferences(themeMode = it) },
+            onDynamicColorChange = { viewModel.updatePreferences(dynamicColorEnabled = it) },
+            onPeakHoldChange = { viewModel.updatePreferences(peakHoldEnabled = it) },
         )
 
-        PrivacyAndAccountCard(
-            state = state,
-            onToggleAccount = { viewModel.toggleAccountSignIn(activity) },
+        DataAndPrivacyCard(
+            onExportBackup = viewModel::exportLocalBackup,
+            onRequestClearCache = onRequestClearCache,
+            onOpenPrivacy = { onOpenLegal(LegalDocType.PRIVACY) },
+            onOpenTerms = { onOpenLegal(LegalDocType.TERMS) },
+        )
+
+        AboutAndGrowthCard(
+            context = context,
+            onOpenLicenses = { onOpenLegal(LegalDocType.LICENSES) },
+        )
+
+        DeveloperPreviewCard(
+            expanded = developerExpanded,
+            isPro = state.tier == AppTier.PRO,
+            onToggleExpanded = onToggleDeveloper,
+            onTogglePro = { enabled ->
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                viewModel.setProTier(enabled)
+            },
         )
     }
 }
 
 @Composable
-private fun ProPreviewCard(state: SettingsUiState, onTogglePro: (Boolean) -> Unit) {
-    val isPro = state.tier == AppTier.PRO
-    InstrumentCard(
-        borderColor =
-        if (isPro) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+private fun SettingsDialogsHost(
+    state: SettingsUiState,
+    showLogoutDialog: Boolean,
+    deleteStep: Int,
+    showClearCacheDialog: Boolean,
+    activeLegalDoc: LegalDocType?,
+    onDismissLogout: () -> Unit,
+    onConfirmLogout: () -> Unit,
+    onDismissDelete: () -> Unit,
+    onContinueDeleteStep1: () -> Unit,
+    onConfirmDeleteStep2: () -> Unit,
+    onReauthGoogle: () -> Unit,
+    onReauthPassword: (String) -> Unit,
+    onDismissReauth: () -> Unit,
+    onDismissClearCache: () -> Unit,
+    onConfirmClearCache: () -> Unit,
+    onDismissLegal: () -> Unit,
+) {
+    if (showLogoutDialog) {
+        LogoutConfirmDialog(onConfirm = onConfirmLogout, onDismiss = onDismissLogout)
+    }
+    if (deleteStep == 1) {
+        DeleteAccountStep1Dialog(onContinue = onContinueDeleteStep1, onDismiss = onDismissDelete)
+    } else if (deleteStep == 2) {
+        DeleteAccountStep2Dialog(
+            isBusy = state.isAccountBusy,
+            onConfirmDelete = onConfirmDeleteStep2,
+            onDismiss = onDismissDelete,
+        )
+    }
+    state.reauthRequiredProvider?.let { provider ->
+        ReauthenticateDeleteDialog(
+            providerType = provider,
+            errorMessage = state.reauthErrorMessage,
+            isBusy = state.isAccountBusy,
+            onReauthGoogle = onReauthGoogle,
+            onReauthPassword = onReauthPassword,
+            onDismiss = onDismissReauth,
+        )
+    }
+    if (showClearCacheDialog) {
+        ClearCacheConfirmDialog(onConfirm = onConfirmClearCache, onDismiss = onDismissClearCache)
+    }
+    activeLegalDoc?.let { doc ->
+        LegalDocumentDialog(type = doc, onDismiss = onDismissLegal)
+    }
+}
+
+@Composable
+private fun SettingsHeader(tier: AppTier) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                Text("FREE <-> PRO PREVIEW", style = MaterialTheme.typography.labelMedium)
-                Text(
-                    text = if (isPro) "Pro Preview Unlocked" else "Free Tier Active",
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.testTag("tier_status_label"),
-                )
-                Text(
-                    text = "Source: ${state.entitlementSource.name} • Billing live: ${state.isBillingLive}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(
-                checked = isPro,
-                onCheckedChange = onTogglePro,
-                modifier = Modifier.testTag("pro_preview_switch"),
+        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(
+                text = "INSTRUMENT SETUP",
+                style = MaterialTheme.typography.headlineMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = "Calibration, account, plan & theme",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
-        Spacer(modifier = Modifier.height(10.dp))
-        ProFeatureGate.entries.forEach { gate ->
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
+        TierBadgePill(tier = tier)
+    }
+}
+
+@Composable
+private fun StatusBanner(message: String, onDismiss: () -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary),
+        modifier = Modifier.fillMaxWidth().testTag("settings_status_banner"),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
+            TextButton(onClick = onDismiss) {
+                Text("Dismiss", style = MaterialTheme.typography.labelMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountAndSyncCard(
+    state: SettingsUiState,
+    onOpenAuth: () -> Unit,
+    onSyncNow: () -> Unit,
+    onRequestLogout: () -> Unit,
+    onRequestDeleteAccount: () -> Unit,
+    onExportLocalBackup: () -> Unit,
+) {
+    if (!state.supportsCloudAuth) {
+        FossPrivacyCard(onExportLocalBackup = onExportLocalBackup)
+        return
+    }
+
+    val account = state.accountState
+    InstrumentCard {
+        Text("ACCOUNT & CLOUD SYNC", style = MaterialTheme.typography.labelMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+        when (account) {
+            AccountState.SignedOut -> {
                 Text(
-                    text = gate.title,
+                    text = "Back up logged SPL sessions and mic calibration safely (optional).",
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(
-                    text = if (isPro) "ACTIVE" else "PRO",
-                    style = MaterialTheme.typography.labelSmall,
-                    color =
-                    if (isPro) {
-                        MaterialTheme.colorScheme.tertiary
-                    } else {
-                        MaterialTheme.colorScheme.primary
-                    },
+                Spacer(modifier = Modifier.height(10.dp))
+                Button(
+                    onClick = onOpenAuth,
+                    modifier = Modifier.fillMaxWidth().testTag("account_auth_btn"),
+                ) {
+                    Icon(Icons.Outlined.CloudSync, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Sign In / Create Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            is AccountState.SignedIn -> {
+                SignedInAccountHeader(account = account)
+                Spacer(modifier = Modifier.height(10.dp))
+                SignedInSyncRow(
+                    state = state,
+                    onSyncNow = onSyncNow,
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                HorizontalDivider()
+                Spacer(modifier = Modifier.height(6.dp))
+                SignedInActionsRow(
+                    isBusy = state.isAccountBusy,
+                    onRequestLogout = onRequestLogout,
+                    onRequestDeleteAccount = onRequestDeleteAccount,
                 )
             }
         }
     }
 }
 
+@Composable
+private fun FossPrivacyCard(onExportLocalBackup: () -> Unit) {
+    InstrumentCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Outlined.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+            Text("OFFLINE PRIVACY GUARANTEE", style = MaterialTheme.typography.labelMedium)
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = "100% offline FOSS edition • Zero network permissions • Zero trackers",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.tertiary,
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = "All acoustic sessions and mic calibration stay strictly on your device.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        OutlinedButton(
+            onClick = onExportLocalBackup,
+            modifier = Modifier.fillMaxWidth().testTag("foss_local_backup_btn"),
+        ) {
+            Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text("Export Local Backup (JSON)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun SignedInAccountHeader(account: AccountState.SignedIn) {
+    val initials =
+        account.displayName
+            .split(" ")
+            .filter { it.isNotBlank() }
+            .take(2)
+            .joinToString("") { it.first().uppercaseChar().toString() }
+            .ifBlank { "DF" }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+            modifier = Modifier.size(44.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    text = initials,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = account.displayName,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = account.email.ifBlank { account.provider },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SignedInSyncRow(state: SettingsUiState, onSyncNow: () -> Unit) {
+    val syncLabel =
+        state.syncState.lastSyncedEpochMs?.let { ts ->
+            val formatted = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(ts))
+            "Last synced: $formatted"
+        } ?: "Not synced yet"
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(
+                text = state.syncState.statusMessage ?: syncLabel,
+                style = MaterialTheme.typography.bodyMedium,
+                color =
+                if (state.syncState.status == SyncStatus.ERROR) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.tertiary
+                },
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (state.syncState.lastSyncedEpochMs != null && state.syncState.statusMessage != null) {
+                Text(
+                    text = syncLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        OutlinedButton(
+            onClick = onSyncNow,
+            enabled = !state.isAccountBusy,
+            modifier = Modifier.testTag("sync_now_btn"),
+        ) {
+            Text(if (state.syncState.status == SyncStatus.SYNCING) "Syncing..." else "Sync Now", maxLines = 1)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SignedInActionsRow(isBusy: Boolean, onRequestLogout: () -> Unit, onRequestDeleteAccount: () -> Unit) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        OutlinedButton(
+            onClick = onRequestLogout,
+            enabled = !isBusy,
+            modifier = Modifier.testTag("logout_btn"),
+        ) {
+            Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text("Log Out", maxLines = 1)
+        }
+        TextButton(
+            onClick = onRequestDeleteAccount,
+            enabled = !isBusy,
+            modifier = Modifier.testTag("delete_account_btn"),
+        ) {
+            Icon(
+                Icons.Outlined.DeleteForever,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text("Delete Account", color = MaterialTheme.colorScheme.error, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun SubscriptionOverviewCard(tier: AppTier, onOpenSubscription: () -> Unit) {
+    val isPro = tier == AppTier.PRO
+    InstrumentCard(
+        borderColor =
+        if (isPro) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+    ) {
+        Text("SUBSCRIPTION & PLAN", style = MaterialTheme.typography.labelMedium)
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = if (isPro) "Pro Toolkit Unlocked" else "Free Tier Active",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.testTag("tier_status_label"),
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text =
+            if (isPro) {
+                "Session Logger, RT60 Room Acoustics, Threshold Alerts & Signed Reports active."
+            } else {
+                "Upgrade for Long-Duration Logger, Room RT60 Decay & SHA-256 Signed Reports."
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Button(
+            onClick = onOpenSubscription,
+            modifier = Modifier.fillMaxWidth().testTag("open_subscription_btn"),
+        ) {
+            Text(
+                text = if (isPro) "Manage Plan" else "Upgrade & Compare Plans",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ThresholdAlertCard(
     state: SettingsUiState,
@@ -165,7 +596,7 @@ private fun ThresholdAlertCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text("THRESHOLD ALERT TRIGGER", style = MaterialTheme.typography.labelMedium)
                 Text(
                     text = "Logs exceedances & haptic warning above limit",
@@ -188,28 +619,30 @@ private fun ThresholdAlertCard(
             modifier = Modifier.fillMaxWidth().testTag("threshold_slider"),
         )
 
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = { onThresholdChange(threshold - 5f) },
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier.testTag("threshold_minus_btn"),
                 ) {
-                    Text("-5 dB")
+                    Text("-5 dB", maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = { onThresholdChange(threshold + 5f) },
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier.testTag("threshold_plus_btn"),
                 ) {
-                    Text("+5 dB")
+                    Text("+5 dB", maxLines = 1)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Haptics", style = MaterialTheme.typography.bodyMedium)
-                Spacer(modifier = Modifier.padding(horizontal = 4.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Switch(
                     checked = state.preferences.thresholdHapticsEnabled,
                     onCheckedChange = onToggleHaptics,
@@ -219,6 +652,7 @@ private fun ThresholdAlertCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AppearanceCard(
     state: SettingsUiState,
@@ -229,12 +663,15 @@ private fun AppearanceCard(
     InstrumentCard {
         Text("INSTRUMENT DISPLAY", style = MaterialTheme.typography.labelMedium)
         Spacer(modifier = Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             AppThemeMode.entries.forEach { mode ->
                 FilterChip(
                     selected = state.preferences.themeMode == mode,
                     onClick = { onThemeSelected(mode) },
-                    label = { Text(mode.label, style = MaterialTheme.typography.labelSmall) },
+                    label = { Text(mode.label, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
                     modifier = Modifier.testTag("theme_${mode.name}"),
                 )
             }
@@ -245,7 +682,11 @@ private fun AppearanceCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Material You Dynamic Color", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = "Material You Dynamic Color",
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f).padding(end = 12.dp),
+            )
             Switch(
                 checked = state.preferences.dynamicColorEnabled,
                 onCheckedChange = onDynamicColorChange,
@@ -257,7 +698,11 @@ private fun AppearanceCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("RTA Spectrum Peak-Hold Markers", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = "RTA Spectrum Peak-Hold Markers",
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f).padding(end = 12.dp),
+            )
             Switch(
                 checked = state.preferences.peakHoldEnabled,
                 onCheckedChange = onPeakHoldChange,
@@ -267,39 +712,192 @@ private fun AppearanceCard(
 }
 
 @Composable
-private fun PrivacyAndAccountCard(state: SettingsUiState, onToggleAccount: () -> Unit) {
-    val account = state.accountState
+private fun DataAndPrivacyCard(
+    onExportBackup: () -> Unit,
+    onRequestClearCache: () -> Unit,
+    onOpenPrivacy: () -> Unit,
+    onOpenTerms: () -> Unit,
+) {
     InstrumentCard {
-        Text("PRIVACY & DISTRIBUTION", style = MaterialTheme.typography.labelMedium)
+        Text("DATA & PRIVACY", style = MaterialTheme.typography.labelMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedButton(
+                onClick = onExportBackup,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f).testTag("export_local_backup_btn"),
+            ) {
+                Text("Local Backup", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            OutlinedButton(
+                onClick = onRequestClearCache,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f).testTag("clear_cache_btn"),
+            ) {
+                Text("Clear Cache", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
         Spacer(modifier = Modifier.height(6.dp))
-        Text("Channel: ${DistributionInfo.CHANNEL}", style = MaterialTheme.typography.bodyMedium)
-        Text(
-            text = "100% offline • No INTERNET permission • No raw audio saved",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.tertiary,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            TextButton(onClick = onOpenPrivacy, modifier = Modifier.testTag("privacy_policy_btn")) {
+                Text("Privacy Policy", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            TextButton(onClick = onOpenTerms, modifier = Modifier.testTag("terms_of_service_btn")) {
+                Text("Terms of Service", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
+    InstrumentCard {
+        Text("ABOUT & SUPPORT", style = MaterialTheme.typography.labelMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedButton(
+                onClick = { openStoreListing(context) },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(Icons.Outlined.StarOutline, contentDescription = null, modifier = Modifier.size(15.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(if (DistributionInfo.IS_FOSS) "Star" else "Rate", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            OutlinedButton(
+                onClick = { shareApp(context) },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(15.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Share", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            OutlinedButton(
+                onClick = { sendFeedback(context) },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(Icons.Outlined.Feedback, contentDescription = null, modifier = Modifier.size(15.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Report", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
         Spacer(modifier = Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val statusText =
-                when (account) {
-                    AccountState.SignedOut -> "Local Offline Mode"
-                    is AccountState.SignedIn -> "${account.displayName} (${account.provider})"
-                }
             Text(
-                text = statusText,
-                style = MaterialTheme.typography.bodyMedium,
+                text = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) • ${DistributionInfo.CHANNEL}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            OutlinedButton(
-                onClick = onToggleAccount,
-                modifier = Modifier.testTag("account_auth_btn"),
-            ) {
-                Text(if (account is AccountState.SignedIn) "Sign Out" else "Profile")
+            TextButton(onClick = onOpenLicenses) {
+                Text("Licenses", style = MaterialTheme.typography.labelMedium)
             }
         }
+    }
+}
+
+@Composable
+private fun DeveloperPreviewCard(
+    expanded: Boolean,
+    isPro: Boolean,
+    onToggleExpanded: () -> Unit,
+    onTogglePro: (Boolean) -> Unit,
+) {
+    InstrumentCard {
+        Row(
+            modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onToggleExpanded)
+                .testTag("developer_section_toggle"),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("DEVELOPER & PREVIEW TOOLS", style = MaterialTheme.typography.labelMedium)
+            Icon(
+                imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                contentDescription = if (expanded) "Collapse" else "Expand",
+            )
+        }
+        if (expanded) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text("Preview Pro Features", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = "Evaluate Pro acoustic logging, RT60, and exports locally.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = isPro,
+                    onCheckedChange = onTogglePro,
+                    modifier = Modifier.testTag("pro_preview_switch"),
+                )
+            }
+        }
+    }
+}
+
+private fun openStoreListing(context: Context) {
+    if (DistributionInfo.IS_FOSS) {
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL))) }
+        return
+    }
+    val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}"))
+    val webIntent =
+        Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}"))
+    if (runCatching { context.startActivity(marketIntent) }.isFailure) {
+        runCatching { context.startActivity(webIntent) }
+    }
+}
+
+private fun shareApp(context: Context) {
+    val shareUrl =
+        if (DistributionInfo.IS_FOSS) {
+            REPO_URL
+        } else {
+            "https://play.google.com/store/apps/details?id=${context.packageName}"
+        }
+    val shareIntent =
+        Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(
+                Intent.EXTRA_TEXT,
+                "Check out DecibelForge — calibrated offline A/C/Z dB SPL meter & 1/3-octave RTA analyzer: $shareUrl",
+            )
+        }
+    runCatching { context.startActivity(Intent.createChooser(shareIntent, "Share DecibelForge")) }
+}
+
+private fun sendFeedback(context: Context) {
+    val mailIntent =
+        Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:support@appfactory.io")).apply {
+            putExtra(Intent.EXTRA_SUBJECT, "DecibelForge v${BuildConfig.VERSION_NAME} Feedback")
+        }
+    if (DistributionInfo.IS_FOSS || runCatching { context.startActivity(mailIntent) }.isFailure) {
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$REPO_URL/issues"))) }
     }
 }
