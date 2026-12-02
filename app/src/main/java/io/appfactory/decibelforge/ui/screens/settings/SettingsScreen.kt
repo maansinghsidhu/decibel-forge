@@ -225,7 +225,7 @@ private fun SettingsContentList(
             onToggleExpanded = onToggleDeveloper,
             onTogglePro = { enabled ->
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                viewModel.setProPreviewEnabled(enabled)
+                viewModel.setProTier(enabled)
             },
         )
     }

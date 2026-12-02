@@ -150,7 +150,7 @@ class AccountAuthAndSubscriptionTest {
                 vm.uiState.collect {}
             }
 
-            vm.activatePlanPreview(SubscriptionPlanOption.YEARLY)
+            vm.setProTier(enabled = true, planTitle = SubscriptionPlanOption.YEARLY.title)
             advanceUntilIdle()
             assertEquals(AppTier.PRO, vm.uiState.value.tier)
 

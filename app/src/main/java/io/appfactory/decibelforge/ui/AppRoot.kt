@@ -234,7 +234,9 @@ private fun DecibelNavHost(
             val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
             SubscriptionScreen(
                 state = settingsState,
-                onUpgradeSelected = { plan: SubscriptionPlanOption -> settingsVm.activatePlanPreview(plan) },
+                onUpgradeSelected = { plan: SubscriptionPlanOption ->
+                    settingsVm.setProTier(enabled = true, planTitle = plan.title)
+                },
                 onRestorePurchases = settingsVm::restorePurchases,
                 onBack = {
                     settingsVm.clearTransientState(clearSubscription = true)

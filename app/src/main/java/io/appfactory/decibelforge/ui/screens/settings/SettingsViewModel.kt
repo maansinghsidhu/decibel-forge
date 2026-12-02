@@ -23,7 +23,6 @@ import io.appfactory.decibelforge.platform.CloudSyncState
 import io.appfactory.decibelforge.platform.DeleteAccountResult
 import io.appfactory.decibelforge.platform.DistributionInfo
 import io.appfactory.decibelforge.platform.EntitlementRepository
-import io.appfactory.decibelforge.ui.screens.subscription.SubscriptionPlanOption
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -107,17 +106,13 @@ class SettingsViewModel(
             ),
         )
 
-    fun setProPreviewEnabled(enabled: Boolean) {
+    fun setProTier(enabled: Boolean, planTitle: String? = null) {
         viewModelScope.launch {
             entitlementRepository.setPreviewTier(if (enabled) AppTier.PRO else AppTier.FREE)
-        }
-    }
-
-    fun activatePlanPreview(plan: SubscriptionPlanOption) {
-        viewModelScope.launch {
-            entitlementRepository.setPreviewTier(AppTier.PRO)
-            actionState.update {
-                it.copy(subscriptionMessage = "DecibelForge Pro (${plan.title}) unlocked.")
+            if (planTitle != null) {
+                actionState.update {
+                    it.copy(subscriptionMessage = "DecibelForge Pro ($planTitle) unlocked.")
+                }
             }
         }
     }
