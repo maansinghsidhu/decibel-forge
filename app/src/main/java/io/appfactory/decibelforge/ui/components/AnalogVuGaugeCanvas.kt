@@ -76,37 +76,35 @@ fun AnalogVuGauge(
         )
 
     val formattedDb = String.format(Locale.US, "%.1f", currentDb)
-    Column(
-        modifier =
-        modifier
-            .fillMaxWidth()
-            .semantics(mergeDescendants = true) { contentDescription = "$formattedDb $unitLabel, $timeWeightingLabel" },
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Box(
+        modifier = modifier.fillMaxWidth().height(226.dp),
+        contentAlignment = Alignment.BottomCenter,
     ) {
-        Box(
-            modifier = Modifier.fillMaxWidth().height(226.dp),
-            contentAlignment = Alignment.BottomCenter,
+        Canvas(
+            modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(226.dp)
+                .semantics { contentDescription = "Analog VU gauge $formattedDb $unitLabel, $timeWeightingLabel" },
         ) {
-            Canvas(modifier = Modifier.fillMaxWidth().height(226.dp)) {
-                val radius = minOf(size.width, size.height * 1.45f) * 0.43f
-                val center = Offset(size.width / 2f, size.height * 0.72f)
-                drawArcZones(center, radius, palette)
-                drawGraduatedTicks(center, radius, thresholdDb, lMaxDb, palette)
-                drawNeedle(
-                    center = center,
-                    radius = radius,
-                    dbValue = animatedDb,
-                    needleColor = if (isThresholdExceeded) palette.red else palette.orange,
-                    hubColor = palette.hub,
-                )
-            }
-            VuReadoutOverlay(
-                formattedDb = formattedDb,
-                unitLabel = unitLabel,
-                timeWeightingLabel = timeWeightingLabel,
-                isThresholdExceeded = isThresholdExceeded,
+            val radius = minOf(size.width, size.height * 1.45f) * 0.43f
+            val center = Offset(size.width / 2f, size.height * 0.72f)
+            drawArcZones(center, radius, palette)
+            drawGraduatedTicks(center, radius, thresholdDb, lMaxDb, palette)
+            drawNeedle(
+                center = center,
+                radius = radius,
+                dbValue = animatedDb,
+                needleColor = if (isThresholdExceeded) palette.red else palette.orange,
+                hubColor = palette.hub,
             )
         }
+        VuReadoutOverlay(
+            formattedDb = formattedDb,
+            unitLabel = unitLabel,
+            timeWeightingLabel = timeWeightingLabel,
+            isThresholdExceeded = isThresholdExceeded,
+        )
     }
 }
 

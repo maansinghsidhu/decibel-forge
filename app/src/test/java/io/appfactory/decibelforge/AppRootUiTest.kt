@@ -174,6 +174,7 @@ class AppRootUiTest {
 
         // Open Setup -> open Subscription screen & verify plan selection + upgrade
         composeRule.onNodeWithTag("nav_settings").performClick()
+        waitForTagExists("open_subscription_btn")
         composeRule.onNodeWithTag("open_subscription_btn").performScrollTo().performClick()
         waitForTagExists("subscription_status_label")
         composeRule.onNodeWithTag("plan_LIFETIME").performScrollTo().performClick()
@@ -182,6 +183,7 @@ class AppRootUiTest {
         composeRule.onNodeWithTag("subscription_back_btn").performClick()
 
         // Open Auth screen -> sign in with Email -> verify returned to Setup signed in
+        waitForTagExists("account_auth_btn")
         composeRule.onNodeWithTag("account_auth_btn").performScrollTo().performClick()
         waitForTagExists("auth_email_input")
         composeRule.onNodeWithTag("auth_email_input").performScrollTo().performTextInput("acoustic@studio.io")
