@@ -144,11 +144,9 @@ class SettingsViewModel(
     ) {
         viewModelScope.launch {
             thresholdAlertDb?.let { preferencesRepository.setThresholdAlertDb(it) }
-            if (themeMode != null ||
-                dynamicColorEnabled != null ||
-                peakHoldEnabled != null ||
-                thresholdHapticsEnabled != null
-            ) {
+            val hasDisplayUpdate =
+                listOfNotNull(themeMode, dynamicColorEnabled, peakHoldEnabled, thresholdHapticsEnabled).isNotEmpty()
+            if (hasDisplayUpdate) {
                 preferencesRepository.updateDisplaySettings(
                     themeMode = themeMode,
                     dynamicColorEnabled = dynamicColorEnabled,
@@ -266,10 +264,6 @@ class SettingsViewModel(
                 reauthError = if (dismissReauth) null else current.reauthError,
             )
         }
-    }
-
-    fun clearSubscriptionMessage() {
-        clearTransientState(clearSubscription = true)
     }
 
     companion object {

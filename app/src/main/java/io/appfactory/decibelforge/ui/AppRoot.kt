@@ -47,9 +47,8 @@ import io.appfactory.decibelforge.ui.screens.room.RoomAcousticsViewModel
 import io.appfactory.decibelforge.ui.screens.rta.RtaScreen
 import io.appfactory.decibelforge.ui.screens.settings.SettingsScreen
 import io.appfactory.decibelforge.ui.screens.settings.SettingsViewModel
+import io.appfactory.decibelforge.ui.screens.subscription.SubscriptionPlanOption
 import io.appfactory.decibelforge.ui.screens.subscription.SubscriptionScreen
-
-data class RouteRequest(val id: Long, val route: String)
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -235,10 +234,10 @@ private fun DecibelNavHost(
             val settingsState by settingsVm.uiState.collectAsStateWithLifecycle()
             SubscriptionScreen(
                 state = settingsState,
-                onUpgradeSelected = settingsVm::activatePlanPreview,
+                onUpgradeSelected = { plan: SubscriptionPlanOption -> settingsVm.activatePlanPreview(plan) },
                 onRestorePurchases = settingsVm::restorePurchases,
                 onBack = {
-                    settingsVm.clearSubscriptionMessage()
+                    settingsVm.clearTransientState(clearSubscription = true)
                     navController.popBackStack()
                 },
             )

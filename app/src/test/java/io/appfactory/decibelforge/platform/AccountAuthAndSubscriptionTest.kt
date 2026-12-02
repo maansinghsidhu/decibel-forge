@@ -197,7 +197,7 @@ private class TestAccountAuthRepo(
     initialSignedIn: Boolean = false,
     private var requireRecentLogin: Boolean = false,
 ) : AccountAuthRepository {
-    private val _state =
+    private val _accountState =
         MutableStateFlow<AccountState>(
             if (initialSignedIn) {
                 AccountState.SignedIn(
@@ -211,7 +211,7 @@ private class TestAccountAuthRepo(
                 AccountState.SignedOut
             },
         )
-    override val accountState: StateFlow<AccountState> = _state.asStateFlow()
+    override val accountState: StateFlow<AccountState> = _accountState.asStateFlow()
     override val isFirebaseConfigured: Boolean = true
     override val supportsCloudAuth: Boolean = true
     var failNextReauth: Boolean = false
@@ -219,7 +219,7 @@ private class TestAccountAuthRepo(
     override suspend fun signInWithGoogle(activity: Activity?): Result<AccountState.SignedIn> {
         val signed =
             AccountState.SignedIn("uid-g", "Google User", "g@mail.com", "Google", false, AuthProviderType.GOOGLE)
-        _state.value = signed
+        _accountState.value = signed
         return Result.success(signed)
     }
 
@@ -239,7 +239,7 @@ private class TestAccountAuthRepo(
                 provider = "Email",
                 providerType = AuthProviderType.EMAIL_PASSWORD,
             )
-        _state.value = signed
+        _accountState.value = signed
         return Result.success(signed)
     }
 
@@ -259,26 +259,32 @@ private class TestAccountAuthRepo(
     }
 
     override suspend fun deleteAccount(onDeleteCloudData: suspend (uid: String) -> Result<Unit>): DeleteAccountResult {
-        val user = _state.value as? AccountState.SignedIn ?: return DeleteAccountResult.Success
-        if (requireRecentLogin) {
-            return DeleteAccountResult.RequiresRecentLogin(user.providerType)
-        }
-        val cloudRes = onDeleteCloudData(user.uid)
-        if (cloudRes.isFailure) {
-            return DeleteAccountResult.Failure(cloudRes.exceptionOrNull()?.message ?: "Cloud error")
-        }
-        _state.value = AccountState.SignedOut
-        return DeleteAccountResult.Success
+        val user = _accountState.value as? AccountState.SignedIn
+        val outcome =
+            when {
+                user == null -> DeleteAccountResult.Success
+                requireRecentLogin -> DeleteAccountResult.RequiresRecentLogin(user.providerType)
+                else -> {
+                    val cloudRes = onDeleteCloudData(user.uid)
+                    if (cloudRes.isFailure) {
+                        DeleteAccountResult.Failure(cloudRes.exceptionOrNull()?.message ?: "Cloud error")
+                    } else {
+                        _accountState.value = AccountState.SignedOut
+                        DeleteAccountResult.Success
+                    }
+                }
+            }
+        return outcome
     }
 
     override suspend fun signOut() {
-        _state.value = AccountState.SignedOut
+        _accountState.value = AccountState.SignedOut
     }
 }
 
 private class TestCloudSyncRepo : CloudSyncRepository {
-    private val _state = MutableStateFlow(CloudSyncState())
-    override val syncState: StateFlow<CloudSyncState> = _state.asStateFlow()
+    private val _syncState = MutableStateFlow(CloudSyncState())
+    override val syncState: StateFlow<CloudSyncState> = _syncState.asStateFlow()
     var deleteCloudCalls: Int = 0
     var resetCalls: Int = 0
     var failDeleteCloud: Boolean = false
@@ -297,6 +303,6 @@ private class TestCloudSyncRepo : CloudSyncRepository {
 
     override suspend fun resetLocalSyncMetadata() {
         resetCalls++
-        _state.value = CloudSyncState()
+        _syncState.value = CloudSyncState()
     }
 }

@@ -416,33 +416,14 @@ private fun EmailAuthInputs(
     )
 
     Spacer(modifier = Modifier.height(8.dp))
-    OutlinedTextField(
-        value = state.password,
-        onValueChange = onPasswordChange,
+    AuthPasswordField(
+        password = state.password,
+        isPasswordVisible = state.isPasswordVisible,
+        passwordError = state.passwordError,
         enabled = !state.isBusy,
-        label = { Text("Password") },
-        leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
-        trailingIcon = {
-            IconButton(
-                onClick = onTogglePasswordVisibility,
-                enabled = !state.isBusy,
-                modifier = Modifier.testTag("auth_toggle_password_visibility"),
-            ) {
-                Icon(
-                    imageVector =
-                    if (state.isPasswordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                    contentDescription = if (state.isPasswordVisible) "Hide password" else "Show password",
-                )
-            }
-        },
-        visualTransformation =
-        if (state.isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-        isError = state.passwordError != null,
-        supportingText = state.passwordError?.let { err -> { Text(err) } },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { onSubmitEmail() }),
-        modifier = Modifier.fillMaxWidth().testTag("auth_password_input"),
+        onPasswordChange = onPasswordChange,
+        onToggleVisibility = onTogglePasswordVisibility,
+        onSubmit = onSubmitEmail,
     )
 
     if (state.mode == AuthMode.SIGN_IN) {
@@ -478,6 +459,46 @@ private fun EmailAuthInputs(
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+@Composable
+private fun AuthPasswordField(
+    password: String,
+    isPasswordVisible: Boolean,
+    passwordError: String?,
+    enabled: Boolean,
+    onPasswordChange: (String) -> Unit,
+    onToggleVisibility: () -> Unit,
+    onSubmit: () -> Unit,
+) {
+    OutlinedTextField(
+        value = password,
+        onValueChange = onPasswordChange,
+        enabled = enabled,
+        label = { Text("Password") },
+        leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
+        trailingIcon = {
+            IconButton(
+                onClick = onToggleVisibility,
+                enabled = enabled,
+                modifier = Modifier.testTag("auth_toggle_password_visibility"),
+            ) {
+                Icon(
+                    imageVector =
+                    if (isPasswordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                    contentDescription = if (isPasswordVisible) "Hide password" else "Show password",
+                )
+            }
+        },
+        visualTransformation =
+        if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+        isError = passwordError != null,
+        supportingText = passwordError?.let { err -> { Text(err) } },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onSubmit() }),
+        modifier = Modifier.fillMaxWidth().testTag("auth_password_input"),
+    )
 }
 
 @Composable

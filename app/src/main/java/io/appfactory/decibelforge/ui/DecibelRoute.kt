@@ -20,3 +20,5 @@ object DecibelSubRoutes {
     const val AUTH = "auth"
     const val SUBSCRIPTION = "subscription"
 }
+
+data class RouteRequest(val id: Long, val route: String)

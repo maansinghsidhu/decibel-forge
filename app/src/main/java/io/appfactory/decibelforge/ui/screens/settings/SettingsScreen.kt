@@ -103,9 +103,8 @@ fun SettingsScreen(
     }
 
     LaunchedEffect(state.isAccountBusy, state.reauthRequiredProvider, state.accountState) {
-        if (deleteStep == 2 && !state.isAccountBusy &&
-            (state.reauthRequiredProvider != null || state.accountState is AccountState.SignedOut)
-        ) {
+        val deleteFinished = state.reauthRequiredProvider != null || state.accountState is AccountState.SignedOut
+        if (deleteStep == 2 && !state.isAccountBusy && deleteFinished) {
             deleteStep = 0
         }
     }

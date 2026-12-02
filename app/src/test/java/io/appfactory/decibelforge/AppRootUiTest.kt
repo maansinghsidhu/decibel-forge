@@ -234,8 +234,8 @@ class AppRootUiTest {
 }
 
 private class FakeCloudAuthRepository : AccountAuthRepository {
-    private val _state = MutableStateFlow<AccountState>(AccountState.SignedOut)
-    override val accountState: StateFlow<AccountState> = _state.asStateFlow()
+    private val _accountState = MutableStateFlow<AccountState>(AccountState.SignedOut)
+    override val accountState: StateFlow<AccountState> = _accountState.asStateFlow()
     override val isFirebaseConfigured: Boolean = true
     override val supportsCloudAuth: Boolean = true
     var requireRecentLoginOnNextDelete: Boolean = false
@@ -249,7 +249,7 @@ private class FakeCloudAuthRepository : AccountAuthRepository {
                 provider = "Google",
                 providerType = AuthProviderType.GOOGLE,
             )
-        _state.value = user
+        _accountState.value = user
         return Result.success(user)
     }
 
@@ -262,7 +262,7 @@ private class FakeCloudAuthRepository : AccountAuthRepository {
                 provider = "Email",
                 providerType = AuthProviderType.EMAIL_PASSWORD,
             )
-        _state.value = user
+        _accountState.value = user
         return Result.success(user)
     }
 
@@ -282,23 +282,28 @@ private class FakeCloudAuthRepository : AccountAuthRepository {
     }
 
     override suspend fun deleteAccount(onDeleteCloudData: suspend (uid: String) -> Result<Unit>): DeleteAccountResult {
-        val current = _state.value as? AccountState.SignedIn ?: return DeleteAccountResult.Success
-        if (requireRecentLoginOnNextDelete) {
-            return DeleteAccountResult.RequiresRecentLogin(current.providerType)
-        }
-        onDeleteCloudData(current.uid)
-        _state.value = AccountState.SignedOut
-        return DeleteAccountResult.Success
+        val current = _accountState.value as? AccountState.SignedIn
+        val outcome =
+            when {
+                current == null -> DeleteAccountResult.Success
+                requireRecentLoginOnNextDelete -> DeleteAccountResult.RequiresRecentLogin(current.providerType)
+                else -> {
+                    onDeleteCloudData(current.uid)
+                    _accountState.value = AccountState.SignedOut
+                    DeleteAccountResult.Success
+                }
+            }
+        return outcome
     }
 
     override suspend fun signOut() {
-        _state.value = AccountState.SignedOut
+        _accountState.value = AccountState.SignedOut
     }
 }
 
 private class FakeCloudSyncRepository : CloudSyncRepository {
-    private val _state = MutableStateFlow(CloudSyncState())
-    override val syncState: StateFlow<CloudSyncState> = _state.asStateFlow()
+    private val _syncState = MutableStateFlow(CloudSyncState())
+    override val syncState: StateFlow<CloudSyncState> = _syncState.asStateFlow()
     var syncCalls: Int = 0
     var cloudDataDeleted: Boolean = false
 
@@ -311,7 +316,7 @@ private class FakeCloudSyncRepository : CloudSyncRepository {
                 syncedSessionCount = 3,
                 statusMessage = "Backed up 3 sessions",
             )
-        _state.value = next
+        _syncState.value = next
         return Result.success(next)
     }
 
@@ -321,6 +326,6 @@ private class FakeCloudSyncRepository : CloudSyncRepository {
     }
 
     override suspend fun resetLocalSyncMetadata() {
-        _state.value = CloudSyncState()
+        _syncState.value = CloudSyncState()
     }
 }

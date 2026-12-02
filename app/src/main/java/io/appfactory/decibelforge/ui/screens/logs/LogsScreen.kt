@@ -62,23 +62,7 @@ fun LogsScreen(viewModel: LogsViewModel, onOpenSettings: () -> Unit, modifier: M
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Text("ACOUSTIC LOGS", style = MaterialTheme.typography.headlineMedium, maxLines = 1)
-                Text(
-                    text = "Zero raw audio stored • SHA-256 signed export",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            TierBadgePill(tier = state.tier)
-        }
+        LogsHeader(tier = state.tier)
 
         if (!state.statusMessage.isNullOrBlank() && state.lastExport == null) {
             Text(
@@ -124,6 +108,27 @@ fun LogsScreen(viewModel: LogsViewModel, onOpenSettings: () -> Unit, modifier: M
                 },
             )
         }
+    }
+}
+
+@Composable
+private fun LogsHeader(tier: AppTier) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+            Text("ACOUSTIC LOGS", style = MaterialTheme.typography.headlineMedium, maxLines = 1)
+            Text(
+                text = "Zero raw audio stored • SHA-256 signed export",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        TierBadgePill(tier = tier)
     }
 }
 
