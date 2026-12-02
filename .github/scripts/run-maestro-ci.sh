@@ -10,6 +10,8 @@ export PATH="$HOME/.maestro/bin:$PATH"
 
 APK=$(find app/build/outputs/apk/foss/debug -name "*.apk" | head -n 1)
 echo "Installing $APK..."
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell settings put global anr_show_background 0 || true
 adb install -r "$APK"
 
 # Start background screen recording (max 180s) for PR visual review
