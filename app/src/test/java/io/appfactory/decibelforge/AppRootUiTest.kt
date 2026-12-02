@@ -210,11 +210,18 @@ class AppRootUiTest {
     }
 
     private fun waitForTagExists(tag: String) {
-        composeRule.waitUntil(timeoutMillis = 5_000) {
+        val found =
             runCatching {
-                composeRule.onNodeWithTag(tag).assertExists()
+                composeRule.waitUntil(timeoutMillis = 5_000) {
+                    runCatching {
+                        composeRule.onNodeWithTag(tag).assertExists()
+                        true
+                    }.getOrDefault(false)
+                }
                 true
             }.getOrDefault(false)
+        if (!found) {
+            throw AssertionError("Timed out waiting for semantics node with testTag='$tag'")
         }
     }
 

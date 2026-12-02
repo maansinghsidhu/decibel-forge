@@ -95,44 +95,45 @@ fun AuthScreen(
     }
 
     Column(
-        modifier =
-        modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         AuthTopBar(onBack = onContinueOffline)
-        AcousticVaultHeroCard()
+        Spacer(modifier = Modifier.height(8.dp))
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            AcousticVaultHeroCard()
 
-        if (!state.supportsCloudAuth) {
-            FossOfflineNoticeCard(onContinueOffline = onContinueOffline)
-        } else {
-            AuthFeedbackBanners(
-                errorMessage = state.errorMessage,
-                infoMessage = state.infoMessage,
-            )
+            if (!state.supportsCloudAuth) {
+                FossOfflineNoticeCard(onContinueOffline = onContinueOffline)
+            } else {
+                AuthFeedbackBanners(
+                    errorMessage = state.errorMessage,
+                    infoMessage = state.infoMessage,
+                )
 
-            AuthFormCard(
-                state = state,
-                onGoogleSignIn = { viewModel.continueWithGoogle(activity) },
-                onModeSelected = viewModel::setMode,
-                onNameChange = viewModel::updateDisplayName,
-                onEmailChange = viewModel::updateEmail,
-                onPasswordChange = viewModel::updatePassword,
-                onTogglePasswordVisibility = viewModel::togglePasswordVisibility,
-                onForgotPassword = { showResetDialog = true },
-                onSubmitEmail = viewModel::submitEmailAuth,
-            )
+                AuthFormCard(
+                    state = state,
+                    onGoogleSignIn = { viewModel.continueWithGoogle(activity) },
+                    onModeSelected = viewModel::setMode,
+                    onNameChange = viewModel::updateDisplayName,
+                    onEmailChange = viewModel::updateEmail,
+                    onPasswordChange = viewModel::updatePassword,
+                    onTogglePasswordVisibility = viewModel::togglePasswordVisibility,
+                    onForgotPassword = { showResetDialog = true },
+                    onSubmitEmail = viewModel::submitEmailAuth,
+                )
 
-            OutlinedButton(
-                onClick = onContinueOffline,
-                enabled = !state.isBusy,
-                modifier = Modifier.fillMaxWidth().testTag("auth_continue_offline_btn"),
-            ) {
-                Icon(Icons.Outlined.CloudOff, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Continue Without Account (Offline Mode)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                OutlinedButton(
+                    onClick = onContinueOffline,
+                    enabled = !state.isBusy,
+                    modifier = Modifier.fillMaxWidth().testTag("auth_continue_offline_btn"),
+                ) {
+                    Icon(Icons.Outlined.CloudOff, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Continue Without Account (Offline Mode)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }

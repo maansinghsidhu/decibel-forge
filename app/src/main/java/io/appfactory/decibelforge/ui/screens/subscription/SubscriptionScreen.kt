@@ -74,36 +74,36 @@ fun SubscriptionScreen(
     val isPro = state.tier == AppTier.PRO
 
     Column(
-        modifier =
-        modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         SubscriptionTopBar(tier = state.tier, onBack = onBack)
+        Spacer(modifier = Modifier.height(8.dp))
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CurrentPlanStatusCard(isPro = isPro, statusMessage = state.subscriptionMessage)
 
-        CurrentPlanStatusCard(isPro = isPro, statusMessage = state.subscriptionMessage)
+            FeatureComparisonCard(isPro = isPro, supportsCloud = !DistributionInfo.IS_FOSS)
 
-        FeatureComparisonCard(isPro = isPro, supportsCloud = !DistributionInfo.IS_FOSS)
+            PlanSelectorSection(
+                selectedPlan = selectedPlan,
+                onSelectPlan = { selectedPlan = it },
+            )
 
-        PlanSelectorSection(
-            selectedPlan = selectedPlan,
-            onSelectPlan = { selectedPlan = it },
-        )
-
-        SubscriptionActionCard(
-            isPro = isPro,
-            selectedPlan = selectedPlan,
-            onUpgrade = { onUpgradeSelected(selectedPlan) },
-            onRestore = onRestorePurchases,
-            onManagePlaySubscription = {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(PLAY_SUBSCRIPTIONS_URL))
-                runCatching { context.startActivity(intent) }
-            },
-            onOpenPrivacy = { activeLegalDoc = LegalDocType.PRIVACY },
-            onOpenTerms = { activeLegalDoc = LegalDocType.TERMS },
-        )
+            SubscriptionActionCard(
+                isPro = isPro,
+                selectedPlan = selectedPlan,
+                onUpgrade = { onUpgradeSelected(selectedPlan) },
+                onRestore = onRestorePurchases,
+                onManagePlaySubscription = {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(PLAY_SUBSCRIPTIONS_URL))
+                    runCatching { context.startActivity(intent) }
+                },
+                onOpenPrivacy = { activeLegalDoc = LegalDocType.PRIVACY },
+                onOpenTerms = { activeLegalDoc = LegalDocType.TERMS },
+            )
+        }
     }
 }
 
