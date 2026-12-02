@@ -84,8 +84,6 @@ fun SubscriptionScreen(
         ) {
             CurrentPlanStatusCard(isPro = isPro, statusMessage = state.subscriptionMessage)
 
-            FeatureComparisonCard(isPro = isPro, supportsCloud = !DistributionInfo.IS_FOSS)
-
             PlanSelectorSection(
                 selectedPlan = selectedPlan,
                 onSelectPlan = { selectedPlan = it },
@@ -103,6 +101,8 @@ fun SubscriptionScreen(
                 onOpenPrivacy = { activeLegalDoc = LegalDocType.PRIVACY },
                 onOpenTerms = { activeLegalDoc = LegalDocType.TERMS },
             )
+
+            FeatureComparisonCard(isPro = isPro, supportsCloud = !DistributionInfo.IS_FOSS)
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
