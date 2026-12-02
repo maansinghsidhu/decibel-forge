@@ -3,6 +3,9 @@ appId: io.appfactory.decibelforge
 - launchApp:
     clearState: true
 - tapOn:
+    text: "Close app"
+    optional: true
+- tapOn:
     id: "nav_rta"
 - assertVisible:
     id: "rta_canvas"

@@ -2,6 +2,9 @@ appId: io.appfactory.decibelforge
 ---
 - launchApp:
     clearState: true
+- tapOn:
+    text: "Close app"
+    optional: true
 - assertVisible: "DecibelForge"
 - assertVisible:
     id: "meter_db_readout"

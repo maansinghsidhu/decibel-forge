@@ -3,6 +3,9 @@ appId: io.appfactory.decibelforge
 - launchApp:
     clearState: true
 - tapOn:
+    text: "Close app"
+    optional: true
+- tapOn:
     id: "nav_settings"
 - assertVisible:
     id: "tier_status_label"
