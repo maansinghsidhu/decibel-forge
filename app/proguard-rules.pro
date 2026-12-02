@@ -40,6 +40,7 @@
 -keep class io.appfactory.decibelforge.platform.QuickMeterTileService { *; }
 -keep class io.appfactory.decibelforge.platform.AcousticLoggingService { *; }
 -keep class io.appfactory.decibelforge.platform.PlatformAccountAuthRepository { *; }
+-keep class io.appfactory.decibelforge.platform.PlatformCloudSyncRepository { *; }
 -keep class * extends androidx.glance.appwidget.GlanceAppWidget { *; }
 -keep class * extends androidx.glance.appwidget.GlanceAppWidgetReceiver { *; }
 
@@ -47,3 +48,5 @@
 -dontwarn kotlinx.coroutines.debug.**
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn javax.annotation.**
+-dontwarn io.grpc.**
+-dontwarn com.google.protobuf.**

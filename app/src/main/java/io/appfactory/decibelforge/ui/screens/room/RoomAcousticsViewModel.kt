@@ -39,6 +39,7 @@ class RoomAcousticsViewModel(
     private val heightText = MutableStateFlow("2.7")
     private val isCapturing = MutableStateFlow(false)
     private val resultState = MutableStateFlow<Rt60DecayResult?>(null)
+    private var lastFrameIntervalMs: Float = 20f
 
     val uiState: StateFlow<RoomAcousticsUiState> =
         combine(
@@ -120,6 +121,7 @@ class RoomAcousticsViewModel(
                     captured
                 }
             val intervalMs = if (useSimulatedImpulse) 20f else 40f
+            lastFrameIntervalMs = intervalMs
             resultState.value =
                 RoomAcousticsAnalyzer.analyzeDecayEnvelope(
                     framesDb = framesDb,
@@ -136,7 +138,7 @@ class RoomAcousticsViewModel(
         resultState.value =
             RoomAcousticsAnalyzer.analyzeDecayEnvelope(
                 framesDb = current.decayCurvePointsDb,
-                frameIntervalMs = 20f,
+                frameIntervalMs = lastFrameIntervalMs,
                 rtaBands = liveMonitor.state.value.snapshot.rtaBands,
                 roomDimensions = uiState.value.dimensions,
             )

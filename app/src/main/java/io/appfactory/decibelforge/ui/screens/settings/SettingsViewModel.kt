@@ -1,50 +1,98 @@
 package io.appfactory.decibelforge.ui.screens.settings
 
 import android.app.Activity
+import android.content.Context
+import android.net.Uri
+import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.appfactory.decibelforge.AppContainer
 import io.appfactory.decibelforge.data.local.UserPreferencesRepository
+import io.appfactory.decibelforge.data.repository.AcousticSessionRepository
+import io.appfactory.decibelforge.domain.model.AcousticBackupBundle
 import io.appfactory.decibelforge.domain.model.AppThemeMode
+import io.appfactory.decibelforge.domain.model.BackupPreferencesSnapshot
 import io.appfactory.decibelforge.domain.model.UserPreferences
 import io.appfactory.decibelforge.platform.AccountAuthRepository
 import io.appfactory.decibelforge.platform.AccountState
 import io.appfactory.decibelforge.platform.AppTier
+import io.appfactory.decibelforge.platform.AuthProviderType
+import io.appfactory.decibelforge.platform.CloudSyncRepository
+import io.appfactory.decibelforge.platform.CloudSyncState
+import io.appfactory.decibelforge.platform.DeleteAccountResult
+import io.appfactory.decibelforge.platform.DistributionInfo
 import io.appfactory.decibelforge.platform.EntitlementRepository
-import io.appfactory.decibelforge.platform.EntitlementSource
+import io.appfactory.decibelforge.ui.screens.subscription.SubscriptionPlanOption
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.io.File
 
 data class SettingsUiState(
     val tier: AppTier = AppTier.FREE,
-    val entitlementSource: EntitlementSource = EntitlementSource.DEFAULT_FREE,
     val isBillingLive: Boolean = false,
     val preferences: UserPreferences = UserPreferences(),
     val accountState: AccountState = AccountState.SignedOut,
+    val syncState: CloudSyncState = CloudSyncState(),
+    val supportsCloudAuth: Boolean = false,
+    val isAccountBusy: Boolean = false,
+    val reauthRequiredProvider: AuthProviderType? = null,
+    val reauthErrorMessage: String? = null,
+    val statusMessage: String? = null,
+    val subscriptionMessage: String? = null,
+    val pendingShareUri: Uri? = null,
+)
+
+private data class SettingsActionState(
+    val isAccountBusy: Boolean = false,
+    val reauthProvider: AuthProviderType? = null,
+    val reauthError: String? = null,
+    val statusMessage: String? = null,
+    val subscriptionMessage: String? = null,
+    val pendingShareUri: Uri? = null,
 )
 
 class SettingsViewModel(
+    private val appContext: Context,
     private val entitlementRepository: EntitlementRepository,
     private val preferencesRepository: UserPreferencesRepository,
     private val accountAuthRepository: AccountAuthRepository,
+    private val cloudSyncRepository: CloudSyncRepository,
+    private val sessionRepository: AcousticSessionRepository,
 ) : ViewModel() {
+    private val actionState = MutableStateFlow(SettingsActionState())
+
     val uiState: StateFlow<SettingsUiState> =
         combine(
             entitlementRepository.tier,
-            entitlementRepository.source,
             preferencesRepository.preferences,
             accountAuthRepository.accountState,
-        ) { tier, source, prefs, account ->
+            cloudSyncRepository.syncState,
+            actionState,
+        ) { tier, prefs, account, sync, actions ->
             SettingsUiState(
                 tier = tier,
-                entitlementSource = source,
                 isBillingLive = entitlementRepository.isBillingLive,
                 preferences = prefs,
                 accountState = account,
+                syncState = sync,
+                supportsCloudAuth = accountAuthRepository.supportsCloudAuth,
+                isAccountBusy = actions.isAccountBusy,
+                reauthRequiredProvider = actions.reauthProvider,
+                reauthErrorMessage = actions.reauthError,
+                statusMessage = actions.statusMessage,
+                subscriptionMessage = actions.subscriptionMessage,
+                pendingShareUri = actions.pendingShareUri,
             )
         }.stateIn(
             scope = viewModelScope,
@@ -52,9 +100,10 @@ class SettingsViewModel(
             initialValue =
             SettingsUiState(
                 tier = entitlementRepository.tier.value,
-                entitlementSource = entitlementRepository.source.value,
                 isBillingLive = entitlementRepository.isBillingLive,
                 accountState = accountAuthRepository.accountState.value,
+                syncState = cloudSyncRepository.syncState.value,
+                supportsCloudAuth = accountAuthRepository.supportsCloudAuth,
             ),
         )
 
@@ -64,48 +113,254 @@ class SettingsViewModel(
         }
     }
 
-    fun setThresholdAlertDb(thresholdDb: Float) {
-        viewModelScope.launch { preferencesRepository.setThresholdAlertDb(thresholdDb) }
+    fun activatePlanPreview(plan: SubscriptionPlanOption) {
+        viewModelScope.launch {
+            entitlementRepository.setPreviewTier(AppTier.PRO)
+            actionState.update {
+                it.copy(subscriptionMessage = "DecibelForge Pro (${plan.title}) unlocked.")
+            }
+        }
     }
 
-    fun setCalibrationOffsetDb(offsetDb: Float) {
-        viewModelScope.launch { preferencesRepository.setCalibrationOffsetDb(offsetDb) }
+    fun restorePurchases() {
+        viewModelScope.launch {
+            entitlementRepository.refreshEntitlements()
+            val msg =
+                when {
+                    entitlementRepository.tier.value == AppTier.PRO -> "Pro entitlement restored."
+                    DistributionInfo.IS_FOSS -> "Local entitlement status refreshed."
+                    else -> "No active Play Store purchase found on this account."
+                }
+            actionState.update { it.copy(subscriptionMessage = msg) }
+        }
     }
 
-    fun updateAppearance(
+    fun updatePreferences(
+        thresholdAlertDb: Float? = null,
         themeMode: AppThemeMode? = null,
         dynamicColorEnabled: Boolean? = null,
         peakHoldEnabled: Boolean? = null,
         thresholdHapticsEnabled: Boolean? = null,
     ) {
         viewModelScope.launch {
-            preferencesRepository.updateDisplaySettings(
-                themeMode = themeMode,
-                dynamicColorEnabled = dynamicColorEnabled,
-                peakHoldEnabled = peakHoldEnabled,
-                thresholdHapticsEnabled = thresholdHapticsEnabled,
-            )
-        }
-    }
-
-    fun toggleAccountSignIn(activity: Activity?) {
-        viewModelScope.launch {
-            if (accountAuthRepository.accountState.value is AccountState.SignedIn) {
-                accountAuthRepository.signOut()
-            } else {
-                accountAuthRepository.signIn(activity)
+            thresholdAlertDb?.let { preferencesRepository.setThresholdAlertDb(it) }
+            if (themeMode != null ||
+                dynamicColorEnabled != null ||
+                peakHoldEnabled != null ||
+                thresholdHapticsEnabled != null
+            ) {
+                preferencesRepository.updateDisplaySettings(
+                    themeMode = themeMode,
+                    dynamicColorEnabled = dynamicColorEnabled,
+                    peakHoldEnabled = peakHoldEnabled,
+                    thresholdHapticsEnabled = thresholdHapticsEnabled,
+                )
             }
         }
     }
 
-    companion object {
-        fun factory(container: AppContainer): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T = SettingsViewModel(
-                entitlementRepository = container.entitlementRepository,
-                preferencesRepository = container.userPreferencesRepository,
-                accountAuthRepository = container.accountAuthRepository,
-            ) as T
+    fun syncNow() {
+        if (actionState.value.isAccountBusy) return
+        val account = accountAuthRepository.accountState.value as? AccountState.SignedIn ?: return
+        viewModelScope.launch {
+            actionState.update { it.copy(isAccountBusy = true, statusMessage = null) }
+            val result = cloudSyncRepository.syncNow(account)
+            val fallbackErr = cloudSyncRepository.syncState.value.statusMessage ?: "Unable to sync right now."
+            actionState.update { state ->
+                state.copy(
+                    isAccountBusy = false,
+                    statusMessage =
+                    result.fold(
+                        onSuccess = { it.statusMessage ?: "Cloud backup complete." },
+                        onFailure = { fallbackErr },
+                    ),
+                )
+            }
         }
     }
+
+    fun signOut() {
+        if (actionState.value.isAccountBusy) return
+        viewModelScope.launch {
+            actionState.update { it.copy(isAccountBusy = true) }
+            accountAuthRepository.signOut()
+            cloudSyncRepository.resetLocalSyncMetadata()
+            actionState.update {
+                it.copy(
+                    isAccountBusy = false,
+                    reauthProvider = null,
+                    reauthError = null,
+                    statusMessage = "Signed out. Local data remains safe on this device.",
+                )
+            }
+        }
+    }
+
+    fun deleteAccount() {
+        if (actionState.value.isAccountBusy) return
+        viewModelScope.launch {
+            executeAccountDeletion(accountAuthRepository, cloudSyncRepository, actionState)
+        }
+    }
+
+    fun reauthenticateAndDelete(activity: Activity? = null, password: String? = null) {
+        if (actionState.value.isAccountBusy) return
+        viewModelScope.launch {
+            actionState.update { it.copy(isAccountBusy = true, reauthError = null) }
+            val reauth =
+                if (password != null) {
+                    accountAuthRepository.reauthenticateWithPassword(password)
+                } else {
+                    accountAuthRepository.reauthenticateWithGoogle(activity)
+                }
+            if (reauth.isFailure) {
+                actionState.update {
+                    it.copy(
+                        isAccountBusy = false,
+                        reauthError = reauth.exceptionOrNull()?.message ?: "Verification failed. Please retry.",
+                    )
+                }
+            } else {
+                executeAccountDeletion(accountAuthRepository, cloudSyncRepository, actionState)
+            }
+        }
+    }
+
+    fun exportLocalBackup() {
+        viewModelScope.launch {
+            val uriResult = writeLocalBackupFile(appContext, sessionRepository, preferencesRepository)
+            uriResult.fold(
+                onSuccess = { uri ->
+                    actionState.update {
+                        it.copy(pendingShareUri = uri, statusMessage = "Local backup ready to save or share.")
+                    }
+                },
+                onFailure = {
+                    actionState.update { it.copy(statusMessage = "Unable to export backup right now.") }
+                },
+            )
+        }
+    }
+
+    fun clearCachedExports() {
+        viewModelScope.launch {
+            val deletedCount = purgeCachedExportFiles(appContext)
+            actionState.update {
+                it.copy(statusMessage = "Cleared $deletedCount cached file(s). Saved sessions untouched.")
+            }
+        }
+    }
+
+    fun clearTransientState(
+        clearStatus: Boolean = false,
+        clearSubscription: Boolean = false,
+        consumeShare: Boolean = false,
+        dismissReauth: Boolean = false,
+    ) {
+        actionState.update { current ->
+            current.copy(
+                statusMessage = if (clearStatus) null else current.statusMessage,
+                subscriptionMessage = if (clearSubscription) null else current.subscriptionMessage,
+                pendingShareUri = if (consumeShare) null else current.pendingShareUri,
+                reauthProvider = if (dismissReauth) null else current.reauthProvider,
+                reauthError = if (dismissReauth) null else current.reauthError,
+            )
+        }
+    }
+
+    fun clearSubscriptionMessage() {
+        clearTransientState(clearSubscription = true)
+    }
+
+    companion object {
+        fun factory(context: Context, container: AppContainer): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T = SettingsViewModel(
+                    appContext = context.applicationContext,
+                    entitlementRepository = container.entitlementRepository,
+                    preferencesRepository = container.userPreferencesRepository,
+                    accountAuthRepository = container.accountAuthRepository,
+                    cloudSyncRepository = container.cloudSyncRepository,
+                    sessionRepository = container.sessionRepository,
+                ) as T
+            }
+    }
+}
+
+private suspend fun executeAccountDeletion(
+    accountAuthRepository: AccountAuthRepository,
+    cloudSyncRepository: CloudSyncRepository,
+    actionState: MutableStateFlow<SettingsActionState>,
+) {
+    actionState.update { it.copy(isAccountBusy = true, reauthError = null, statusMessage = null) }
+    val result = accountAuthRepository.deleteAccount { uid -> cloudSyncRepository.deleteUserCloudData(uid) }
+    when (result) {
+        DeleteAccountResult.Success -> {
+            cloudSyncRepository.resetLocalSyncMetadata()
+            actionState.update {
+                it.copy(
+                    isAccountBusy = false,
+                    reauthProvider = null,
+                    reauthError = null,
+                    statusMessage = "Account and cloud backups permanently deleted.",
+                )
+            }
+        }
+        is DeleteAccountResult.RequiresRecentLogin -> {
+            actionState.update {
+                it.copy(
+                    isAccountBusy = false,
+                    reauthProvider = result.providerType,
+                    reauthError = null,
+                )
+            }
+        }
+        is DeleteAccountResult.Failure -> {
+            actionState.update {
+                it.copy(
+                    isAccountBusy = false,
+                    reauthProvider = null,
+                    statusMessage = result.message,
+                )
+            }
+        }
+    }
+}
+
+private val backupJsonCodec = Json {
+    prettyPrint = true
+    encodeDefaults = true
+}
+
+private suspend fun writeLocalBackupFile(
+    appContext: Context,
+    sessionRepository: AcousticSessionRepository,
+    preferencesRepository: UserPreferencesRepository,
+): Result<Uri> = withContext(Dispatchers.IO) {
+    runCatching {
+        val sessions = sessionRepository.getAllSessionDetails()
+        val prefs = preferencesRepository.preferences.first()
+        val bundle =
+            AcousticBackupBundle(
+                exportedAtEpochMs = System.currentTimeMillis(),
+                preferences = BackupPreferencesSnapshot.from(prefs),
+                sessions = sessions,
+            )
+        val exportDir = File(appContext.filesDir, "exports").apply { mkdirs() }
+        val outFile = File(exportDir, "decibelforge_backup.json")
+        outFile.writeText(backupJsonCodec.encodeToString(bundle))
+        FileProvider.getUriForFile(appContext, "${appContext.packageName}.fileprovider", outFile)
+    }
+}
+
+private suspend fun purgeCachedExportFiles(appContext: Context): Int = withContext(Dispatchers.IO) {
+    var count = 0
+    File(appContext.filesDir, "exports").listFiles()?.forEach { file ->
+        if (file.delete()) count++
+    }
+    appContext.cacheDir.listFiles()?.forEach { file ->
+        if (file.isFile && file.delete()) count++
+    }
+    count
 }

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.util.Locale
 import kotlin.math.PI
@@ -75,33 +76,37 @@ fun AnalogVuGauge(
         )
 
     val formattedDb = String.format(Locale.US, "%.1f", currentDb)
-    Box(
+    Column(
         modifier =
         modifier
             .fillMaxWidth()
-            .height(226.dp)
-            .semantics { contentDescription = "$formattedDb $unitLabel, $timeWeightingLabel" },
-        contentAlignment = Alignment.BottomCenter,
+            .semantics(mergeDescendants = true) { contentDescription = "$formattedDb $unitLabel, $timeWeightingLabel" },
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Canvas(modifier = Modifier.fillMaxWidth().height(226.dp)) {
-            val radius = minOf(size.width, size.height * 1.45f) * 0.43f
-            val center = Offset(size.width / 2f, size.height * 0.72f)
-            drawArcZones(center, radius, palette)
-            drawGraduatedTicks(center, radius, thresholdDb, lMaxDb, palette)
-            drawNeedle(
-                center = center,
-                radius = radius,
-                dbValue = animatedDb,
-                needleColor = if (isThresholdExceeded) palette.red else palette.orange,
-                hubColor = palette.hub,
+        Box(
+            modifier = Modifier.fillMaxWidth().height(226.dp),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            Canvas(modifier = Modifier.fillMaxWidth().height(226.dp)) {
+                val radius = minOf(size.width, size.height * 1.45f) * 0.43f
+                val center = Offset(size.width / 2f, size.height * 0.72f)
+                drawArcZones(center, radius, palette)
+                drawGraduatedTicks(center, radius, thresholdDb, lMaxDb, palette)
+                drawNeedle(
+                    center = center,
+                    radius = radius,
+                    dbValue = animatedDb,
+                    needleColor = if (isThresholdExceeded) palette.red else palette.orange,
+                    hubColor = palette.hub,
+                )
+            }
+            VuReadoutOverlay(
+                formattedDb = formattedDb,
+                unitLabel = unitLabel,
+                timeWeightingLabel = timeWeightingLabel,
+                isThresholdExceeded = isThresholdExceeded,
             )
         }
-        VuReadoutOverlay(
-            formattedDb = formattedDb,
-            unitLabel = unitLabel,
-            timeWeightingLabel = timeWeightingLabel,
-            isThresholdExceeded = isThresholdExceeded,
-        )
     }
 }
 
@@ -126,6 +131,8 @@ private fun VuReadoutOverlay(
                 } else {
                     MaterialTheme.colorScheme.onSurface
                 },
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
                 modifier = Modifier.testTag("meter_db_readout"),
             )
             Spacer(modifier = Modifier.width(6.dp))
@@ -133,6 +140,7 @@ private fun VuReadoutOverlay(
                 text = unitLabel,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
                 modifier = Modifier.padding(bottom = 8.dp).testTag("meter_unit_label"),
             )
         }

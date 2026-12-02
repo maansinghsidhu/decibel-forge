@@ -12,6 +12,7 @@ import io.appfactory.decibelforge.domain.model.SessionSample
 import io.appfactory.decibelforge.platform.AppTier
 import io.appfactory.decibelforge.platform.EntitlementRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 class ProFeatureRequiredException(val feature: ProFeatureGate) :
@@ -24,6 +25,8 @@ interface AcousticSessionRepository {
 
     suspend fun getSessionDetail(sessionId: String): AcousticSessionDetail?
 
+    suspend fun getAllSessionDetails(): List<AcousticSessionDetail>
+
     suspend fun getLatestSession(): AcousticSession?
 
     suspend fun ensureSeeded()
@@ -33,6 +36,8 @@ interface AcousticSessionRepository {
         samples: List<SessionSample>,
         incidents: List<IncidentMarker>,
     ): Result<Unit>
+
+    suspend fun restoreMissingSessions(details: List<AcousticSessionDetail>): Int
 
     suspend fun deleteSession(sessionId: String)
 }
@@ -49,6 +54,11 @@ class RoomAcousticSessionRepository(
 
     override suspend fun getSessionDetail(sessionId: String): AcousticSessionDetail? =
         dao.getSessionWithDetails(sessionId)?.toDomain()
+
+    override suspend fun getAllSessionDetails(): List<AcousticSessionDetail> {
+        val sessions = dao.observeAllSessions().first()
+        return sessions.mapNotNull { entity -> dao.getSessionWithDetails(entity.id)?.toDomain() }
+    }
 
     override suspend fun getLatestSession(): AcousticSession? = dao.getLatestSession()?.toDomain()
 
@@ -78,6 +88,22 @@ class RoomAcousticSessionRepository(
             incidents = incidents.map { it.copy(sessionId = session.id).toEntity() },
         )
         return Result.success(Unit)
+    }
+
+    override suspend fun restoreMissingSessions(details: List<AcousticSessionDetail>): Int {
+        val existingIds = dao.observeAllSessions().first().mapTo(HashSet()) { it.id }
+        var restoredCount = 0
+        details.forEach { detail ->
+            if (detail.session.id !in existingIds) {
+                dao.insertSessionGraph(
+                    session = detail.session.toEntity(),
+                    samples = detail.samples.map { it.copy(sessionId = detail.session.id).toEntity() },
+                    incidents = detail.incidents.map { it.copy(sessionId = detail.session.id).toEntity() },
+                )
+                restoredCount++
+            }
+        }
+        return restoredCount
     }
 
     override suspend fun deleteSession(sessionId: String) {

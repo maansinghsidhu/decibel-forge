@@ -1,0 +1,45 @@
+appId: io.appfactory.decibelforge
+---
+- launchApp:
+    clearState: true
+- assertVisible: "DecibelForge"
+- tapOn:
+    id: "nav_settings"
+- assertVisible:
+    id: "open_subscription_btn"
+- tapOn:
+    id: "open_subscription_btn"
+- assertVisible:
+    id: "subscription_status_label"
+    text: "Free Instrument Tier"
+- takeScreenshot: "11-subscription-plans"
+- scrollUntilVisible:
+    element:
+      id: "plan_LIFETIME"
+    direction: DOWN
+- tapOn:
+    id: "plan_LIFETIME"
+- scrollUntilVisible:
+    element:
+      id: "subscription_upgrade_btn"
+    direction: DOWN
+- tapOn:
+    id: "subscription_upgrade_btn"
+- scrollUntilVisible:
+    element:
+      id: "subscription_status_label"
+    direction: UP
+- assertVisible:
+    id: "subscription_status_label"
+    text: "DecibelForge Pro Active"
+- tapOn:
+    id: "subscription_back_btn"
+- scrollUntilVisible:
+    element:
+      id: "privacy_policy_btn"
+    direction: DOWN
+- tapOn:
+    id: "privacy_policy_btn"
+- assertVisible: "Privacy Policy"
+- tapOn: "Close"
+- takeScreenshot: "12-settings-privacy-checked"

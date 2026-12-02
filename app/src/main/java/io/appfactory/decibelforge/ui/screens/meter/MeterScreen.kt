@@ -4,9 +4,10 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.decibelforge.domain.engine.AcousticReferenceCatalog
@@ -151,10 +153,12 @@ private fun MeterTopHeader(state: MeterUiState, onToggleSource: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column {
+        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
             Text(
                 text = "DecibelForge",
                 style = MaterialTheme.typography.headlineMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text =
@@ -166,6 +170,8 @@ private fun MeterTopHeader(state: MeterUiState, onToggleSource: () -> Unit) {
                 ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Row(
@@ -179,11 +185,12 @@ private fun MeterTopHeader(state: MeterUiState, onToggleSource: () -> Unit) {
                     Text(
                         text =
                         if (state.monitor.snapshot.sourceMode == SignalSourceMode.SIMULATED) {
-                            "LAB GEN"
+                            "LAB"
                         } else {
-                            "LIVE MIC"
+                            "MIC"
                         },
                         style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
                     )
                 },
                 modifier = Modifier.testTag("quick_source_toggle"),
@@ -216,12 +223,13 @@ private fun MicPermissionNoticeBanner(onRequestPermission: () -> Unit) {
                 onClick = onRequestPermission,
                 modifier = Modifier.testTag("grant_mic_btn"),
             ) {
-                Text("Enable Mic", style = MaterialTheme.typography.labelMedium)
+                Text("Enable Mic", style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MeterDialCard(
     state: MeterUiState,
@@ -262,25 +270,24 @@ private fun MeterDialCard(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             TimeWeighting.entries.forEach { tw ->
                 FilterChip(
                     selected = state.preferences.timeWeighting == tw,
                     onClick = { onTimeWeightingChange(tw) },
-                    label = { Text(tw.name, style = MaterialTheme.typography.labelSmall) },
+                    label = { Text(tw.name, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
                     modifier = Modifier.testTag("time_weighting_${tw.name}"),
                 )
             }
-            Spacer(modifier = Modifier.weight(1f))
             TextButton(
                 onClick = onResetStats,
                 modifier = Modifier.testTag("reset_stats_btn"),
             ) {
-                Text("Reset Stats", style = MaterialTheme.typography.labelMedium)
+                Text("Reset Stats", style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
         }
 
@@ -425,9 +432,10 @@ private fun SafeExposureCard(snapshot: AcousticSnapshot, expanded: Boolean, onTo
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
             TextButton(onClick = onToggleExpand) {
-                Text(if (expanded) "Hide Scale" else "dB Scale")
+                Text(if (expanded) "Hide Scale" else "dB Scale", maxLines = 1)
             }
         }
         if (expanded) {
@@ -440,6 +448,7 @@ private fun SafeExposureCard(snapshot: AcousticSnapshot, expanded: Boolean, onTo
                     Text(
                         text = "${anchor.dbA} dBA — ${anchor.title}",
                         style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.weight(1f).padding(end = 8.dp),
                     )
                     Text(
                         text = anchor.exposureNote,
