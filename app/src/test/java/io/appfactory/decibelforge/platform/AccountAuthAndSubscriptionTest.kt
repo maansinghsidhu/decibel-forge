@@ -141,28 +141,27 @@ class AccountAuthAndSubscriptionTest {
         }
 
     @Test
-    fun `logout clears auth and sync state while subscription preview and restore work`() =
-        runTest(mainDispatcher) {
-            val fakeAuth = TestAccountAuthRepo(initialSignedIn = true)
-            val fakeSync = TestCloudSyncRepo()
-            val vm = createSettingsViewModel(fakeAuth, fakeSync)
-            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                vm.uiState.collect {}
-            }
-
-            vm.setProTier(enabled = true, planTitle = SubscriptionPlanOption.YEARLY.title)
-            advanceUntilIdle()
-            assertEquals(AppTier.PRO, vm.uiState.value.tier)
-
-            vm.restorePurchases()
-            advanceUntilIdle()
-            assertTrue(vm.uiState.value.subscriptionMessage?.contains("restored") == true)
-
-            vm.signOut()
-            advanceUntilIdle()
-            assertEquals(AccountState.SignedOut, fakeAuth.accountState.value)
-            assertTrue(fakeSync.resetCalls > 0)
+    fun `logout clears auth and sync state while subscription preview and restore work`() = runTest(mainDispatcher) {
+        val fakeAuth = TestAccountAuthRepo(initialSignedIn = true)
+        val fakeSync = TestCloudSyncRepo()
+        val vm = createSettingsViewModel(fakeAuth, fakeSync)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.uiState.collect {}
         }
+
+        vm.setProTier(enabled = true, planTitle = SubscriptionPlanOption.YEARLY.title)
+        advanceUntilIdle()
+        assertEquals(AppTier.PRO, vm.uiState.value.tier)
+
+        vm.restorePurchases()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.subscriptionMessage?.contains("restored") == true)
+
+        vm.signOut()
+        advanceUntilIdle()
+        assertEquals(AccountState.SignedOut, fakeAuth.accountState.value)
+        assertTrue(fakeSync.resetCalls > 0)
+    }
 
     private fun createSettingsViewModel(
         authRepo: AccountAuthRepository,

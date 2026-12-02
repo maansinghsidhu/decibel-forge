@@ -209,8 +209,8 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         _accountState.value = AccountState.SignedOut
     }
 
-    private suspend fun deleteFirebaseUser(user: FirebaseUser, providerType: AuthProviderType): DeleteAccountResult {
-        return try {
+    private suspend fun deleteFirebaseUser(user: FirebaseUser, providerType: AuthProviderType): DeleteAccountResult =
+        try {
             user.delete().await()
             runCatching { tenantAuth().signOut() }
             _accountState.value = AccountState.SignedOut
@@ -222,7 +222,6 @@ class PlatformAccountAuthRepository(private val context: Context) : AccountAuthR
         } catch (e: Throwable) {
             DeleteAccountResult.Failure(mapAuthError(e))
         }
-    }
 
     private suspend fun isRecentAuthFresh(user: FirebaseUser): Boolean {
         val tokenResult =
