@@ -17,18 +17,24 @@ appId: io.appfactory.decibelforge
     element:
       id: "plan_LIFETIME"
     direction: DOWN
+    visibilityPercentage: 100
 - tapOn:
     id: "plan_LIFETIME"
 - scrollUntilVisible:
     element:
       id: "subscription_upgrade_btn"
     direction: DOWN
+    visibilityPercentage: 100
 - tapOn:
     id: "subscription_upgrade_btn"
+- extendedWaitUntil:
+    visible: "Pro Toolkit Active"
+    timeout: 5000
 - scrollUntilVisible:
     element:
       id: "subscription_status_label"
     direction: UP
+    visibilityPercentage: 100
 - assertVisible:
     id: "subscription_status_label"
     text: "DecibelForge Pro Active"
@@ -38,6 +44,7 @@ appId: io.appfactory.decibelforge
     element:
       id: "privacy_policy_btn"
     direction: DOWN
+    visibilityPercentage: 100
 - tapOn:
     id: "privacy_policy_btn"
 - assertVisible: "Privacy Policy"

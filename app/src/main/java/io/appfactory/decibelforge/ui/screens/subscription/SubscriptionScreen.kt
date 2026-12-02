@@ -103,6 +103,7 @@ fun SubscriptionScreen(
                 onOpenPrivacy = { activeLegalDoc = LegalDocType.PRIVACY },
                 onOpenTerms = { activeLegalDoc = LegalDocType.TERMS },
             )
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
@@ -124,7 +125,7 @@ private fun SubscriptionTopBar(tier: AppTier, onBack: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "Precision acoustics without ads or telemetry",
+                text = "Precision acoustics • Zero ads",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
