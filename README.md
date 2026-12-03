@@ -2,6 +2,14 @@
 
 ![DecibelForge Feature Graphic](fastlane/metadata/android/en-US/images/featureGraphic.png)
 
+<!-- SCREENSHOTS:START -->
+## Screenshots
+
+| Screen 1 | Screen 2 |
+| :---: | :---: |
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="210" alt="decibel-forge screenshot 1" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="210" alt="decibel-forge screenshot 2" /> |
+<!-- SCREENSHOTS:END -->
+
 **Calibrated A/C/Z-weighted dB SPL meter, 28-band 1/3-octave RTA spectrum analyzer & privacy-first noise dosimeter — 100% offline, open source, and zero ads.**
 
 - **App Website & Privacy Policy:** [maansinghsidhu.github.io/northfield-software-ltd/apps/decibel-forge.html](https://maansinghsidhu.github.io/northfield-software-ltd/apps/decibel-forge.html)
