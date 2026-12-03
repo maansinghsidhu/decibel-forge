@@ -12,9 +12,11 @@ import io.appfactory.decibelforge.domain.engine.AcousticMeterEngine
 import io.appfactory.decibelforge.platform.AccountAuthRepository
 import io.appfactory.decibelforge.platform.CloudSyncRepository
 import io.appfactory.decibelforge.platform.EntitlementRepository
+import io.appfactory.decibelforge.platform.InAppReviewHelper
 import io.appfactory.decibelforge.platform.LocalPreviewEntitlementRepository
 import io.appfactory.decibelforge.platform.PlatformAccountAuthRepository
 import io.appfactory.decibelforge.platform.PlatformCloudSyncRepository
+import io.appfactory.decibelforge.platform.PlatformInAppReviewHelper
 
 /**
  * Lightweight manual dependency container keeping build times fast and flavor boundaries crisp.
@@ -72,6 +74,10 @@ class AppContainer(
             sessionRepository = sessionRepository,
             preferencesRepository = userPreferencesRepository,
         )
+    }
+
+    val inAppReviewHelper: InAppReviewHelper by lazy {
+        PlatformInAppReviewHelper()
     }
 
     fun createMeterEngine(): AcousticMeterEngine = AcousticMeterEngine()

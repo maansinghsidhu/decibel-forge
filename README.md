@@ -1,6 +1,11 @@
 # DecibelForge (`io.appfactory.decibelforge`)
 
+![DecibelForge Feature Graphic](fastlane/metadata/android/en-US/images/featureGraphic.png)
+
 **Calibrated A/C/Z-weighted dB SPL meter, 28-band 1/3-octave RTA spectrum analyzer & privacy-first noise dosimeter — 100% offline, open source, and zero ads.**
+
+- **App Website & Privacy Policy:** [maansinghsidhu.github.io/northfield-software-ltd/apps/decibel-forge.html](https://maansinghsidhu.github.io/northfield-software-ltd/apps/decibel-forge.html)
+- **Download FOSS APK:** [GitHub Releases](https://github.com/maansinghsidhu/decibel-forge/releases)
 
 > **Languages:** English | [Español](docs/i18n/README.es.md) | [Português (Brasil)](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [Italiano](docs/i18n/README.it.md) | [日本語](docs/i18n/README.ja.md) | [한국어](docs/i18n/README.ko.md) | [简体中文](docs/i18n/README.zh-CN.md) | [हिन्दी](docs/i18n/README.hi.md) | [Bahasa Indonesia](docs/i18n/README.id.md) | [Türkçe](docs/i18n/README.tr.md) | [العربية](docs/i18n/README.ar.md)
 

@@ -229,15 +229,17 @@ private fun SettingsContentList(
             onOpenLicenses = { onOpenLegal(LegalDocType.LICENSES) },
         )
 
-        DeveloperPreviewCard(
-            expanded = developerExpanded,
-            isPro = state.tier == AppTier.PRO,
-            onToggleExpanded = onToggleDeveloper,
-            onTogglePro = { enabled ->
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                viewModel.setProTier(enabled)
-            },
-        )
+        if (BuildConfig.DEBUG || BuildConfig.FLAVOR == "foss") {
+            DeveloperPreviewCard(
+                expanded = developerExpanded,
+                isPro = state.tier == AppTier.PRO,
+                onToggleExpanded = onToggleDeveloper,
+                onTogglePro = { enabled ->
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    viewModel.setProTier(enabled)
+                },
+            )
+        }
     }
 }
 
