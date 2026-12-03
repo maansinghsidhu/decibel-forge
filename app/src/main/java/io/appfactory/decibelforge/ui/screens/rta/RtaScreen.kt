@@ -29,9 +29,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.decibelforge.R
 import io.appfactory.decibelforge.domain.model.FrequencyWeighting
 import io.appfactory.decibelforge.domain.model.SignalSourceMode
 import io.appfactory.decibelforge.domain.model.SimulationProfile
@@ -63,9 +65,13 @@ fun RtaScreen(viewModel: MeterViewModel, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Text("1/3-OCTAVE RTA", style = MaterialTheme.typography.headlineMedium, maxLines = 1)
                 Text(
-                    text = "31.5 Hz – 16 kHz • 4096-pt Radix-2 FFT",
+                    text = stringResource(R.string.rta_header_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    maxLines = 1,
+                )
+                Text(
+                    text = stringResource(R.string.rta_header_subtitle),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -79,7 +85,11 @@ fun RtaScreen(viewModel: MeterViewModel, modifier: Modifier = Modifier) {
                 },
                 modifier = Modifier.testTag("clear_peaks_btn"),
             ) {
-                Text("Clear Peaks", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text(
+                    stringResource(R.string.rta_clear_peaks),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                )
             }
         }
 
@@ -123,19 +133,14 @@ private fun RtaAnalyzerCard(
         Text(
             text =
             if (inspected != null) {
-                String.format(
-                    Locale.US,
-                    "%s Hz: %.1f dB (Peak %.1f)",
+                stringResource(
+                    R.string.rta_band_inspected,
                     inspected.label,
                     inspected.levelDb,
                     inspected.peakHoldDb,
                 )
             } else {
-                String.format(
-                    Locale.US,
-                    "Dominant Peak: %.0f Hz",
-                    state.monitor.snapshot.peakFrequencyHz,
-                )
+                stringResource(R.string.rta_dominant_peak, state.monitor.snapshot.peakFrequencyHz)
             },
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
@@ -171,17 +176,17 @@ private fun RtaAnalyzerCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             BezelMetricCell(
-                label = "dBA",
+                label = stringResource(R.string.rta_unit_dba),
                 value = String.format(Locale.US, "%.1f", state.monitor.snapshot.aWeightedDb),
                 modifier = Modifier.weight(1f),
             )
             BezelMetricCell(
-                label = "dBC",
+                label = stringResource(R.string.rta_unit_dbc),
                 value = String.format(Locale.US, "%.1f", state.monitor.snapshot.cWeightedDb),
                 modifier = Modifier.weight(1f),
             )
             BezelMetricCell(
-                label = "dBZ FLAT",
+                label = stringResource(R.string.rta_unit_dbz_flat),
                 value = String.format(Locale.US, "%.1f", state.monitor.snapshot.unweightedZDb),
                 modifier = Modifier.weight(1f),
             )
@@ -191,6 +196,7 @@ private fun RtaAnalyzerCard(
 
 @Composable
 private fun CalibrationOffsetCard(offsetDb: Float, onOffsetChange: (Float) -> Unit) {
+    val offsetFormatted = String.format(Locale.US, "%+.1f", offsetDb)
     InstrumentCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -198,15 +204,15 @@ private fun CalibrationOffsetCard(offsetDb: Float, onOffsetChange: (Float) -> Un
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Text("MIC GAIN CALIBRATION", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.rta_cal_header), style = MaterialTheme.typography.labelMedium)
                 Text(
-                    text = "Trim against a 94 dB SPL reference calibrator",
+                    text = stringResource(R.string.rta_cal_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Text(
-                text = String.format(Locale.US, "%+.1f dB", offsetDb),
+                text = stringResource(R.string.rta_cal_offset_format, offsetFormatted),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.testTag("calibration_readout"),
@@ -233,21 +239,21 @@ private fun CalibrationOffsetCard(offsetDb: Float, onOffsetChange: (Float) -> Un
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                 modifier = Modifier.weight(1f).testTag("cal_minus_btn"),
             ) {
-                Text("-0.5 dB", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text(stringResource(R.string.rta_cal_minus), style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
             TextButton(
                 onClick = { onOffsetChange(0.0f) },
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                 modifier = Modifier.weight(1f).testTag("cal_reset_btn"),
             ) {
-                Text("Zero", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text(stringResource(R.string.rta_cal_zero), style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
             OutlinedButton(
                 onClick = { onOffsetChange(offsetDb + 0.5f) },
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                 modifier = Modifier.weight(1f).testTag("cal_plus_btn"),
             ) {
-                Text("+0.5 dB", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text(stringResource(R.string.rta_cal_plus), style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
         }
     }
@@ -260,7 +266,7 @@ private fun SignalGeneratorCard(
     onSelectSourceAndProfile: (SignalSourceMode, SimulationProfile?) -> Unit,
 ) {
     InstrumentCard {
-        Text("SIGNAL INPUT & LAB GENERATOR", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.rta_signal_header), style = MaterialTheme.typography.labelMedium)
         Spacer(modifier = Modifier.height(8.dp))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -269,13 +275,13 @@ private fun SignalGeneratorCard(
             FilterChip(
                 selected = state.preferences.signalSourceMode == SignalSourceMode.MICROPHONE,
                 onClick = { onSelectSourceAndProfile(SignalSourceMode.MICROPHONE, null) },
-                label = { Text("Live Microphone", maxLines = 1) },
+                label = { Text(stringResource(R.string.rta_source_live_mic), maxLines = 1) },
                 modifier = Modifier.testTag("source_mic_btn"),
             )
             FilterChip(
                 selected = state.preferences.signalSourceMode == SignalSourceMode.SIMULATED,
                 onClick = { onSelectSourceAndProfile(SignalSourceMode.SIMULATED, null) },
-                label = { Text("Lab Signal Gen", maxLines = 1) },
+                label = { Text(stringResource(R.string.rta_source_lab_gen), maxLines = 1) },
                 modifier = Modifier.testTag("source_simulated_btn"),
             )
         }
@@ -293,7 +299,12 @@ private fun SignalGeneratorCard(
                     onClick = {
                         onSelectSourceAndProfile(SignalSourceMode.SIMULATED, profile)
                     },
-                    label = { Text(profile.displayName, style = MaterialTheme.typography.labelSmall) },
+                    label = {
+                        Text(
+                            stringResource(profile.displayNameRes),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    },
                     modifier = Modifier.testTag("profile_${profile.name}"),
                 )
             }

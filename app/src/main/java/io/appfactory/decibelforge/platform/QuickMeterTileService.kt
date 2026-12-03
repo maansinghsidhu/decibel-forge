@@ -8,6 +8,7 @@ import android.service.quicksettings.TileService
 import androidx.core.service.quicksettings.PendingIntentActivityWrapper
 import androidx.core.service.quicksettings.TileServiceCompat
 import io.appfactory.decibelforge.MainActivity
+import io.appfactory.decibelforge.R
 
 class QuickMeterTileService : TileService() {
     override fun onStartListening() {
@@ -15,9 +16,9 @@ class QuickMeterTileService : TileService() {
         val summary = AcousticWidgetStateStore.read(this)
         qsTile?.apply {
             state = Tile.STATE_ACTIVE
-            label = "Instant dB"
+            label = getString(R.string.qs_tile_short_label)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                subtitle = AcousticWidgetStateStore.formatTileSubtitle(summary)
+                subtitle = AcousticWidgetStateStore.formatTileSubtitle(this@QuickMeterTileService, summary)
             }
             updateTile()
         }

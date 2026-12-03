@@ -20,8 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.decibelforge.R
 import io.appfactory.decibelforge.domain.model.ProFeatureGate
 import io.appfactory.decibelforge.platform.AppTier
 
@@ -99,7 +101,7 @@ fun TierBadgePill(tier: AppTier, modifier: Modifier = Modifier) {
         ),
     ) {
         Text(
-            text = if (isPro) "PRO ACTIVE" else "FREE TIER",
+            text = stringResource(if (isPro) R.string.tier_pro_active else R.string.tier_free),
             style = MaterialTheme.typography.labelSmall,
             color =
             if (isPro) {
@@ -134,16 +136,14 @@ fun ProPreviewPromptDialog(
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Text(
-                    text =
-                    "Unlock DecibelForge Pro for long-duration session logging, Room RT60 decay, " +
-                        "custom threshold alerts, and SHA-256 signed reports.",
+                    text = stringResource(R.string.pro_dialog_unlock_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 ProFeatureGate.entries.forEach { gate ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("•", color = MaterialTheme.colorScheme.primary)
-                        Text(gate.title, style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(gate.titleRes), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
@@ -156,12 +156,12 @@ fun ProPreviewPromptDialog(
                 },
                 modifier = Modifier.testTag("pro_dialog_open_settings"),
             ) {
-                Text("View Pro Plans")
+                Text(stringResource(R.string.pro_dialog_view_plans))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text(stringResource(R.string.action_close))
             }
         },
     )

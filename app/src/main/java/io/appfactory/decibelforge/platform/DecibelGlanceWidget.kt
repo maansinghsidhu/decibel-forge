@@ -28,6 +28,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import io.appfactory.decibelforge.MainActivity
+import io.appfactory.decibelforge.R
 import java.util.Locale
 
 class DecibelGlanceWidget : GlanceAppWidget() {
@@ -35,18 +36,15 @@ class DecibelGlanceWidget : GlanceAppWidget() {
         val summary = AcousticWidgetStateStore.read(context)
         provideContent {
             GlanceTheme {
-                WidgetBody(summary)
+                WidgetBody(context, summary)
             }
         }
     }
 
     @Composable
-    private fun WidgetBody(summary: WidgetSummaryState) {
+    private fun WidgetBody(context: Context, summary: WidgetSummaryState) {
         val bg = ColorProvider(Color(0xFF121417))
-        val card = ColorProvider(Color(0xFF1B1F24))
         val orange = ColorProvider(Color(0xFFFF5500))
-        val amber = ColorProvider(Color(0xFFF59E0B))
-        val ink = ColorProvider(Color(0xFFF1F3F5))
         val muted = ColorProvider(Color(0xFFA5AEBA))
 
         Column(
@@ -63,7 +61,10 @@ class DecibelGlanceWidget : GlanceAppWidget() {
                 verticalAlignment = Alignment.Vertical.CenterVertically,
             ) {
                 Text(
-                    text = if (summary.isLiveLogging) "LOGGING ACTIVE" else "DECIBELFORGE",
+                    text =
+                    context.getString(
+                        if (summary.isLiveLogging) R.string.widget_header_logging else R.string.widget_header_brand,
+                    ),
                     style =
                     TextStyle(
                         color = orange,
@@ -74,53 +75,53 @@ class DecibelGlanceWidget : GlanceAppWidget() {
             }
 
             Spacer(modifier = GlanceModifier.defaultWeight())
-
-            Column(
-                modifier =
-                GlanceModifier
-                    .fillMaxWidth()
-                    .background(card)
-                    .cornerRadius(10.dp)
-                    .padding(10.dp),
-            ) {
-                Text(
-                    text = summary.sessionTitle,
-                    style = TextStyle(color = muted, fontSize = 11.sp),
-                    maxLines = 1,
-                )
-                Spacer(modifier = GlanceModifier.height(4.dp))
-                Row(
-                    modifier = GlanceModifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.Vertical.CenterVertically,
-                ) {
-                    Text(
-                        text = String.format(Locale.US, "%.1f %s", summary.leqDb, summary.weightingUnit),
-                        style =
-                        TextStyle(
-                            color = ink,
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold,
-                        ),
-                    )
-                    Spacer(modifier = GlanceModifier.defaultWeight())
-                    Text(
-                        text = String.format(Locale.US, "PK %.1f", summary.peakDb),
-                        style =
-                        TextStyle(
-                            color = amber,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                        ),
-                    )
-                }
-            }
-
+            WidgetSummaryCard(context = context, summary = summary, muted = muted)
             Spacer(modifier = GlanceModifier.defaultWeight())
 
             Text(
-                text = String.format(Locale.US, "Cal %+.1f dB • Tap to meter", summary.calibrationOffsetDb),
+                text =
+                context.getString(
+                    R.string.widget_footer_cal,
+                    String.format(Locale.US, "%+.1f", summary.calibrationOffsetDb),
+                ),
                 style = TextStyle(color = muted, fontSize = 10.sp),
             )
+        }
+    }
+
+    @Composable
+    private fun WidgetSummaryCard(context: Context, summary: WidgetSummaryState, muted: ColorProvider) {
+        val card = ColorProvider(Color(0xFF1B1F24))
+        val amber = ColorProvider(Color(0xFFF59E0B))
+        val ink = ColorProvider(Color(0xFFF1F3F5))
+        Column(
+            modifier =
+            GlanceModifier
+                .fillMaxWidth()
+                .background(card)
+                .cornerRadius(10.dp)
+                .padding(10.dp),
+        ) {
+            Text(
+                text = summary.sessionTitle,
+                style = TextStyle(color = muted, fontSize = 11.sp),
+                maxLines = 1,
+            )
+            Spacer(modifier = GlanceModifier.height(4.dp))
+            Row(
+                modifier = GlanceModifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Vertical.CenterVertically,
+            ) {
+                Text(
+                    text = String.format(Locale.US, "%.1f %s", summary.leqDb, summary.weightingUnit),
+                    style = TextStyle(color = ink, fontSize = 22.sp, fontWeight = FontWeight.Bold),
+                )
+                Spacer(modifier = GlanceModifier.defaultWeight())
+                Text(
+                    text = context.getString(R.string.widget_peak_format, summary.peakDb),
+                    style = TextStyle(color = amber, fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                )
+            }
         }
     }
 }

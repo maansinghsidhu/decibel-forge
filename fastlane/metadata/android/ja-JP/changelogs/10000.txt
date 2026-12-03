@@ -1,0 +1,5 @@
+v1.0.0 — DecibelForge 初回オープンソースリリース:
+• IEC 61672 A/C/Z 校正対応 dB SPLメーター（アナログVUアーク＆波形オシロスコープ搭載）
+• 28バンド 1/3オクターブ RTA（31.5 Hz–16 kHz）＆ピークホールド表示
+• LAeq/LMax/LMin/L90統計、OSHA/NIOSH暴露ガイド、+/-15 dB マイク校正
+• クイック設定タイル、Glanceウィジェット、Pro RT60／ロガー／SHA-256署名PDF・CSV・JSON出力

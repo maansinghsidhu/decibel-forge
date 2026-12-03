@@ -1,5 +1,7 @@
 package io.appfactory.decibelforge.domain.model
 
+import androidx.annotation.StringRes
+import io.appfactory.decibelforge.R
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -19,6 +21,16 @@ enum class FrequencyWeighting(val unitLabel: String, val shortCode: String, val 
         shortCode = "Z-Wt",
         description = "Zero-Weighted Flat Acoustic Response",
     ),
+    ;
+
+    @get:StringRes
+    val descriptionRes: Int
+        get() =
+            when (this) {
+                A -> R.string.weighting_a_desc
+                C -> R.string.weighting_c_desc
+                Z -> R.string.weighting_z_desc
+            }
 }
 
 @Serializable
@@ -26,12 +38,48 @@ enum class TimeWeighting(val label: String, val riseTimeConstantsSec: Float, val
     FAST(label = "Fast (125ms)", riseTimeConstantsSec = 0.125f, decayTimeConstantsSec = 0.125f),
     SLOW(label = "Slow (1.0s)", riseTimeConstantsSec = 1.0f, decayTimeConstantsSec = 1.0f),
     IMPULSE(label = "Impulse (35ms)", riseTimeConstantsSec = 0.035f, decayTimeConstantsSec = 1.5f),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                FAST -> R.string.time_weighting_fast
+                SLOW -> R.string.time_weighting_slow
+                IMPULSE -> R.string.time_weighting_impulse
+            }
+
+    @get:StringRes
+    val shortNameRes: Int
+        get() =
+            when (this) {
+                FAST -> R.string.time_weighting_fast_short
+                SLOW -> R.string.time_weighting_slow_short
+                IMPULSE -> R.string.time_weighting_impulse_short
+            }
 }
 
 @Serializable
 enum class SignalSourceMode(val label: String) {
     MICROPHONE("Live Mic"),
     SIMULATED("Lab Signal Gen"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                MICROPHONE -> R.string.source_mode_mic
+                SIMULATED -> R.string.source_mode_sim
+            }
+
+    @get:StringRes
+    val shortChipRes: Int
+        get() =
+            when (this) {
+                MICROPHONE -> R.string.source_chip_mic
+                SIMULATED -> R.string.source_chip_lab
+            }
 }
 
 @Serializable
@@ -42,6 +90,19 @@ enum class SimulationProfile(val displayName: String, val nominalDbA: Float) {
     CONCERT_PEAK("Live Venue (~98 dBA)", 98f),
     CALIBRATION_TONE_1KHZ("1 kHz Ref Tone (94 dB)", 94f),
     IMPULSE_CLAP_DECAY("Room Clap Impulse", 88f),
+    ;
+
+    @get:StringRes
+    val displayNameRes: Int
+        get() =
+            when (this) {
+                QUIET_STUDIO -> R.string.sim_profile_quiet_studio
+                OFFICE_CONVERSATION -> R.string.sim_profile_office
+                TRAFFIC_STREET -> R.string.sim_profile_traffic
+                CONCERT_PEAK -> R.string.sim_profile_concert
+                CALIBRATION_TONE_1KHZ -> R.string.sim_profile_1khz_tone
+                IMPULSE_CLAP_DECAY -> R.string.sim_profile_clap_decay
+            }
 }
 
 @Serializable
@@ -49,6 +110,16 @@ enum class AppThemeMode(val label: String) {
     DARK("Darkroom"),
     LIGHT("Drafting Paper"),
     SYSTEM("System"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                DARK -> R.string.theme_dark
+                LIGHT -> R.string.theme_light
+                SYSTEM -> R.string.theme_system
+            }
 }
 
 enum class ExposureRiskLevel(val label: String) {
@@ -56,6 +127,17 @@ enum class ExposureRiskLevel(val label: String) {
     CAUTION("Monitor Duration"),
     HAZARDOUS("Hearing Protection Advised"),
     CRITICAL("Immediate Damage Risk"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                SAFE -> R.string.risk_safe
+                CAUTION -> R.string.risk_caution
+                HAZARDOUS -> R.string.risk_hazardous
+                CRITICAL -> R.string.risk_critical
+            }
 }
 
 @Serializable
@@ -213,4 +295,25 @@ enum class ProFeatureGate(val title: String, val summary: String) {
         title = "Signed Acoustic Report Export (PDF / CSV / JSON)",
         summary = "Generate SHA-256 checksummed reports with calibration & weighting metadata.",
     ),
+    ;
+
+    @get:StringRes
+    val titleRes: Int
+        get() =
+            when (this) {
+                SESSION_LOGGING -> R.string.pro_gate_session_logging_title
+                RT60_ACOUSTICS -> R.string.pro_gate_rt60_title
+                CUSTOM_THRESHOLD_ALERTS -> R.string.pro_gate_threshold_title
+                SIGNED_REPORT_EXPORT -> R.string.pro_gate_export_title
+            }
+
+    @get:StringRes
+    val summaryRes: Int
+        get() =
+            when (this) {
+                SESSION_LOGGING -> R.string.pro_gate_session_logging_summary
+                RT60_ACOUSTICS -> R.string.pro_gate_rt60_summary
+                CUSTOM_THRESHOLD_ALERTS -> R.string.pro_gate_threshold_summary
+                SIGNED_REPORT_EXPORT -> R.string.pro_gate_export_summary
+            }
 }

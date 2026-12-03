@@ -56,10 +56,12 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.decibelforge.BuildConfig
+import io.appfactory.decibelforge.R
 import io.appfactory.decibelforge.domain.model.AppThemeMode
 import io.appfactory.decibelforge.domain.model.UserPreferences
 import io.appfactory.decibelforge.platform.AccountState
@@ -71,7 +73,6 @@ import io.appfactory.decibelforge.ui.components.TierBadgePill
 import io.appfactory.decibelforge.ui.components.findActivity
 import java.text.DateFormat
 import java.util.Date
-import java.util.Locale
 
 private const val REPO_URL = "https://github.com/maansinghsidhu/decibel-forge"
 
@@ -87,6 +88,7 @@ fun SettingsScreen(
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
     var deleteStep by rememberSaveable { mutableStateOf(0) }
     var showClearCacheDialog by rememberSaveable { mutableStateOf(false) }
+    var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
     var activeLegalDoc by rememberSaveable { mutableStateOf<LegalDocType?>(null) }
     var developerExpanded by rememberSaveable { mutableStateOf(false) }
 
@@ -98,7 +100,9 @@ fun SettingsScreen(
                 putExtra(Intent.EXTRA_STREAM, shareUri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-        runCatching { context.startActivity(Intent.createChooser(intent, "Save DecibelForge Backup")) }
+        runCatching {
+            context.startActivity(Intent.createChooser(intent, context.getString(R.string.settings_backup_chooser)))
+        }
         viewModel.clearTransientState(consumeShare = true)
     }
 
@@ -114,6 +118,7 @@ fun SettingsScreen(
         showLogoutDialog = showLogoutDialog,
         deleteStep = deleteStep,
         showClearCacheDialog = showClearCacheDialog,
+        showLanguageDialog = showLanguageDialog,
         activeLegalDoc = activeLegalDoc,
         onDismissLogout = { showLogoutDialog = false },
         onConfirmLogout = {
@@ -131,6 +136,7 @@ fun SettingsScreen(
             showClearCacheDialog = false
             viewModel.clearCachedExports()
         },
+        onDismissLanguage = { showLanguageDialog = false },
         onDismissLegal = { activeLegalDoc = null },
     )
 
@@ -140,6 +146,7 @@ fun SettingsScreen(
         viewModel = viewModel,
         onOpenAuth = onOpenAuth,
         onOpenSubscription = onOpenSubscription,
+        onOpenLanguagePicker = { showLanguageDialog = true },
         onRequestLogout = { showLogoutDialog = true },
         onRequestDelete = { deleteStep = 1 },
         onRequestClearCache = { showClearCacheDialog = true },
@@ -156,6 +163,7 @@ private fun SettingsContentList(
     viewModel: SettingsViewModel,
     onOpenAuth: () -> Unit,
     onOpenSubscription: () -> Unit,
+    onOpenLanguagePicker: () -> Unit,
     onRequestLogout: () -> Unit,
     onRequestDelete: () -> Unit,
     onRequestClearCache: () -> Unit,
@@ -207,6 +215,8 @@ private fun SettingsContentList(
             onPeakHoldChange = { viewModel.updatePreferences(peakHoldEnabled = it) },
         )
 
+        LanguageSectionCard(onOpenLanguagePicker = onOpenLanguagePicker)
+
         DataAndPrivacyCard(
             onExportBackup = viewModel::exportLocalBackup,
             onRequestClearCache = onRequestClearCache,
@@ -237,6 +247,7 @@ private fun SettingsDialogsHost(
     showLogoutDialog: Boolean,
     deleteStep: Int,
     showClearCacheDialog: Boolean,
+    showLanguageDialog: Boolean,
     activeLegalDoc: LegalDocType?,
     onDismissLogout: () -> Unit,
     onConfirmLogout: () -> Unit,
@@ -248,6 +259,7 @@ private fun SettingsDialogsHost(
     onDismissReauth: () -> Unit,
     onDismissClearCache: () -> Unit,
     onConfirmClearCache: () -> Unit,
+    onDismissLanguage: () -> Unit,
     onDismissLegal: () -> Unit,
 ) {
     if (showLogoutDialog) {
@@ -275,6 +287,9 @@ private fun SettingsDialogsHost(
     if (showClearCacheDialog) {
         ClearCacheConfirmDialog(onConfirm = onConfirmClearCache, onDismiss = onDismissClearCache)
     }
+    if (showLanguageDialog) {
+        LanguagePickerDialog(onDismiss = onDismissLanguage)
+    }
     activeLegalDoc?.let { doc ->
         LegalDocumentDialog(type = doc, onDismiss = onDismissLegal)
     }
@@ -289,13 +304,13 @@ private fun SettingsHeader(tier: AppTier) {
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
             Text(
-                text = "INSTRUMENT SETUP",
+                text = stringResource(R.string.settings_header_title),
                 style = MaterialTheme.typography.headlineMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "Calibration, account, plan & theme",
+                text = stringResource(R.string.settings_header_subtitle),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -326,7 +341,7 @@ private fun StatusBanner(message: String, onDismiss: () -> Unit) {
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
             TextButton(onClick = onDismiss) {
-                Text("Dismiss", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.action_dismiss), style = MaterialTheme.typography.labelMedium)
             }
         }
     }
@@ -348,12 +363,12 @@ private fun AccountAndSyncCard(
 
     val account = state.accountState
     InstrumentCard {
-        Text("ACCOUNT & CLOUD SYNC", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.settings_account_header), style = MaterialTheme.typography.labelMedium)
         Spacer(modifier = Modifier.height(8.dp))
         when (account) {
             AccountState.SignedOut -> {
                 Text(
-                    text = "Back up logged SPL sessions and mic calibration safely (optional).",
+                    text = stringResource(R.string.settings_account_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -364,7 +379,11 @@ private fun AccountAndSyncCard(
                 ) {
                     Icon(Icons.Outlined.CloudSync, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Sign In / Create Account", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.settings_account_sign_in),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             is AccountState.SignedIn -> {
@@ -392,17 +411,17 @@ private fun FossPrivacyCard(onExportLocalBackup: () -> Unit) {
     InstrumentCard {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Outlined.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
-            Text("OFFLINE PRIVACY GUARANTEE", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.settings_foss_header), style = MaterialTheme.typography.labelMedium)
         }
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "100% offline FOSS edition • Zero network permissions • Zero trackers",
+            text = stringResource(R.string.settings_foss_badge),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.tertiary,
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "All acoustic sessions and mic calibration stay strictly on your device.",
+            text = stringResource(R.string.settings_foss_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -413,7 +432,11 @@ private fun FossPrivacyCard(onExportLocalBackup: () -> Unit) {
         ) {
             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Export Local Backup (JSON)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.settings_foss_export),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -470,8 +493,8 @@ private fun SignedInSyncRow(state: SettingsUiState, onSyncNow: () -> Unit) {
     val syncLabel =
         state.syncState.lastSyncedEpochMs?.let { ts ->
             val formatted = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(ts))
-            "Last synced: $formatted"
-        } ?: "Not synced yet"
+            stringResource(R.string.settings_sync_last, formatted)
+        } ?: stringResource(R.string.settings_sync_never)
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -504,7 +527,16 @@ private fun SignedInSyncRow(state: SettingsUiState, onSyncNow: () -> Unit) {
             enabled = !state.isAccountBusy,
             modifier = Modifier.testTag("sync_now_btn"),
         ) {
-            Text(if (state.syncState.status == SyncStatus.SYNCING) "Syncing..." else "Sync Now", maxLines = 1)
+            Text(
+                stringResource(
+                    if (state.syncState.status == SyncStatus.SYNCING) {
+                        R.string.settings_syncing
+                    } else {
+                        R.string.settings_sync_now
+                    },
+                ),
+                maxLines = 1,
+            )
         }
     }
 }
@@ -524,7 +556,7 @@ private fun SignedInActionsRow(isBusy: Boolean, onRequestLogout: () -> Unit, onR
         ) {
             Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Log Out", maxLines = 1)
+            Text(stringResource(R.string.settings_log_out), maxLines = 1)
         }
         TextButton(
             onClick = onRequestDeleteAccount,
@@ -538,7 +570,11 @@ private fun SignedInActionsRow(isBusy: Boolean, onRequestLogout: () -> Unit, onR
                 modifier = Modifier.size(16.dp),
             )
             Spacer(modifier = Modifier.width(4.dp))
-            Text("Delete Account", color = MaterialTheme.colorScheme.error, maxLines = 1)
+            Text(
+                stringResource(R.string.settings_delete_account),
+                color = MaterialTheme.colorScheme.error,
+                maxLines = 1,
+            )
         }
     }
 }
@@ -550,21 +586,22 @@ private fun SubscriptionOverviewCard(tier: AppTier, onOpenSubscription: () -> Un
         borderColor =
         if (isPro) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
     ) {
-        Text("SUBSCRIPTION & PLAN", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.settings_subscription_header), style = MaterialTheme.typography.labelMedium)
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = if (isPro) "Pro Toolkit Unlocked" else "Free Tier Active",
+            text =
+            stringResource(
+                if (isPro) R.string.settings_tier_pro_unlocked else R.string.settings_tier_free_active,
+            ),
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.testTag("tier_status_label"),
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text =
-            if (isPro) {
-                "Session Logger, RT60 Room Acoustics, Threshold Alerts & Signed Reports active."
-            } else {
-                "Upgrade for Long-Duration Logger, Room RT60 Decay & SHA-256 Signed Reports."
-            },
+            stringResource(
+                if (isPro) R.string.settings_tier_pro_desc else R.string.settings_tier_free_desc,
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -574,7 +611,10 @@ private fun SubscriptionOverviewCard(tier: AppTier, onOpenSubscription: () -> Un
             modifier = Modifier.fillMaxWidth().testTag("open_subscription_btn"),
         ) {
             Text(
-                text = if (isPro) "Manage Plan" else "Upgrade & Compare Plans",
+                text =
+                stringResource(
+                    if (isPro) R.string.settings_manage_plan else R.string.settings_upgrade_plans,
+                ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -597,15 +637,15 @@ private fun ThresholdAlertCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                Text("THRESHOLD ALERT TRIGGER", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.settings_threshold_header), style = MaterialTheme.typography.labelMedium)
                 Text(
-                    text = "Logs exceedances & haptic warning above limit",
+                    text = stringResource(R.string.settings_threshold_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Text(
-                text = String.format(Locale.US, "%.0f dB", threshold),
+                text = stringResource(R.string.settings_threshold_db_format, threshold),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.testTag("threshold_readout"),
@@ -630,18 +670,18 @@ private fun ThresholdAlertCard(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier.testTag("threshold_minus_btn"),
                 ) {
-                    Text("-5 dB", maxLines = 1)
+                    Text(stringResource(R.string.settings_threshold_minus), maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = { onThresholdChange(threshold + 5f) },
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier.testTag("threshold_plus_btn"),
                 ) {
-                    Text("+5 dB", maxLines = 1)
+                    Text(stringResource(R.string.settings_threshold_plus), maxLines = 1)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Haptics", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.settings_haptics), style = MaterialTheme.typography.bodyMedium)
                 Spacer(modifier = Modifier.width(6.dp))
                 Switch(
                     checked = state.preferences.thresholdHapticsEnabled,
@@ -661,7 +701,7 @@ private fun AppearanceCard(
     onPeakHoldChange: (Boolean) -> Unit,
 ) {
     InstrumentCard {
-        Text("INSTRUMENT DISPLAY", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.settings_display_header), style = MaterialTheme.typography.labelMedium)
         Spacer(modifier = Modifier.height(8.dp))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -671,7 +711,9 @@ private fun AppearanceCard(
                 FilterChip(
                     selected = state.preferences.themeMode == mode,
                     onClick = { onThemeSelected(mode) },
-                    label = { Text(mode.label, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
+                    label = {
+                        Text(stringResource(mode.labelRes), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    },
                     modifier = Modifier.testTag("theme_${mode.name}"),
                 )
             }
@@ -683,7 +725,7 @@ private fun AppearanceCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Material You Dynamic Color",
+                text = stringResource(R.string.settings_dynamic_color),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.weight(1f).padding(end = 12.dp),
             )
@@ -699,7 +741,7 @@ private fun AppearanceCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "RTA Spectrum Peak-Hold Markers",
+                text = stringResource(R.string.settings_peak_hold),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.weight(1f).padding(end = 12.dp),
             )
@@ -719,7 +761,7 @@ private fun DataAndPrivacyCard(
     onOpenTerms: () -> Unit,
 ) {
     InstrumentCard {
-        Text("DATA & PRIVACY", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.settings_data_privacy_header), style = MaterialTheme.typography.labelMedium)
         Spacer(modifier = Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -730,14 +772,14 @@ private fun DataAndPrivacyCard(
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 modifier = Modifier.weight(1f).testTag("export_local_backup_btn"),
             ) {
-                Text("Local Backup", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.settings_local_backup), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             OutlinedButton(
                 onClick = onRequestClearCache,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 modifier = Modifier.weight(1f).testTag("clear_cache_btn"),
             ) {
-                Text("Clear Cache", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.settings_clear_cache), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Spacer(modifier = Modifier.height(6.dp))
@@ -746,10 +788,10 @@ private fun DataAndPrivacyCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             TextButton(onClick = onOpenPrivacy, modifier = Modifier.testTag("privacy_policy_btn")) {
-                Text("Privacy Policy", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.settings_privacy_policy), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             TextButton(onClick = onOpenTerms, modifier = Modifier.testTag("terms_of_service_btn")) {
-                Text("Terms of Service", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.settings_terms_of_service), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -758,7 +800,7 @@ private fun DataAndPrivacyCard(
 @Composable
 private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
     InstrumentCard {
-        Text("ABOUT & SUPPORT", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.settings_about_header), style = MaterialTheme.typography.labelMedium)
         Spacer(modifier = Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -771,7 +813,11 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
             ) {
                 Icon(Icons.Outlined.StarOutline, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(if (DistributionInfo.IS_FOSS) "Star" else "Rate", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    stringResource(if (DistributionInfo.IS_FOSS) R.string.settings_star else R.string.settings_rate),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             OutlinedButton(
                 onClick = { shareApp(context) },
@@ -780,7 +826,7 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
             ) {
                 Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Share", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.action_share), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             OutlinedButton(
                 onClick = { sendFeedback(context) },
@@ -789,7 +835,7 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
             ) {
                 Icon(Icons.Outlined.Feedback, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Report", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.settings_report), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
@@ -799,7 +845,13 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) • ${DistributionInfo.CHANNEL}",
+                text =
+                stringResource(
+                    R.string.settings_version_format,
+                    BuildConfig.VERSION_NAME,
+                    BuildConfig.VERSION_CODE,
+                    DistributionInfo.CHANNEL,
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
@@ -807,7 +859,7 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
             TextButton(onClick = onOpenLicenses) {
-                Text("Licenses", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.settings_licenses), style = MaterialTheme.typography.labelMedium)
             }
         }
     }
@@ -830,10 +882,11 @@ private fun DeveloperPreviewCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("DEVELOPER & PREVIEW TOOLS", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.settings_developer_header), style = MaterialTheme.typography.labelMedium)
             Icon(
                 imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                contentDescription = if (expanded) "Collapse" else "Expand",
+                contentDescription =
+                stringResource(if (expanded) R.string.settings_cd_collapse else R.string.settings_cd_expand),
             )
         }
         if (expanded) {
@@ -844,9 +897,12 @@ private fun DeveloperPreviewCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                    Text("Preview Pro Features", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        text = "Evaluate Pro acoustic logging, RT60, and exports locally.",
+                        stringResource(R.string.settings_preview_pro_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_preview_pro_desc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -886,16 +942,21 @@ private fun shareApp(context: Context) {
             type = "text/plain"
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Check out DecibelForge — calibrated offline A/C/Z dB SPL meter & 1/3-octave RTA analyzer: $shareUrl",
+                context.getString(R.string.settings_share_text, shareUrl),
             )
         }
-    runCatching { context.startActivity(Intent.createChooser(shareIntent, "Share DecibelForge")) }
+    runCatching {
+        context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.settings_share_chooser)))
+    }
 }
 
 private fun sendFeedback(context: Context) {
     val mailIntent =
         Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:support@appfactory.io")).apply {
-            putExtra(Intent.EXTRA_SUBJECT, "DecibelForge v${BuildConfig.VERSION_NAME} Feedback")
+            putExtra(
+                Intent.EXTRA_SUBJECT,
+                context.getString(R.string.settings_feedback_subject, BuildConfig.VERSION_NAME),
+            )
         }
     if (DistributionInfo.IS_FOSS || runCatching { context.startActivity(mailIntent) }.isFailure) {
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$REPO_URL/issues"))) }

@@ -23,7 +23,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 /**
  * Foreground notification service showing live LAeq, Peak, and exceedance count
@@ -101,7 +100,7 @@ class AcousticLoggingService : Service() {
                     getString(R.string.logging_channel_name),
                     NotificationManager.IMPORTANCE_LOW,
                 ).apply {
-                    description = "Live LAeq and exceedance telemetry while logging"
+                    description = getString(R.string.logging_channel_desc)
                     setShowBadge(false)
                 }
             manager.createNotificationChannel(channel)
@@ -129,26 +128,25 @@ class AcousticLoggingService : Service() {
             )
         val text =
             if (leqDb > 0f) {
-                String.format(
-                    Locale.US,
-                    "LAeq %.1f %s  •  Peak %.1f  •  Alerts %d",
+                getString(
+                    R.string.logging_notif_text,
                     leqDb,
                     unit,
                     peakDb,
                     exceedances,
                 )
             } else {
-                "Capturing acoustic dosimetry telemetry..."
+                getString(R.string.logging_notif_starting)
             }
         return NotificationCompat
             .Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_tile_decibel)
-            .setContentTitle("DecibelForge Logger Active")
+            .setContentTitle(getString(R.string.logging_notif_title))
             .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openIntent)
-            .addAction(0, "Stop & Save", stopIntent)
+            .addAction(0, getString(R.string.logging_notif_stop), stopIntent)
             .build()
     }
 

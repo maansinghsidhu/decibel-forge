@@ -2,7 +2,7 @@ package io.appfactory.decibelforge.platform
 
 import android.content.Context
 import androidx.glance.appwidget.updateAll
-import java.util.Locale
+import io.appfactory.decibelforge.R
 
 data class WidgetSummaryState(
     val sessionTitle: String,
@@ -24,8 +24,9 @@ object AcousticWidgetStateStore {
 
     fun read(context: Context): WidgetSummaryState {
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val defaultTitle = context.getString(R.string.widget_default_session_title)
         return WidgetSummaryState(
-            sessionTitle = prefs.getString(KEY_TITLE, "Home Studio Floor") ?: "Home Studio Floor",
+            sessionTitle = prefs.getString(KEY_TITLE, defaultTitle) ?: defaultTitle,
             leqDb = prefs.getFloat(KEY_LEQ, 36.9f),
             peakDb = prefs.getFloat(KEY_PEAK, 46.8f),
             weightingUnit = prefs.getString(KEY_UNIT, "dBA") ?: "dBA",
@@ -48,9 +49,8 @@ object AcousticWidgetStateStore {
         runCatching { DecibelGlanceWidget().updateAll(appContext) }
     }
 
-    fun formatTileSubtitle(state: WidgetSummaryState): String = String.format(
-        Locale.US,
-        "LAeq %.1f %s | Peak %.1f",
+    fun formatTileSubtitle(context: Context, state: WidgetSummaryState): String = context.getString(
+        R.string.tile_subtitle_format,
         state.leqDb,
         state.weightingUnit,
         state.peakDb,

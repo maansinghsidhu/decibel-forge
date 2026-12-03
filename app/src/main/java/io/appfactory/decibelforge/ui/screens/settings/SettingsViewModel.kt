@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.appfactory.decibelforge.AppContainer
+import io.appfactory.decibelforge.R
 import io.appfactory.decibelforge.data.local.UserPreferencesRepository
 import io.appfactory.decibelforge.data.repository.AcousticSessionRepository
 import io.appfactory.decibelforge.domain.model.AcousticBackupBundle
@@ -111,7 +112,7 @@ class SettingsViewModel(
             entitlementRepository.setPreviewTier(if (enabled) AppTier.PRO else AppTier.FREE)
             if (planTitle != null) {
                 actionState.update {
-                    it.copy(subscriptionMessage = "DecibelForge Pro ($planTitle) unlocked.")
+                    it.copy(subscriptionMessage = appContext.getString(R.string.settings_msg_pro_unlocked, planTitle))
                 }
             }
         }
@@ -122,9 +123,10 @@ class SettingsViewModel(
             entitlementRepository.refreshEntitlements()
             val msg =
                 when {
-                    entitlementRepository.tier.value == AppTier.PRO -> "Pro entitlement restored."
-                    DistributionInfo.IS_FOSS -> "Local entitlement status refreshed."
-                    else -> "No active Play Store purchase found on this account."
+                    entitlementRepository.tier.value == AppTier.PRO ->
+                        appContext.getString(R.string.settings_msg_pro_restored)
+                    DistributionInfo.IS_FOSS -> appContext.getString(R.string.settings_msg_local_refreshed)
+                    else -> appContext.getString(R.string.settings_msg_no_play_purchase)
                 }
             actionState.update { it.copy(subscriptionMessage = msg) }
         }
@@ -158,13 +160,15 @@ class SettingsViewModel(
         viewModelScope.launch {
             actionState.update { it.copy(isAccountBusy = true, statusMessage = null) }
             val result = cloudSyncRepository.syncNow(account)
-            val fallbackErr = cloudSyncRepository.syncState.value.statusMessage ?: "Unable to sync right now."
+            val fallbackErr =
+                cloudSyncRepository.syncState.value.statusMessage
+                    ?: appContext.getString(R.string.settings_msg_sync_unavailable)
             actionState.update { state ->
                 state.copy(
                     isAccountBusy = false,
                     statusMessage =
                     result.fold(
-                        onSuccess = { it.statusMessage ?: "Cloud backup complete." },
+                        onSuccess = { it.statusMessage ?: appContext.getString(R.string.settings_msg_sync_complete) },
                         onFailure = { fallbackErr },
                     ),
                 )
@@ -183,7 +187,7 @@ class SettingsViewModel(
                     isAccountBusy = false,
                     reauthProvider = null,
                     reauthError = null,
-                    statusMessage = "Signed out. Local data remains safe on this device.",
+                    statusMessage = appContext.getString(R.string.settings_msg_signed_out),
                 )
             }
         }
@@ -192,7 +196,7 @@ class SettingsViewModel(
     fun deleteAccount() {
         if (actionState.value.isAccountBusy) return
         viewModelScope.launch {
-            executeAccountDeletion(accountAuthRepository, cloudSyncRepository, actionState)
+            executeAccountDeletion(appContext, accountAuthRepository, cloudSyncRepository, actionState)
         }
     }
 
@@ -210,11 +214,13 @@ class SettingsViewModel(
                 actionState.update {
                     it.copy(
                         isAccountBusy = false,
-                        reauthError = reauth.exceptionOrNull()?.message ?: "Verification failed. Please retry.",
+                        reauthError =
+                        reauth.exceptionOrNull()?.message
+                            ?: appContext.getString(R.string.settings_msg_reauth_failed),
                     )
                 }
             } else {
-                executeAccountDeletion(accountAuthRepository, cloudSyncRepository, actionState)
+                executeAccountDeletion(appContext, accountAuthRepository, cloudSyncRepository, actionState)
             }
         }
     }
@@ -225,11 +231,16 @@ class SettingsViewModel(
             uriResult.fold(
                 onSuccess = { uri ->
                     actionState.update {
-                        it.copy(pendingShareUri = uri, statusMessage = "Local backup ready to save or share.")
+                        it.copy(
+                            pendingShareUri = uri,
+                            statusMessage = appContext.getString(R.string.settings_msg_backup_ready),
+                        )
                     }
                 },
                 onFailure = {
-                    actionState.update { it.copy(statusMessage = "Unable to export backup right now.") }
+                    actionState.update {
+                        it.copy(statusMessage = appContext.getString(R.string.settings_msg_backup_failed))
+                    }
                 },
             )
         }
@@ -239,7 +250,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             val deletedCount = purgeCachedExportFiles(appContext)
             actionState.update {
-                it.copy(statusMessage = "Cleared $deletedCount cached file(s). Saved sessions untouched.")
+                it.copy(statusMessage = appContext.getString(R.string.settings_msg_cache_cleared, deletedCount))
             }
         }
     }
@@ -278,6 +289,7 @@ class SettingsViewModel(
 }
 
 private suspend fun executeAccountDeletion(
+    appContext: Context,
     accountAuthRepository: AccountAuthRepository,
     cloudSyncRepository: CloudSyncRepository,
     actionState: MutableStateFlow<SettingsActionState>,
@@ -292,7 +304,7 @@ private suspend fun executeAccountDeletion(
                     isAccountBusy = false,
                     reauthProvider = null,
                     reauthError = null,
-                    statusMessage = "Account and cloud backups permanently deleted.",
+                    statusMessage = appContext.getString(R.string.settings_msg_account_deleted),
                 )
             }
         }

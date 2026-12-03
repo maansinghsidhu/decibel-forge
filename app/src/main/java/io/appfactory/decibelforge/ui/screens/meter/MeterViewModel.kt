@@ -88,7 +88,7 @@ class MeterViewModel(
         }
     }
 
-    fun toggleLogging(title: String = "Field Acoustic Log", location: String = "Local Station") {
+    fun toggleLogging(title: String = "", location: String = "") {
         viewModelScope.launch {
             if (liveMonitor.state.value.isLogging) {
                 liveMonitor.stopAndSaveSession()

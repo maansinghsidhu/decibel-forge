@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
@@ -125,13 +126,14 @@ fun AppRoot(
 private fun DecibelBottomBar(currentRoute: String, onNavigate: (String) -> Unit) {
     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         DecibelRoute.entries.forEach { tab ->
+            val tabLabel = stringResource(tab.labelRes)
             NavigationBarItem(
                 selected = currentRoute == tab.route,
                 onClick = { onNavigate(tab.route) },
-                icon = { Icon(tab.icon, contentDescription = tab.label) },
+                icon = { Icon(tab.icon, contentDescription = tabLabel) },
                 label = {
                     Text(
-                        text = tab.label,
+                        text = tabLabel,
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -150,13 +152,14 @@ private fun DecibelNavRail(currentRoute: String, onNavigate: (String) -> Unit) {
         windowInsets = WindowInsets(0),
     ) {
         DecibelRoute.entries.forEach { tab ->
+            val tabLabel = stringResource(tab.labelRes)
             NavigationRailItem(
                 selected = currentRoute == tab.route,
                 onClick = { onNavigate(tab.route) },
-                icon = { Icon(tab.icon, contentDescription = tab.label) },
+                icon = { Icon(tab.icon, contentDescription = tabLabel) },
                 label = {
                     Text(
-                        text = tab.label,
+                        text = tabLabel,
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -235,7 +238,7 @@ private fun DecibelNavHost(
             SubscriptionScreen(
                 state = settingsState,
                 onUpgradeSelected = { plan: SubscriptionPlanOption ->
-                    settingsVm.setProTier(enabled = true, planTitle = plan.title)
+                    settingsVm.setProTier(enabled = true, planTitle = context.getString(plan.titleRes))
                 },
                 onRestorePurchases = settingsVm::restorePurchases,
                 onBack = {

@@ -1,0 +1,5 @@
+v1.0.0 — Erste Open-Source-Version von DecibelForge:
+• Kalibrierter IEC 61672 A/C/Z dB-SPL-Messer mit analoger VU-Skala & Oszilloskop
+• 28-Band 1/3-Oktav-RTA-Spektrumanalysator (31,5 Hz–16 kHz) mit Peak-Hold-Markern
+• LAeq/LMax/LMin/L90-Statistik, OSHA/NIOSH-Grenzwerte & +/-15 dB Kalibrierung
+• Schnelleinstellungs-Kachel, Glance-Widget & Pro-Toolkit (RT60, Logger, SHA-256-Export)

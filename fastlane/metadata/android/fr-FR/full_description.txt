@@ -1,0 +1,21 @@
+DecibelForge est un sonomètre décibelmètre calibré de précision — sans publicité, hors ligne et open source — conçu comme un instrument acoustique de laboratoire pour les ingénieurs du son, home-studios et la sécurité auditive au quotidien.
+
+Que vous ayez besoin d'un sonomètre calibré pour Android, d'un analyseur de spectre fréquentiel (RTA) ou d'un enregistreur de bruit respectueux de la vie privée, DecibelForge offre la pondération fréquentielle CEI 61672 A, C et Z directement sur votre appareil.
+
+FONCTIONS GRATUITES DE L'INSTRUMENT (100 % HORS LIGNE, ZÉRO PUB)
+• Sonomètre dBA / dBC / dBZ calibré en temps réel : Cadran VU analogique amorti par ressort, oscilloscope de forme d'onde en direct et pondération temporelle Rapide (125 ms) / Lent (1,0 s) / Impulsion (35 ms).
+• Analyseur de spectre RTA 1/3 d'octave à 28 bandes : Spectre complet de 31,5 Hz à 16 kHz par FFT Radix-2, barres ambre, marqueurs de crête réinitialisables et inspection tactile par bande.
+• Dosimétrie acoustique & exposition sûre : Statistiques LAeq, LMax, LMin et L90 en direct avec limites d'exposition NIOSH (taux d'échange 3 dB) et OSHA (5 dB) et échelle dB de référence.
+• Calibration précise du micro (+/- 15,0 dB) : Ajustez le gain par pas de 0,5 dB avec un calibreur externe de 94 dB SPL, plus des profils de générateur de laboratoire intégrés.
+• Tuile Paramètres rapides & Widget Glance : Lancez une mesure instantanée depuis les Paramètres rapides ou consultez le dernier LAeq et niveau crête sur votre écran d'accueil.
+
+BOÎTE À OUTILS ACOUSTIQUE PRO
+• Journalisation longue durée & incidents : Enregistrez les courbes LAeq horodatées et les dépassements de seuil dans Room en local — aucun audio brut n'est jamais enregistré.
+• Mesure acoustique de salle & RT60 par claquement : Mesurez la réverbération T20/T30 (RT60), inspectez les courbes de décroissance exponentielle et associez les pics FFT aux modes axiaux stationnaires.
+• Déclencheurs d'alerte de seuil personnalisés : Définissez des limites de 40 à 125 dB avec retour haptique et compteurs d'événements.
+• Exportation de rapports signés : Générez des graphiques PDF vectoriels hors ligne, séries CSV et rapports JSON avec métadonnées de calibration et signature SHA-256.
+
+GARANTIE CONFIDENTIALITÉ & OPEN SOURCE
+• Zéro permission INTERNET dans la version FOSS — votre environnement sonore ne quitte jamais votre téléphone.
+• Zéro publicité, zéro traceur, zéro inscription obligatoire.
+• Architecture open source Kotlin + Jetpack Compose double variante compatible F-Droid, IzzyOnDroid et Google Play.

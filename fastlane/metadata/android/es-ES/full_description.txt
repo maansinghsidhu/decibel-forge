@@ -1,0 +1,21 @@
+DecibelForge es un sonómetro decibelímetro calibrado de precisión — sin anuncios, sin conexión y de código abierto — diseñado como un instrumento acústico de laboratorio para ingenieros de sonido, estudios caseros y seguridad auditiva diaria.
+
+Tanto si necesitas un medidor de nivel sonoro calibrado para Android, un analizador de espectro de frecuencias (RTA) o un registrador de ruido y dosímetro privado, DecibelForge ofrece ponderación de frecuencia IEC 61672 A, C y Z exacta directamente en tu dispositivo.
+
+FUNCIONES GRATUITAS DEL INSTRUMENTO (100 % SIN CONEXIÓN, CERO ANUNCIOS)
+• Medidor dBA / dBC / dBZ calibrado en tiempo real: Vúmetro analógico amortiguado por resorte, osciloscopio de forma de onda en vivo y ponderación temporal Rápida (125 ms) / Lenta (1,0 s) / Impulso (35 ms).
+• Analizador de espectro RTA 1/3 de octava de 28 bandas: Espectro completo de 31,5 Hz a 16 kHz con FFT Radix-2, barras fósforo ámbar, marcadores de pico reiniciables y toque para inspeccionar bandas.
+• Dosimetría acústica y exposición segura: Estadísticas LAeq, LMax, LMin y L90 en vivo combinadas con límites de exposición segura NIOSH (intercambio de 3 dB) y OSHA (5 dB) y escala de referencia dB.
+• Calibración de precisión del micrófono (+/- 15,0 dB): Ajusta la ganancia en pasos de 0,5 dB con un tono de referencia externo de 94 dB SPL, además de perfiles integrados de laboratorio.
+• Mosaico de Ajustes Rápidos y widget Glance nativos: Inicia mediciones instantáneas desde Ajustes Rápidos o consulta el último LAeq y pico SPL en tu pantalla de inicio.
+
+KIT ACÚSTICO PRO
+• Registrador prolongado de sesiones e incidentes: Registra líneas temporales de LAeq y eventos de superación de umbral en Room local — nunca se graba ni guarda audio sin procesar.
+• Medidor SPL de sala y analizador RT60 por palmada: Mide el tiempo de reverberación T20/T30 (RT60), inspecciona curvas exponenciales de decaimiento y empareja picos FFT con modos axiales de onda estacionaria.
+• Alertas personalizadas por umbral: Configura límites de 40 a 125 dB con vibración háptica y contadores de excesos.
+• Exportación de reportes firmados: Genera gráficos vectoriales PDF sin conexión, series CSV y reportes JSON con metadatos de calibración y resumen de verificación SHA-256.
+
+GARANTÍA DE PRIVACIDAD Y CÓDIGO ABIERTO
+• Cero permiso INTERNET en la versión FOSS — tu entorno acústico nunca sale de tu teléfono.
+• Cero anuncios, cero rastreadores y cero registro obligatorio.
+• Arquitectura de código abierto Kotlin + Jetpack Compose de doble variante compatible con F-Droid, IzzyOnDroid y Google Play.

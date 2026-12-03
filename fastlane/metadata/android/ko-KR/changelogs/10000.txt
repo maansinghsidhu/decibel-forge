@@ -1,0 +1,5 @@
+v1.0.0 — DecibelForge 초기 오픈소스 릴리스:
+• 스프링 댐핑 VU 아크 및 파형 오실로스코프 탑재 IEC 61672 A/C/Z 보정 dB SPL 미터
+• 피크 홀드 마커 지원 28밴드 1/3옥타브 RTA 스펙트럼 분석기 (31.5 Hz–16 kHz)
+• LAeq/LMax/LMin/L90 통계, OSHA/NIOSH 안전 노출 기준 및 +/-15 dB 마이크 보정
+• 빠른 설정 타일, Glance 위젯 및 Pro RT60 / 세션 로거 / SHA-256 PDF·CSV·JSON 내보내기

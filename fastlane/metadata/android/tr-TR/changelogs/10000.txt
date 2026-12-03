@@ -1,0 +1,5 @@
+v1.0.0 — DecibelForge ilk açık kaynak sürümü:
+• Yay sönümlü VU yayı ve dalga formu osiloskoplu IEC 61672 A/C/Z kalibreli dB SPL ölçer
+• Tepe-tutma işaretçili 28 bantlı 1/3 oktav RTA spektrum analizörü (31.5 Hz–16 kHz)
+• LAeq/LMax/LMin/L90 istatistikleri, OSHA/NIOSH güvenli maruziyet sınırları ve +/-15 dB kalibrasyon
+• Hızlı Ayarlar Karesi, Jetpack Glance widget'ı ve Pro RT60 / Oturum Kaydedici / SHA-256 PDF-CSV-JSON dışa aktarma

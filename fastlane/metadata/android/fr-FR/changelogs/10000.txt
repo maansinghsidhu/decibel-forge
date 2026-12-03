@@ -1,0 +1,5 @@
+v1.0.0 — Première version open source de DecibelForge :
+• Sonomètre dB SPL CEI 61672 A/C/Z calibré avec VU-mètre analogique et oscilloscope
+• Analyseur RTA 28 bandes 1/3 d'octave (31,5 Hz–16 kHz) avec marqueurs de crête
+• Statistiques LAeq/LMax/LMin/L90, limites OSHA/NIOSH et calibration +/-15 dB
+• Tuile rapide, widget Glance et outils Pro (RT60, journal et export SHA-256 PDF/CSV/JSON)

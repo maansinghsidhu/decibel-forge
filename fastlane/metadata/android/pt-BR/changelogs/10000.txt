@@ -1,0 +1,5 @@
+v1.0.0 — Lançamento inicial de código aberto do DecibelForge:
+• Decibelímetro IEC 61672 A/C/Z calibrado com arco VU analógico e osciloscópio
+• Analisador de espectro RTA 1/3 de oitava com 28 bandas (31,5 Hz–16 kHz)
+• Estatísticas LAeq/LMax/LMin/L90, limites OSHA/NIOSH e calibração +/-15 dB
+• Bloco de Configurações Rápidas, widget Glance e toolkit Pro (RT60, logger e exportação SHA-256)

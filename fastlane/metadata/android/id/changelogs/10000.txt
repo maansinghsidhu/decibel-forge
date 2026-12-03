@@ -1,0 +1,5 @@
+v1.0.0 — Rilis sumber terbuka perdana DecibelForge:
+• Pengukur dB SPL IEC 61672 A/C/Z terkalibrasi dengan busur VU teredam pegas & osiloskop gelombang
+• Penganalisis spektrum RTA 1/3-oktaf 28-pita (31.5 Hz–16 kHz) dengan penanda peak-hold
+• Statistik LAeq/LMax/LMin/L90, batas aman OSHA/NIOSH & kalibrasi mikrofon +/-15 dB
+• Ubin Pengaturan Cepat, widget Jetpack Glance, dan Pro RT60 / Pencatat Sesi / Ekspor PDF-CSV-JSON bertanda SHA-256

@@ -1,0 +1,5 @@
+v1.0.0 — 分贝工坊（DecibelForge）首个开源版本发布：
+• 配备弹簧阻尼模拟 VU 表盘与波形示波器的 IEC 61672 A/C/Z 校准分贝计
+• 支持峰值保持标记的 28 频段 1/3 倍频程 RTA 频谱分析仪（31.5 Hz–16 kHz）
+• LAeq/LMax/LMin/L90 统计、OSHA/NIOSH 安全暴露指南及 +/-15 dB 麦克风校准
+• 快捷设置磁贴、Glance 微件及 Pro 版 RT60 / 会话日志 / SHA-256 签名 PDF-CSV-JSON 导出

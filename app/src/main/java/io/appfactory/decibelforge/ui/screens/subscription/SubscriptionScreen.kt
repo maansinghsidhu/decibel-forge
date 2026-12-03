@@ -20,8 +20,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.Button
@@ -42,8 +42,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.decibelforge.R
 import io.appfactory.decibelforge.domain.model.ProFeatureGate
 import io.appfactory.decibelforge.platform.AppTier
 import io.appfactory.decibelforge.platform.DistributionInfo
@@ -115,17 +117,17 @@ private fun SubscriptionTopBar(tier: AppTier, onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack, modifier = Modifier.testTag("subscription_back_btn")) {
-            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back))
         }
         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
             Text(
-                text = "PLANS & PRO TOOLKIT",
+                text = stringResource(R.string.sub_header_title),
                 style = MaterialTheme.typography.headlineMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "Precision acoustics • Zero ads",
+                text = stringResource(R.string.sub_header_subtitle),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -153,9 +155,9 @@ private fun CurrentPlanStatusCard(isPro: Boolean, statusMessage: String?) {
                 tint = if (isPro) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Column(modifier = Modifier.weight(1f)) {
-                Text("CURRENT PLAN", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.sub_current_plan), style = MaterialTheme.typography.labelMedium)
                 Text(
-                    text = if (isPro) "DecibelForge Pro Active" else "Free Instrument Tier",
+                    text = stringResource(if (isPro) R.string.sub_status_pro else R.string.sub_status_free),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.testTag("subscription_status_label"),
                 )
@@ -163,12 +165,7 @@ private fun CurrentPlanStatusCard(isPro: Boolean, statusMessage: String?) {
         }
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text =
-            if (isPro) {
-                "All studio logging, RT60 clap-decay, custom alerts, and SHA-256 report exports are unlocked."
-            } else {
-                "Core dBA/dBC/dBZ meter, 1/3-octave RTA, and ±15 dB calibration are free forever."
-            },
+            text = stringResource(if (isPro) R.string.sub_status_pro_desc else R.string.sub_status_free_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -185,42 +182,44 @@ private fun CurrentPlanStatusCard(isPro: Boolean, statusMessage: String?) {
 
 @Composable
 private fun FeatureComparisonCard(isPro: Boolean, supportsCloud: Boolean) {
+    val freeBadge = stringResource(R.string.sub_badge_free)
+    val proBadge = stringResource(if (isPro) R.string.sub_badge_active else R.string.sub_badge_pro)
     InstrumentCard {
-        Text("FREE VS PRO COMPARISON", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.sub_comparison_header), style = MaterialTheme.typography.labelMedium)
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Included Free (Always Offline, Zero Ads)",
+            text = stringResource(R.string.sub_included_free_header),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.tertiary,
         )
         Spacer(modifier = Modifier.height(4.dp))
         listOf(
-            "Calibrated dBA / dBC / dBZ meter & analog VU gauge",
-            "28-band 1/3-octave RTA spectrum (31.5 Hz – 16 kHz)",
-            "±15.0 dB mic calibration & Lab Signal Generator",
-            "NIOSH / OSHA exposure meter & Quick Settings Tile",
-        ).forEach { feature ->
-            ComparisonRow(text = feature, badge = "FREE", highlight = false)
+            R.string.sub_free_feat_1,
+            R.string.sub_free_feat_2,
+            R.string.sub_free_feat_3,
+            R.string.sub_free_feat_4,
+        ).forEach { featureRes ->
+            ComparisonRow(text = stringResource(featureRes), badge = freeBadge, highlight = false)
         }
 
         Spacer(modifier = Modifier.height(10.dp))
         Text(
-            text = "DecibelForge Pro Acoustic Toolkit",
+            text = stringResource(R.string.sub_pro_toolkit_header),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
         )
         Spacer(modifier = Modifier.height(4.dp))
         ProFeatureGate.entries.forEach { gate ->
             ComparisonRow(
-                text = gate.title,
-                badge = if (isPro) "ACTIVE" else "PRO",
+                text = stringResource(gate.titleRes),
+                badge = proBadge,
                 highlight = true,
             )
         }
         if (supportsCloud) {
             ComparisonRow(
-                text = "Priority Encrypted Cloud Session Backup",
-                badge = if (isPro) "ACTIVE" else "PRO",
+                text = stringResource(R.string.sub_pro_cloud_feat),
+                badge = proBadge,
                 highlight = true,
             )
         }
@@ -257,7 +256,7 @@ private fun ComparisonRow(text: String, badge: String, highlight: Boolean) {
 @Composable
 private fun PlanSelectorSection(selectedPlan: SubscriptionPlanOption, onSelectPlan: (SubscriptionPlanOption) -> Unit) {
     InstrumentCard {
-        Text("SELECT PRO PLAN", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.sub_select_plan), style = MaterialTheme.typography.labelMedium)
         Spacer(modifier = Modifier.height(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SubscriptionPlanOption.entries.forEach { plan ->
@@ -290,7 +289,7 @@ private fun PlanSelectorSection(selectedPlan: SubscriptionPlanOption, onSelectPl
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
-                                Text(plan.title, style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(plan.titleRes), style = MaterialTheme.typography.titleMedium)
                                 if (!DistributionInfo.IS_FOSS) {
                                     Text(
                                         text = plan.priceLabel,
@@ -298,13 +297,13 @@ private fun PlanSelectorSection(selectedPlan: SubscriptionPlanOption, onSelectPl
                                         color = MaterialTheme.colorScheme.primary,
                                     )
                                 }
-                                plan.badge?.let { badgeText ->
+                                plan.badgeRes?.let { badgeRes ->
                                     Surface(
                                         shape = MaterialTheme.shapes.small,
                                         color = MaterialTheme.colorScheme.primary,
                                     ) {
                                         Text(
-                                            text = badgeText,
+                                            text = stringResource(badgeRes),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onPrimary,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -313,7 +312,7 @@ private fun PlanSelectorSection(selectedPlan: SubscriptionPlanOption, onSelectPl
                                 }
                             }
                             Text(
-                                text = plan.subtitle,
+                                text = stringResource(plan.subtitleRes),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -335,6 +334,7 @@ private fun SubscriptionActionCard(
     onOpenPrivacy: () -> Unit,
     onOpenTerms: () -> Unit,
 ) {
+    val planTitle = stringResource(selectedPlan.titleRes)
     InstrumentCard {
         Button(
             onClick = onUpgrade,
@@ -343,9 +343,9 @@ private fun SubscriptionActionCard(
         ) {
             val buttonLabel =
                 when {
-                    isPro -> "Pro Toolkit Active"
-                    DistributionInfo.IS_FOSS -> "Unlock ${selectedPlan.title} Pro Toolkit"
-                    else -> "Unlock ${selectedPlan.title} (${selectedPlan.priceLabel})"
+                    isPro -> stringResource(R.string.sub_btn_pro_active)
+                    DistributionInfo.IS_FOSS -> stringResource(R.string.sub_btn_unlock_foss, planTitle)
+                    else -> stringResource(R.string.sub_btn_unlock_play, planTitle, selectedPlan.priceLabel)
                 }
             Text(text = buttonLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -361,16 +361,20 @@ private fun SubscriptionActionCard(
             ) {
                 Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Restore", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.sub_btn_restore), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (!DistributionInfo.IS_FOSS) {
                 OutlinedButton(
                     onClick = onManagePlaySubscription,
                     modifier = Modifier.weight(1f).testTag("subscription_manage_btn"),
                 ) {
-                    Icon(Icons.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Manage Plan", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_manage_plan), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -381,10 +385,10 @@ private fun SubscriptionActionCard(
             horizontalArrangement = Arrangement.Center,
         ) {
             TextButton(onClick = onOpenTerms) {
-                Text("Terms of Service", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.settings_terms_of_service), style = MaterialTheme.typography.labelMedium)
             }
             TextButton(onClick = onOpenPrivacy) {
-                Text("Privacy Policy", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.settings_privacy_policy), style = MaterialTheme.typography.labelMedium)
             }
         }
     }

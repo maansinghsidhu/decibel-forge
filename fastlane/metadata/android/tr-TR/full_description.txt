@@ -1,0 +1,21 @@
+DecibelForge; ses mühendisleri, ev stüdyosu kurucuları ve günlük işitme güvenliği için laboratuvar akustik cihazı titizliğinde tasarlanmış, reklamsız, çevrimdışı ve açık kaynaklı hassas bir kalibreli desibel ölçerdir.
+
+Android için kalibre edilmiş bir ses seviyesi ölçere, ses frekans spektrumu analizörüne (RTA) veya gizlilik odaklı bir gürültü kaydedici ve dozimetreye ihtiyacınız olsun, DecibelForge doğrudan cihazınızda kesin IEC 61672 A, C ve Z frekans ağırlıklandırması sunar.
+
+ÜCRETSİZ CİHAZ ÖZELLİKLERİ (100% ÇEVRİMDIŞI, SIFIR REKLAM)
+• Gerçek Zamanlı Kalibre dBA / dBC / dBZ Ölçer: Yay sönümlü analog VU yay göstergesi, canlı dalga formu osiloskobu ve Fast (125ms) / Slow (1.0s) / Impulse (35ms) zaman ağırlıklandırması.
+• 28 Bantlı 1/3 Oktav RTA Spektrum Analizörü: 31.5 Hz'den 16 kHz'e tam Radix-2 FFT spektrum analizi, sıfırlanabilir tepe-tutma (peak-hold) işaretçileri ve dokunarak bant inceleme.
+• Akustik Dozimetri ve Güvenli Maruziyet: NIOSH (3 dB değişim) ve OSHA (5 dB değişim) güvenli maruziyet rehberliği ve referans dB ölçeği ile canlı LAeq, LMax, LMin ve L90 istatistikleri.
+• Hassas Mikrofon Kalibrasyonu (+/- 15.0 dB): Harici 94 dB SPL referans tonuna göre mikrofon kazancını 0.5 dB adımlarla ayarlayın ve doğrulama için yerleşik Lab Sinyal Üreteci profillerini kullanın.
+• Yerel Android Hızlı Ayarlar Karesi ve Glance Widget: Hızlı Ayarlar'dan anında ortam gürültüsü kontrolü başlatın veya ana ekranınızda son oturum LAeq ve tepe SPL değerlerini görün.
+
+PRO AKUSTİK ARAÇ SETİ
+• Uzun Süreli Akustik Oturum ve Olay Kaydedici: Zaman damgalı LAeq zaman çizelgelerini ve eşik aşımı olaylarını yerel Room depolamasına kaydedin — tam gizlilik için hiçbir ham ses asla kaydedilmez.
+• Oda Akustiği SPL Ölçer ve RT60 Alkış-Sönüm Analizörü: T20/T30 yankılanma süresini (RT60) ölçün, üstel sönüm eğrilerini inceleyin ve ölçülen FFT rezonans tepelerini odanın eksenel duran dalga modlarıyla eşleştirin.
+• Özel Eşik Uyarı Tetikleyicileri: Dokunsal titreşim ve aşım sayaçlarıyla özel 40–125 dB sınırları belirleyin.
+• İmzalı Akustik Rapor Dışa Aktarımı: Kalibrasyon üst verileri ve SHA-256 doğrulama özetiyle damgalanmış çevrimdışı PDF grafikleri, CSV zaman serileri ve JSON raporları oluşturun.
+
+GİZLİLİK VE AÇIK KAYNAK GARANTİSİ
+• FOSS derlemesinde sıfır INTERNET izni — akustik ortamınız asla telefonunuzdan dışarı çıkmaz.
+• Sıfır reklam, sıfır izleyici, sıfır zorunlu kayıt duvarı.
+• F-Droid, IzzyOnDroid ve Google Play'i destekleyen çift sürümlü açık kaynak Kotlin + Jetpack Compose mimarisi.

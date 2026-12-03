@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,11 +24,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.appfactory.decibelforge.R
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
@@ -76,6 +81,7 @@ fun AnalogVuGauge(
         )
 
     val formattedDb = String.format(Locale.US, "%.1f", currentDb)
+    val gaugeCd = stringResource(R.string.cd_analog_vu_gauge, formattedDb, unitLabel, timeWeightingLabel)
     Box(
         modifier = modifier.fillMaxWidth().height(226.dp),
         contentAlignment = Alignment.BottomCenter,
@@ -85,7 +91,7 @@ fun AnalogVuGauge(
             Modifier
                 .fillMaxWidth()
                 .height(226.dp)
-                .semantics { contentDescription = "Analog VU gauge $formattedDb $unitLabel, $timeWeightingLabel" },
+                .semantics { contentDescription = gaugeCd },
         ) {
             val radius = minOf(size.width, size.height * 1.45f) * 0.43f
             val center = Offset(size.width / 2f, size.height * 0.72f)
@@ -119,31 +125,33 @@ private fun VuReadoutOverlay(
         modifier = Modifier.padding(bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(
-                text = formattedDb,
-                style = MaterialTheme.typography.displayLarge,
-                color =
-                if (isThresholdExceeded) {
-                    MaterialTheme.colorScheme.error
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
-                maxLines = 1,
-                overflow = TextOverflow.Clip,
-                modifier = Modifier.testTag("meter_db_readout"),
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = unitLabel,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                modifier = Modifier.padding(bottom = 8.dp).testTag("meter_unit_label"),
-            )
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(
+                    text = formattedDb,
+                    style = MaterialTheme.typography.displayLarge,
+                    color =
+                    if (isThresholdExceeded) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    modifier = Modifier.testTag("meter_db_readout"),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = unitLabel,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    modifier = Modifier.padding(bottom = 8.dp).testTag("meter_unit_label"),
+                )
+            }
         }
         Text(
-            text = timeWeightingLabel.uppercase(Locale.US),
+            text = timeWeightingLabel.uppercase(Locale.getDefault()),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

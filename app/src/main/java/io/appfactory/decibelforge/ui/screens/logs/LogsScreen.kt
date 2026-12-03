@@ -26,9 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.decibelforge.R
 import io.appfactory.decibelforge.domain.model.AcousticSession
 import io.appfactory.decibelforge.domain.model.AcousticSessionDetail
 import io.appfactory.decibelforge.domain.model.ProFeatureGate
@@ -47,8 +49,8 @@ fun LogsScreen(viewModel: LogsViewModel, onOpenSettings: () -> Unit, modifier: M
 
     if (state.showProExportPrompt) {
         ProPreviewPromptDialog(
-            featureTitle = ProFeatureGate.SIGNED_REPORT_EXPORT.title,
-            featureSummary = ProFeatureGate.SIGNED_REPORT_EXPORT.summary,
+            featureTitle = stringResource(ProFeatureGate.SIGNED_REPORT_EXPORT.titleRes),
+            featureSummary = stringResource(ProFeatureGate.SIGNED_REPORT_EXPORT.summaryRes),
             onOpenSettings = onOpenSettings,
             onDismiss = viewModel::dismissPrompts,
         )
@@ -75,7 +77,7 @@ fun LogsScreen(viewModel: LogsViewModel, onOpenSettings: () -> Unit, modifier: M
         if (state.sessions.isEmpty()) {
             InstrumentCard {
                 Text(
-                    text = "No acoustic sessions recorded yet. Use 'Log Session' on the Meter tab.",
+                    text = stringResource(R.string.logs_empty_state),
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
@@ -104,7 +106,12 @@ fun LogsScreen(viewModel: LogsViewModel, onOpenSettings: () -> Unit, modifier: M
                             putExtra(Intent.EXTRA_STREAM, artifact.shareUri)
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
-                    context.startActivity(Intent.createChooser(intent, "Share ${artifact.fileName}"))
+                    context.startActivity(
+                        Intent.createChooser(
+                            intent,
+                            context.getString(R.string.logs_share_chooser, artifact.fileName),
+                        ),
+                    )
                 },
             )
         }
@@ -119,9 +126,13 @@ private fun LogsHeader(tier: AppTier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-            Text("ACOUSTIC LOGS", style = MaterialTheme.typography.headlineMedium, maxLines = 1)
             Text(
-                text = "Zero raw audio stored • SHA-256 signed export",
+                text = stringResource(R.string.logs_header_title),
+                style = MaterialTheme.typography.headlineMedium,
+                maxLines = 1,
+            )
+            Text(
+                text = stringResource(R.string.logs_header_subtitle),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -167,7 +178,13 @@ private fun SessionSummaryRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "${session.locationLabel} • ${session.durationSeconds}s • ${session.exceedanceCount} alerts",
+                    text =
+                    stringResource(
+                        R.string.logs_row_meta,
+                        session.locationLabel,
+                        session.durationSeconds,
+                        session.exceedanceCount,
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -181,7 +198,7 @@ private fun SessionSummaryRow(
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = String.format(Locale.US, "PK %.1f", session.lMaxDb),
+                    text = stringResource(R.string.logs_row_peak, session.lMaxDb),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.secondary,
                 )
@@ -200,6 +217,7 @@ private fun SessionDetailCard(
     onShareArtifact: (ExportedArtifact) -> Unit,
 ) {
     val s = detail.session
+    val calStr = String.format(Locale.US, "%+.1f", s.calibrationOffsetDb)
     InstrumentCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -207,52 +225,56 @@ private fun SessionDetailCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(s.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            TextButton(
-                onClick = onDelete,
-                modifier = Modifier.testTag("delete_session_btn"),
-            ) {
-                Text("Delete", color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = onDelete, modifier = Modifier.testTag("delete_session_btn")) {
+                Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
             }
         }
-
         Text(
             text =
-            String.format(
-                Locale.US,
-                "%s / %s • Cal %+.1f dB • Limit %.0f dB",
+            stringResource(
+                R.string.logs_detail_meta,
                 s.weighting.unitLabel,
-                s.timeWeighting.label,
-                s.calibrationOffsetDb,
+                stringResource(s.timeWeighting.labelRes),
+                calStr,
                 s.thresholdDb,
             ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-
         Spacer(modifier = Modifier.height(10.dp))
         SessionTimelineChart(samples = detail.samples, thresholdDb = s.thresholdDb)
-
         Spacer(modifier = Modifier.height(10.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            BezelMetricCell("LEQ", String.format(Locale.US, "%.1f", s.leqDb), Modifier.weight(1f))
-            BezelMetricCell("LMAX", String.format(Locale.US, "%.1f", s.lMaxDb), Modifier.weight(1f))
-            BezelMetricCell("L90", String.format(Locale.US, "%.1f", s.l90Db), Modifier.weight(1f))
-            BezelMetricCell("ALERTS", s.exceedanceCount.toString(), Modifier.weight(1f))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            BezelMetricCell(
+                stringResource(R.string.logs_metric_leq),
+                String.format(Locale.US, "%.1f", s.leqDb),
+                Modifier.weight(1f),
+            )
+            BezelMetricCell(
+                stringResource(R.string.meter_metric_lmax),
+                String.format(Locale.US, "%.1f", s.lMaxDb),
+                Modifier.weight(1f),
+            )
+            BezelMetricCell(
+                stringResource(R.string.meter_metric_l90),
+                String.format(Locale.US, "%.1f", s.l90Db),
+                Modifier.weight(1f),
+            )
+            BezelMetricCell(
+                stringResource(R.string.logs_metric_alerts),
+                s.exceedanceCount.toString(),
+                Modifier.weight(1f),
+            )
         }
-
         if (detail.incidents.isNotEmpty()) {
             Spacer(modifier = Modifier.height(10.dp))
-            Text("INCIDENT MARKERS", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.logs_incident_markers), style = MaterialTheme.typography.labelMedium)
             Spacer(modifier = Modifier.height(4.dp))
             detail.incidents.forEach { inc ->
                 Text(
                     text =
-                    String.format(
-                        Locale.US,
-                        "+%ds • %.1f dB @ %.0f Hz — %s",
+                    stringResource(
+                        R.string.logs_incident_row,
                         inc.offsetSeconds,
                         inc.peakDb,
                         inc.dominantFrequencyHz,
@@ -263,7 +285,6 @@ private fun SessionDetailCard(
                 )
             }
         }
-
         Spacer(modifier = Modifier.height(12.dp))
         SessionExportSection(
             tier = tier,
@@ -282,7 +303,10 @@ private fun SessionExportSection(
     onShareArtifact: (ExportedArtifact) -> Unit,
 ) {
     Text(
-        text = if (tier == AppTier.PRO) "SIGNED REPORT EXPORT" else "SIGNED REPORT EXPORT (PRO)",
+        text =
+        stringResource(
+            if (tier == AppTier.PRO) R.string.logs_export_header else R.string.logs_export_header_pro,
+        ),
         style = MaterialTheme.typography.labelMedium,
     )
     Spacer(modifier = Modifier.height(6.dp))
@@ -295,21 +319,21 @@ private fun SessionExportSection(
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
             modifier = Modifier.weight(1f).testTag("export_csv_btn"),
         ) {
-            Text("CSV", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Text(stringResource(R.string.logs_export_csv), style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
         OutlinedButton(
             onClick = { onExport(ExportFormat.JSON) },
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
             modifier = Modifier.weight(1f).testTag("export_json_btn"),
         ) {
-            Text("JSON", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Text(stringResource(R.string.logs_export_json), style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
         Button(
             onClick = { onExport(ExportFormat.PDF) },
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
             modifier = Modifier.weight(1f).testTag("export_pdf_btn"),
         ) {
-            Text("PDF", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Text(stringResource(R.string.logs_export_pdf), style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }
 
@@ -327,18 +351,18 @@ private fun SessionExportSection(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Verified ${lastExport.fileName}",
+                        text = stringResource(R.string.logs_export_verified, lastExport.fileName),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                     )
                     Text(
-                        text = "SHA256: ${lastExport.sha256Signature.take(18)}...",
+                        text = stringResource(R.string.logs_export_sha256, lastExport.sha256Signature.take(18)),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                     )
                 }
                 TextButton(onClick = { onShareArtifact(lastExport) }) {
-                    Text("Share")
+                    Text(stringResource(R.string.action_share))
                 }
             }
         }

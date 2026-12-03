@@ -1,0 +1,21 @@
+O DecibelForge é um decibelímetro de precisão calibrado — sem anúncios, offline e de código aberto — projetado como um instrumento acústico de laboratório para engenheiros de som, home studios e segurança auditiva diária.
+
+Seja para medir o nível de pressão sonora no Android, analisar o espectro de áudio em tempo real (RTA) ou registrar exposição ao ruído com privacidade total, o DecibelForge entrega ponderação IEC 61672 A, C e Z exata direto no seu aparelho.
+
+RECURSOS GRATUITOS DO INSTRUMENTO (100% OFFLINE, ZERO ANÚNCIOS)
+• Medidor dBA / dBC / dBZ calibrado em tempo real: Ponteiro VU analógico com amortecimento por mola, osciloscópio de forma de onda ao vivo e ponderação temporal Rápida (125 ms) / Lenta (1,0 s) / Impulso (35 ms).
+• Analisador de espectro RTA 1/3 de oitava (28 bandas): Espectro completo de 31,5 Hz a 16 kHz via FFT Radix-2, barras âmbar, marcadores de pico reajustáveis e toque para inspecionar bandas.
+• Dosimetria acústica e exposição segura: Estatísticas LAeq, LMax, LMin e L90 ao vivo com orientação de segurança NIOSH (taxa de troca 3 dB) e OSHA (5 dB) e escala de referência em dB.
+• Calibração precisa de microfone (+/- 15,0 dB): Ajuste o ganho em passos de 0,5 dB com tom de referência externo de 94 dB SPL, além de perfis integrados do gerador de laboratório.
+• Bloco de Configurações Rápidas e Widget Glance: Inicie verificações instantâneas pelas Configurações Rápidas ou veja o último LAeq e pico SPL direto na tela inicial.
+
+KIT ACÚSTICO PRO
+• Registrador de longa duração e incidentes: Grave linhas do tempo de LAeq e eventos de excedência no Room local — zero áudio bruto é gravado ou armazenado.
+• Medidor SPL de sala e analisador RT60 por palma: Meça o tempo de reverberação T20/T30 (RT60), inspecione curvas exponenciais de decaimento e associe picos FFT a modos axiais de ondas estacionárias.
+• Gatilhos de alerta por limite personalizado: Defina limites entre 40 e 125 dB com resposta tátil e contadores de eventos.
+• Exportação de relatórios assinados: Gere gráficos vetoriais PDF offline, séries CSV e relatórios JSON com metadados de calibração e resumo SHA-256.
+
+GARANTIA DE PRIVACIDADE E CÓDIGO ABERTO
+• Zero permissão INTERNET na compilação FOSS — seu ambiente acústico nunca sai do telefone.
+• Zero anúncios, zero rastreadores e zero cadastro obrigatório.
+• Arquitetura open-source em Kotlin + Jetpack Compose com suporte a F-Droid, IzzyOnDroid e Google Play.

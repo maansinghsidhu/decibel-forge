@@ -1,5 +1,7 @@
 package io.appfactory.decibelforge.domain.engine
 
+import androidx.annotation.StringRes
+import io.appfactory.decibelforge.R
 import io.appfactory.decibelforge.domain.model.RoomTargetBenchmark
 import io.appfactory.decibelforge.domain.model.SplReferenceAnchor
 
@@ -7,6 +9,48 @@ import io.appfactory.decibelforge.domain.model.SplReferenceAnchor
  * Bundled offline acoustic reference anchors and room RT60 calibration benchmarks.
  */
 object AcousticReferenceCatalog {
+    @StringRes
+    fun anchorTitleRes(dbA: Int): Int = when (dbA) {
+        20 -> R.string.ref_scale_20_title
+        35 -> R.string.ref_scale_35_title
+        55 -> R.string.ref_scale_55_title
+        65 -> R.string.ref_scale_65_title
+        78 -> R.string.ref_scale_78_title
+        85 -> R.string.ref_scale_85_title
+        95 -> R.string.ref_scale_95_title
+        105 -> R.string.ref_scale_105_title
+        else -> R.string.ref_scale_120_title
+    }
+
+    @StringRes
+    fun anchorExposureNoteRes(dbA: Int): Int = when (dbA) {
+        20 -> R.string.ref_scale_20_note
+        35 -> R.string.ref_scale_35_note
+        55 -> R.string.ref_scale_55_note
+        65 -> R.string.ref_scale_65_note
+        78 -> R.string.ref_scale_78_note
+        85 -> R.string.ref_scale_85_note
+        95 -> R.string.ref_scale_95_note
+        105 -> R.string.ref_scale_105_note
+        else -> R.string.ref_scale_120_note
+    }
+
+    @StringRes
+    fun benchmarkRoomTypeRes(roomType: String): Int = when (roomType) {
+        "Vocal / Podcast Booth" -> R.string.benchmark_booth_type
+        "Mixing / Mastering Studio" -> R.string.benchmark_studio_type
+        "Home Cinema / Hi-Fi" -> R.string.benchmark_cinema_type
+        else -> R.string.benchmark_living_type
+    }
+
+    @StringRes
+    fun benchmarkAdviceRes(roomType: String): Int = when (roomType) {
+        "Vocal / Podcast Booth" -> R.string.benchmark_booth_advice
+        "Mixing / Mastering Studio" -> R.string.benchmark_studio_advice
+        "Home Cinema / Hi-Fi" -> R.string.benchmark_cinema_advice
+        else -> R.string.benchmark_living_advice
+    }
+
     val splReferenceScale: List<SplReferenceAnchor> =
         listOf(
             SplReferenceAnchor(

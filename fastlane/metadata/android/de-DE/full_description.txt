@@ -1,0 +1,21 @@
+DecibelForge ist ein präziser, kalibrierter Dezibelmesser — werbefrei, offline und Open Source — entwickelt wie ein Labor-Akustikinstrument für Toningenieure, Homestudios und den täglichen Gehörschutz.
+
+Ob Sie ein kalibriertes Schallpegelmessgerät für Android, einen Audio-Frequenzspektrum-Analysator (RTA) oder einen datenschutzfreundlichen Lärm-Logger & Dosimeter suchen: DecibelForge liefert exakte IEC 61672 A-, C- und Z-Frequenzbewertung direkt auf Ihrem Gerät.
+
+KOSTENLOSE INSTRUMENTEN-FUNKTIONEN (100 % OFFLINE, NULL WERBUNG)
+• Echtzeit-kalibriertes dBA / dBC / dBZ-Messgerät: Federnd gedämpfte analoge VU-Skala, Live-Wellenform-Oszilloskop sowie Zeitbewertung Fast (125 ms) / Slow (1,0 s) / Impuls (35 ms).
+• 28-Band 1/3-Oktav-RTA-Spektrumanalysator: Vollständiges Spektrum von 31,5 Hz bis 16 kHz per Radix-2-FFT mit bernsteinfarbenen Balken, rücksetzbaren Peak-Hold-Markern und Bandinspektion per Tipp.
+• Akustische Dosimetrie & sichere Belastung: Live-Werte für LAeq, LMax, LMin und L90 mit NIOSH- (3-dB-Halbierung) und OSHA-Grenzwerten (5 dB) sowie dB-Referenzskala.
+• Präzise Mikrofonkalibrierung (+/- 15,0 dB): Kalibrieren Sie die Verstärkung in 0,5-dB-Schritten gegen einen externen 94-dB-SPL-Referenzton oder nutzen Sie integrierte Laborsignal-Profile.
+• Schnelleinstellungs-Kachel & Glance-Widget: Starten Sie sofortige Geräuschprüfungen aus den Schnelleinstellungen oder sehen Sie den letzten LAeq und Spitzenpegel direkt auf dem Startbildschirm.
+
+PRO AKUSTIK-TOOLKIT
+• Langzeit-Sitzungs- & Vorfall-Logger: Zeichnen Sie zeitgestempelte LAeq-Verläufe und Grenzwertüberschreitungen in der lokalen Room-Datenbank auf — für volle Privatsphäre wird niemals Rohaudio gespeichert.
+• Raumakustik-SPL-Messer & RT60-Klatsch-Analysator: Messen Sie T20/T30-Nachhallzeiten (RT60), prüfen Sie exponentielle Abfallkurven und ordnen Sie gemessene FFT-Resonanzen axialen Raummoden zu.
+• Eigene Schwellenwert-Alarme: Definieren Sie 40–125-dB-Grenzwerte mit haptischem Feedback und Ereigniszählern.
+• Signierter Akustik-Berichtsexport: Erstellen Sie offline Vektor-PDF-Diagramme, CSV-Zeitreihen und JSON-Berichte mit Kalibrierungsmetadaten und SHA-256-Prüfsumme.
+
+DATENSCHUTZ- & OPEN-SOURCE-GARANTIE
+• Keine INTERNET-Berechtigung im FOSS-Build — Ihre akustische Umgebung verlässt niemals Ihr Smartphone.
+• Keine Werbung, keine Tracker, kein Login-Zwang.
+• Dual-Flavor Open-Source Kotlin + Jetpack Compose Architektur für F-Droid, IzzyOnDroid und Google Play.

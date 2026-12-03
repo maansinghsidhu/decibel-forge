@@ -1,0 +1,21 @@
+DecibelForge è un fonometro decibelimetro di precisione calibrato — senza pubblicità, offline e open source — progettato come uno strumento acustico da laboratorio per tecnici del suono, home studio e sicurezza uditiva quotidiana.
+
+Che tu abbia bisogno di un misuratore di livello sonoro calibrato per Android, di un analizzatore di spettro in frequenza (RTA) o di un registratore di rumore rispettoso della privacy, DecibelForge offre la ponderazione in frequenza IEC 61672 A, C e Z esatta direttamente sul tuo dispositivo.
+
+FUNZIONI GRATUITE DELLO STRUMENTO (100% OFFLINE, ZERO PUBBLICITÀ)
+• Fonometro dBA / dBC / dBZ calibrato in tempo reale: Quadrante VU analogico smorzato a molla, oscilloscopio della forma d'onda dal vivo e ponderazione temporale Fast (125 ms) / Slow (1,0 s) / Impulse (35 ms).
+• Analizzatore di spettro RTA 1/3 d'ottava a 28 bande: Spettro completo da 31,5 Hz a 16 kHz tramite FFT Radix-2, barre ambra, marcatori di picco azzerabili e ispezione delle bande al tocco.
+• Dosimetria acustica ed esposizione sicura: Statistiche LAeq, LMax, LMin e L90 dal vivo abbinate alle linee guida NIOSH (scambio 3 dB) e OSHA (5 dB) e alla scala dB di riferimento.
+• Calibrazione di precisione del microfono (+/- 15,0 dB): Regola il guadagno a passi di 0,5 dB con un tono di riferimento esterno a 94 dB SPL, oltre ai profili del generatore di laboratorio integrato.
+• Riquadro Impostazioni rapide e Widget Glance: Avvia controlli immediati del rumore ambientale o visualizza l'ultimo LAeq e il picco SPL sulla schermata Home.
+
+TOOLKIT ACUSTICO PRO
+• Registratore di sessioni lunghe e incidenti: Registra sequenze temporali LAeq ed eventi di superamento soglia nel database locale Room — nessun audio grezzo viene mai salvato.
+• Fonometro per ambienti e analizzatore RT60 da battito: Misura il tempo di riverbero T20/T30 (RT60), analizza le curve di decadimento esponenziale e abbina i picchi FFT ai modi assiali della stanza.
+• Avvisi personalizzati di soglia dB: Imposta limiti 40–125 dB con feedback aptico e contatori di eventi.
+• Esportazione di report firmati: Genera grafici vettoriali PDF offline, serie temporali CSV e report JSON con metadati di calibrazione e firma SHA-256.
+
+GARANZIA DI PRIVACY E OPEN SOURCE
+• Zero permessi INTERNET nella build FOSS — il tuo ambiente acustico non lascia mai il telefono.
+• Zero pubblicità, zero traccianti e nessuna registrazione obbligatoria.
+• Architettura open source Kotlin + Jetpack Compose a doppia variante per F-Droid, IzzyOnDroid e Google Play.

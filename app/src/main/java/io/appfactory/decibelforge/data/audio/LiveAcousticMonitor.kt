@@ -1,6 +1,7 @@
 package io.appfactory.decibelforge.data.audio
 
 import android.content.Context
+import io.appfactory.decibelforge.R
 import io.appfactory.decibelforge.data.local.UserPreferencesRepository
 import io.appfactory.decibelforge.data.repository.AcousticSessionRepository
 import io.appfactory.decibelforge.data.repository.ProFeatureRequiredException
@@ -148,7 +149,7 @@ class LiveAcousticMonitor(
                                     isLogging = false,
                                     loggingElapsedSec = 0,
                                     loggingExceedanceCount = 0,
-                                    statusNotice = "Pro Preview disabled — active log stopped",
+                                    statusNotice = appContext.getString(R.string.monitor_pro_disabled_notice),
                                 )
                             }
                         }
@@ -220,8 +221,8 @@ class LiveAcousticMonitor(
                 else -> {
                     meterEngine.resetSessionStats()
                     val prefs = latestPreferences.value
-                    val cleanTitle = title.trim().ifEmpty { "Field Acoustic Log" }
-                    val cleanLocation = location.trim().ifEmpty { "Current Environment" }
+                    val cleanTitle = title.trim().ifEmpty { appContext.getString(R.string.default_log_title) }
+                    val cleanLocation = location.trim().ifEmpty { appContext.getString(R.string.default_log_location) }
                     activeLogBuffer =
                         ActiveSessionBuffer(
                             sessionId = "sess-${UUID.randomUUID().toString().take(8)}",
@@ -238,7 +239,7 @@ class LiveAcousticMonitor(
                             loggingLocation = cleanLocation,
                             loggingElapsedSec = 0,
                             loggingExceedanceCount = 0,
-                            statusNotice = "Recording $cleanTitle (raw audio never saved)",
+                            statusNotice = appContext.getString(R.string.monitor_recording_notice, cleanTitle),
                         )
                     }
                     Result.success(Unit)
@@ -281,7 +282,7 @@ class LiveAcousticMonitor(
                         isLogging = false,
                         loggingElapsedSec = 0,
                         loggingExceedanceCount = 0,
-                        statusNotice = "Saved '${detail.session.title}' to Logs",
+                        statusNotice = appContext.getString(R.string.monitor_saved_notice, detail.session.title),
                     )
                 }
                 outcome = Result.success(detail.session.id)

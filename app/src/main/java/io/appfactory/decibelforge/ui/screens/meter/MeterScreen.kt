@@ -38,9 +38,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.decibelforge.R
 import io.appfactory.decibelforge.domain.engine.AcousticReferenceCatalog
 import io.appfactory.decibelforge.domain.model.AcousticSnapshot
 import io.appfactory.decibelforge.domain.model.ExposureRiskLevel
@@ -81,8 +83,8 @@ fun MeterScreen(
 
     if (state.showProPrompt) {
         ProPreviewPromptDialog(
-            featureTitle = ProFeatureGate.SESSION_LOGGING.title,
-            featureSummary = ProFeatureGate.SESSION_LOGGING.summary,
+            featureTitle = stringResource(ProFeatureGate.SESSION_LOGGING.titleRes),
+            featureSummary = stringResource(ProFeatureGate.SESSION_LOGGING.summaryRes),
             onOpenSettings = onOpenSettings,
             onDismiss = viewModel::dismissProPrompt,
         )
@@ -148,6 +150,8 @@ fun MeterScreen(
 
 @Composable
 private fun MeterTopHeader(state: MeterUiState, onToggleSource: () -> Unit) {
+    val sourceLabel = stringResource(state.monitor.snapshot.sourceMode.labelRes).uppercase(Locale.getDefault())
+    val calOffsetText = String.format(Locale.US, "%+.1f", state.preferences.calibrationOffsetDb)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -155,19 +159,13 @@ private fun MeterTopHeader(state: MeterUiState, onToggleSource: () -> Unit) {
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
             Text(
-                text = "DecibelForge",
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text =
-                String.format(
-                    Locale.US,
-                    "CAL %+.1f dB • %s",
-                    state.preferences.calibrationOffsetDb,
-                    state.monitor.snapshot.sourceMode.label.uppercase(Locale.US),
-                ),
+                text = stringResource(R.string.meter_header_subtitle, calOffsetText, sourceLabel),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -183,12 +181,7 @@ private fun MeterTopHeader(state: MeterUiState, onToggleSource: () -> Unit) {
                 onClick = onToggleSource,
                 label = {
                     Text(
-                        text =
-                        if (state.monitor.snapshot.sourceMode == SignalSourceMode.SIMULATED) {
-                            "LAB"
-                        } else {
-                            "MIC"
-                        },
+                        text = stringResource(state.monitor.snapshot.sourceMode.shortChipRes),
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                     )
@@ -214,7 +207,7 @@ private fun MicPermissionNoticeBanner(onRequestPermission: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = "Mic off — running calibrated Lab Signal Gen fallback.",
+                text = stringResource(R.string.meter_mic_off_banner),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
@@ -223,7 +216,11 @@ private fun MicPermissionNoticeBanner(onRequestPermission: () -> Unit) {
                 onClick = onRequestPermission,
                 modifier = Modifier.testTag("grant_mic_btn"),
             ) {
-                Text("Enable Mic", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text(
+                    stringResource(R.string.meter_enable_mic),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                )
             }
         }
     }
@@ -244,7 +241,7 @@ private fun MeterDialCard(
             lMaxDb = snap.lMaxDb,
             thresholdDb = state.preferences.thresholdAlertDb,
             unitLabel = state.preferences.weighting.unitLabel,
-            timeWeightingLabel = state.preferences.timeWeighting.label,
+            timeWeightingLabel = stringResource(state.preferences.timeWeighting.labelRes),
             isThresholdExceeded = snap.isThresholdExceeded,
         )
 
@@ -279,7 +276,13 @@ private fun MeterDialCard(
                 FilterChip(
                     selected = state.preferences.timeWeighting == tw,
                     onClick = { onTimeWeightingChange(tw) },
-                    label = { Text(tw.name, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
+                    label = {
+                        Text(
+                            text = stringResource(tw.shortNameRes),
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                        )
+                    },
                     modifier = Modifier.testTag("time_weighting_${tw.name}"),
                 )
             }
@@ -287,7 +290,11 @@ private fun MeterDialCard(
                 onClick = onResetStats,
                 modifier = Modifier.testTag("reset_stats_btn"),
             ) {
-                Text("Reset Stats", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text(
+                    stringResource(R.string.meter_reset_stats),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                )
             }
         }
 
@@ -303,24 +310,24 @@ private fun MetricsGridRow(snap: AcousticSnapshot, unit: String) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BezelMetricCell(
-            label = "L${unit.removePrefix("dB")}EQ",
+            label = stringResource(R.string.meter_metric_leq, unit.removePrefix("dB")),
             value = String.format(Locale.US, "%.1f", snap.leqDb),
             modifier = Modifier.weight(1f),
             valueColor = MaterialTheme.colorScheme.primary,
         )
         BezelMetricCell(
-            label = "LMAX",
+            label = stringResource(R.string.meter_metric_lmax),
             value = String.format(Locale.US, "%.1f", snap.lMaxDb),
             modifier = Modifier.weight(1f),
             valueColor = MaterialTheme.colorScheme.secondary,
         )
         BezelMetricCell(
-            label = "LMIN",
+            label = stringResource(R.string.meter_metric_lmin),
             value = String.format(Locale.US, "%.1f", snap.lMinDb),
             modifier = Modifier.weight(1f),
         )
         BezelMetricCell(
-            label = "L90",
+            label = stringResource(R.string.meter_metric_l90),
             value = String.format(Locale.US, "%.1f", snap.l90Db),
             modifier = Modifier.weight(1f),
         )
@@ -349,9 +356,10 @@ private fun LoggingActionRow(state: MeterUiState, onToggleLogging: () -> Unit, o
             ) {
                 val text =
                     when {
-                        isLogging -> "Stop & Save (${state.monitor.loggingElapsedSec}s)"
-                        isPro -> "Log Session"
-                        else -> "Log Session (Pro)"
+                        isLogging ->
+                            stringResource(R.string.meter_stop_and_save_elapsed, state.monitor.loggingElapsedSec)
+                        isPro -> stringResource(R.string.meter_log_session)
+                        else -> stringResource(R.string.meter_log_session_pro)
                     }
                 Text(text, style = MaterialTheme.typography.labelLarge)
             }
@@ -359,7 +367,7 @@ private fun LoggingActionRow(state: MeterUiState, onToggleLogging: () -> Unit, o
                 onClick = onOpenRta,
                 modifier = Modifier.testTag("meter_open_rta_btn"),
             ) {
-                Text("1/3 RTA", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.meter_open_rta), style = MaterialTheme.typography.labelLarge)
             }
         }
         val status = state.monitor.statusNotice
@@ -367,9 +375,8 @@ private fun LoggingActionRow(state: MeterUiState, onToggleLogging: () -> Unit, o
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text =
-                String.format(
-                    Locale.US,
-                    "Recording timeline • Alerts > %.0f dB: %d • Zero raw audio stored",
+                stringResource(
+                    R.string.meter_recording_timeline,
                     state.preferences.thresholdAlertDb,
                     state.monitor.loggingExceedanceCount,
                 ),
@@ -397,6 +404,19 @@ private fun SafeExposureCard(snapshot: AcousticSnapshot, expanded: Boolean, onTo
             ExposureRiskLevel.HAZARDOUS -> MaterialTheme.colorScheme.primary
             ExposureRiskLevel.CRITICAL -> MaterialTheme.colorScheme.error
         }
+    val guidanceText =
+        when {
+            exposure.nioshMaxMinutes.isInfinite() -> stringResource(R.string.exposure_guidance_safe)
+            exposure.nioshMaxMinutes >= 60.0 ->
+                stringResource(R.string.exposure_guidance_hours, exposure.nioshMaxMinutes / 60.0)
+            exposure.nioshMaxMinutes >= 1.0 ->
+                stringResource(R.string.exposure_guidance_minutes, exposure.nioshMaxMinutes)
+            else ->
+                stringResource(
+                    R.string.exposure_guidance_seconds,
+                    (exposure.nioshMaxMinutes * 60.0).coerceAtLeast(1.0),
+                )
+        }
 
     InstrumentCard {
         Row(
@@ -404,18 +424,15 @@ private fun SafeExposureCard(snapshot: AcousticSnapshot, expanded: Boolean, onTo
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("OSHA / NIOSH EXPOSURE", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.meter_exposure_header), style = MaterialTheme.typography.labelMedium)
             Text(
-                text = exposure.riskLevel.label.uppercase(Locale.US),
+                text = stringResource(exposure.riskLevel.labelRes).uppercase(Locale.getDefault()),
                 style = MaterialTheme.typography.labelSmall,
                 color = badgeColor,
             )
         }
         Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = exposure.guidanceSummary,
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        Text(text = guidanceText, style = MaterialTheme.typography.bodyLarge)
         Spacer(modifier = Modifier.height(4.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -424,9 +441,8 @@ private fun SafeExposureCard(snapshot: AcousticSnapshot, expanded: Boolean, onTo
         ) {
             Text(
                 text =
-                String.format(
-                    Locale.US,
-                    "Peak Band: %.0f Hz • Dose Rate: %.1f%%/hr",
+                stringResource(
+                    R.string.meter_peak_dose_rate,
                     snapshot.peakFrequencyHz,
                     exposure.nioshDosePercentPerHour,
                 ),
@@ -435,28 +451,41 @@ private fun SafeExposureCard(snapshot: AcousticSnapshot, expanded: Boolean, onTo
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
             TextButton(onClick = onToggleExpand) {
-                Text(if (expanded) "Hide Scale" else "dB Scale", maxLines = 1)
+                Text(
+                    stringResource(if (expanded) R.string.meter_hide_scale else R.string.meter_show_scale),
+                    maxLines = 1,
+                )
             }
         }
         if (expanded) {
             Spacer(modifier = Modifier.height(6.dp))
-            AcousticReferenceCatalog.splReferenceScale.forEach { anchor ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        text = "${anchor.dbA} dBA — ${anchor.title}",
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.weight(1f).padding(end = 8.dp),
-                    )
-                    Text(
-                        text = anchor.exposureNote,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            ExposureReferenceScaleList()
+        }
+    }
+}
+
+@Composable
+private fun ExposureReferenceScaleList() {
+    AcousticReferenceCatalog.splReferenceScale.forEach { anchor ->
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text =
+                stringResource(
+                    R.string.meter_scale_entry_format,
+                    anchor.dbA,
+                    stringResource(AcousticReferenceCatalog.anchorTitleRes(anchor.dbA)),
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
+            Text(
+                text = stringResource(AcousticReferenceCatalog.anchorExposureNoteRes(anchor.dbA)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

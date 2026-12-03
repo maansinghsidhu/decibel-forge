@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.appfactory.decibelforge.AppContainer
+import io.appfactory.decibelforge.R
 import io.appfactory.decibelforge.data.export.AcousticPdfReportWriter
 import io.appfactory.decibelforge.data.repository.AcousticSessionRepository
 import io.appfactory.decibelforge.domain.engine.AcousticReportExporter
@@ -106,7 +107,7 @@ class LogsViewModel(
             if (selectedSessionId.value == sessionId) {
                 selectedSessionId.value = null
             }
-            statusMessage.value = "Session deleted"
+            statusMessage.value = appContext.getString(R.string.logs_status_deleted)
         }
     }
 
@@ -123,9 +124,10 @@ class LogsViewModel(
                 }
             result.onSuccess { artifact ->
                 lastExport.value = artifact
-                statusMessage.value = "Exported ${artifact.fileName}"
+                statusMessage.value = appContext.getString(R.string.logs_status_exported, artifact.fileName)
             }.onFailure { err ->
-                statusMessage.value = "Export failed: ${err.message}"
+                statusMessage.value =
+                    appContext.getString(R.string.logs_status_export_failed, err.message.orEmpty())
             }
         }
     }

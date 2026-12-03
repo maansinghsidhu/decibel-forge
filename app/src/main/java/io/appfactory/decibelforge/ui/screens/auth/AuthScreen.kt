@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -61,6 +62,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.appfactory.decibelforge.R
 import io.appfactory.decibelforge.ui.components.InstrumentCard
 import io.appfactory.decibelforge.ui.components.findActivity
 import kotlin.math.cos
@@ -108,9 +110,15 @@ fun AuthScreen(
             if (!state.supportsCloudAuth) {
                 FossOfflineNoticeCard(onContinueOffline = onContinueOffline)
             } else {
+                val resolvedError = state.errorMessageRes?.let { stringResource(it) } ?: state.errorMessage
+                val resolvedInfo =
+                    state.infoMessageRes?.let { res ->
+                        val arg = state.infoMessageArg
+                        if (arg != null) stringResource(res, arg) else stringResource(res)
+                    } ?: state.infoMessage
                 AuthFeedbackBanners(
-                    errorMessage = state.errorMessage,
-                    infoMessage = state.infoMessage,
+                    errorMessage = resolvedError,
+                    infoMessage = resolvedInfo,
                 )
 
                 AuthFormCard(
@@ -132,7 +140,11 @@ fun AuthScreen(
                 ) {
                     Icon(Icons.Outlined.CloudOff, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Continue Without Account (Offline Mode)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.auth_continue_offline),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
@@ -146,17 +158,17 @@ private fun AuthTopBar(onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack, modifier = Modifier.testTag("auth_back_btn")) {
-            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back))
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "CLOUD VAULT",
+                text = stringResource(R.string.auth_header_title),
                 style = MaterialTheme.typography.headlineMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "Optional encrypted backup • Zero login wall",
+                text = stringResource(R.string.auth_header_subtitle),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -187,13 +199,17 @@ private fun AcousticVaultHeroCard() {
                 modifier = Modifier.size(74.dp),
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("DECIBELFORGE SYNC", style = MaterialTheme.typography.labelMedium, color = primary)
                 Text(
-                    text = "Back up logged SPL sessions & mic calibration",
+                    text = stringResource(R.string.auth_hero_eyebrow),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = primary,
+                )
+                Text(
+                    text = stringResource(R.string.auth_hero_title),
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
-                    text = "Only scalar metrics & trim offsets sync. Raw audio is never recorded or uploaded.",
+                    text = stringResource(R.string.auth_hero_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -312,7 +328,7 @@ private fun AuthFormCard(
         ) {
             HorizontalDivider(modifier = Modifier.weight(1f))
             Text(
-                text = "OR EMAIL",
+                text = stringResource(R.string.auth_or_email),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -352,7 +368,7 @@ private fun GoogleSignInButton(isBusy: Boolean, onClick: () -> Unit) {
             Icon(Icons.Outlined.AccountCircle, contentDescription = null, modifier = Modifier.size(18.dp))
         }
         Spacer(modifier = Modifier.width(8.dp))
-        Text("Continue with Google", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(R.string.auth_continue_google), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -360,7 +376,10 @@ private fun GoogleSignInButton(isBusy: Boolean, onClick: () -> Unit) {
 private fun AuthModeToggle(selectedMode: AuthMode, enabled: Boolean, onModeSelected: (AuthMode) -> Unit) {
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
         AuthMode.entries.forEachIndexed { index, mode ->
-            val label = if (mode == AuthMode.SIGN_IN) "Sign In" else "Create Account"
+            val label =
+                stringResource(
+                    if (mode == AuthMode.SIGN_IN) R.string.auth_mode_sign_in else R.string.auth_mode_create_account,
+                )
             SegmentedButton(
                 selected = selectedMode == mode,
                 enabled = enabled,
@@ -385,12 +404,19 @@ private fun EmailAuthInputs(
     onForgotPassword: () -> Unit,
     onSubmitEmail: () -> Unit,
 ) {
+    val resolvedEmailError = state.emailErrorRes?.let { stringResource(it) } ?: state.emailError
+    val resolvedPasswordError =
+        state.passwordErrorRes?.let { res ->
+            val minLen = state.passwordMinLenArg
+            if (minLen != null) stringResource(res, minLen) else stringResource(res)
+        } ?: state.passwordError
+
     if (state.mode == AuthMode.CREATE_ACCOUNT) {
         OutlinedTextField(
             value = state.displayName,
             onValueChange = onNameChange,
             enabled = !state.isBusy,
-            label = { Text("Display Name (Optional)") },
+            label = { Text(stringResource(R.string.auth_display_name_label)) },
             leadingIcon = { Icon(Icons.Outlined.Person, contentDescription = null) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -403,10 +429,10 @@ private fun EmailAuthInputs(
         value = state.email,
         onValueChange = onEmailChange,
         enabled = !state.isBusy,
-        label = { Text("Email Address") },
+        label = { Text(stringResource(R.string.auth_email_label)) },
         leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) },
-        isError = state.emailError != null,
-        supportingText = state.emailError?.let { err -> { Text(err) } },
+        isError = resolvedEmailError != null,
+        supportingText = resolvedEmailError?.let { err -> { Text(err) } },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
         modifier = Modifier.fillMaxWidth().testTag("auth_email_input"),
@@ -416,7 +442,7 @@ private fun EmailAuthInputs(
     AuthPasswordField(
         password = state.password,
         isPasswordVisible = state.isPasswordVisible,
-        passwordError = state.passwordError,
+        passwordError = resolvedPasswordError,
         enabled = !state.isBusy,
         onPasswordChange = onPasswordChange,
         onToggleVisibility = onTogglePasswordVisibility,
@@ -430,19 +456,24 @@ private fun EmailAuthInputs(
                 enabled = !state.isBusy,
                 modifier = Modifier.testTag("auth_forgot_password_btn"),
             ) {
-                Text("Forgot Password?", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.auth_forgot_password), style = MaterialTheme.typography.labelMedium)
             }
         }
     } else {
         Spacer(modifier = Modifier.height(10.dp))
     }
 
+    EmailAuthSubmitButton(mode = state.mode, isBusy = state.isBusy, onClick = onSubmitEmail)
+}
+
+@Composable
+private fun EmailAuthSubmitButton(mode: AuthMode, isBusy: Boolean, onClick: () -> Unit) {
     Button(
-        onClick = onSubmitEmail,
-        enabled = !state.isBusy,
+        onClick = onClick,
+        enabled = !isBusy,
         modifier = Modifier.fillMaxWidth().testTag("auth_submit_btn"),
     ) {
-        if (state.isBusy) {
+        if (isBusy) {
             CircularProgressIndicator(
                 modifier = Modifier.size(18.dp),
                 strokeWidth = 2.dp,
@@ -451,7 +482,10 @@ private fun EmailAuthInputs(
             Spacer(modifier = Modifier.width(8.dp))
         }
         Text(
-            text = if (state.mode == AuthMode.SIGN_IN) "Sign In with Email" else "Create Account",
+            text =
+            stringResource(
+                if (mode == AuthMode.SIGN_IN) R.string.auth_submit_sign_in else R.string.auth_mode_create_account,
+            ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -472,7 +506,7 @@ private fun AuthPasswordField(
         value = password,
         onValueChange = onPasswordChange,
         enabled = enabled,
-        label = { Text("Password") },
+        label = { Text(stringResource(R.string.auth_password_label)) },
         leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
         trailingIcon = {
             IconButton(
@@ -483,7 +517,10 @@ private fun AuthPasswordField(
                 Icon(
                     imageVector =
                     if (isPasswordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                    contentDescription = if (isPasswordVisible) "Hide password" else "Show password",
+                    contentDescription =
+                    stringResource(
+                        if (isPasswordVisible) R.string.cd_hide_password else R.string.cd_show_password,
+                    ),
                 )
             }
         },
@@ -501,18 +538,16 @@ private fun AuthPasswordField(
 @Composable
 private fun FossOfflineNoticeCard(onContinueOffline: () -> Unit) {
     InstrumentCard {
-        Text("100% OFFLINE FOSS BUILD", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.auth_foss_header), style = MaterialTheme.typography.labelMedium)
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text =
-            "This FOSS edition includes zero network permissions and zero cloud accounts. " +
-                "All decibel logs and calibration settings stay strictly on your device.",
+            text = stringResource(R.string.auth_foss_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(modifier = Modifier.height(12.dp))
         Button(onClick = onContinueOffline, modifier = Modifier.fillMaxWidth()) {
-            Text("Return to Setup")
+            Text(stringResource(R.string.auth_return_setup))
         }
     }
 }
@@ -520,26 +555,31 @@ private fun FossOfflineNoticeCard(onContinueOffline: () -> Unit) {
 @Composable
 private fun ForgotPasswordDialog(initialEmail: String, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
     var emailInput by rememberSaveable { mutableStateOf(initialEmail) }
-    var validationError by rememberSaveable { mutableStateOf<String?>(null) }
+    var hasValidationError by rememberSaveable { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Reset Password", style = MaterialTheme.typography.titleLarge) },
+        title = { Text(stringResource(R.string.auth_reset_title), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Enter your account email and we will send a password reset link.",
+                    text = stringResource(R.string.auth_reset_body),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 OutlinedTextField(
                     value = emailInput,
                     onValueChange = {
                         emailInput = it
-                        validationError = null
+                        hasValidationError = false
                     },
-                    label = { Text("Email Address") },
-                    isError = validationError != null,
-                    supportingText = validationError?.let { err -> { Text(err) } },
+                    label = { Text(stringResource(R.string.auth_email_label)) },
+                    isError = hasValidationError,
+                    supportingText =
+                    if (hasValidationError) {
+                        { Text(stringResource(R.string.auth_error_invalid_email)) }
+                    } else {
+                        null
+                    },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth().testTag("reset_password_email_input"),
@@ -551,19 +591,19 @@ private fun ForgotPasswordDialog(initialEmail: String, onConfirm: (String) -> Un
                 onClick = {
                     val trimmed = emailInput.trim()
                     if (!AuthViewModel.isValidEmailAddress(trimmed)) {
-                        validationError = "Enter a valid email address."
+                        hasValidationError = true
                     } else {
                         onConfirm(trimmed)
                     }
                 },
                 modifier = Modifier.testTag("reset_password_confirm_btn"),
             ) {
-                Text("Send Link")
+                Text(stringResource(R.string.auth_reset_send))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         },
     )

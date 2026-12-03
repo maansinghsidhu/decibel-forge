@@ -1,0 +1,21 @@
+DecibelForge adalah pengukur desibel presisi yang dapat dikalibrasi — tanpa iklan, offline, dan sumber terbuka — dirancang seperti instrumen akustik laboratorium untuk teknisi audio, perancang studio rumahan, dan keselamatan pendengaran sehari-hari.
+
+Baik Anda memerlukan pengukur tingkat suara terkalibrasi untuk Android, penganalisis spektrum frekuensi audio (RTA), maupun pencatat kebisingan & dosimeter yang mengutamakan privasi, DecibelForge menghadirkan pembobotan frekuensi IEC 61672 A, C, dan Z secara akurat langsung di perangkat Anda.
+
+FITUR INSTRUMEN GRATIS (100% OFFLINE, NOL IKLAN)
+• Pengukur dBA / dBC / dBZ Terkalibrasi Real-Time: Jarum VU analog teredam pegas, osiloskop bentuk gelombang langsung, serta pembobotan waktu Fast (125ms) / Slow (1.0s) / Impulse (35ms).
+• Penganalisis Spektrum RTA 1/3-Oktaf 28-Pita: Spektrum lengkap 31.5 Hz hingga 16 kHz berbasis Radix-2 FFT dengan bilah kuning fosfor, penanda peak-hold yang dapat direset, dan inspeksi pita dengan sentuhan.
+• Dosimetri Akustik & Paparan Aman: Statistik LAeq, LMax, LMin, dan L90 langsung disertai panduan batas aman NIOSH (pertukaran 3 dB) dan OSHA (pertukaran 5 dB) serta skala referensi dB.
+• Kalibrasi Mikrofon Presisi (+/- 15.0 dB): Sesuaikan penguatan mikrofon dalam langkah 0.5 dB terhadap nada referensi eksternal 94 dB SPL, ditambah profil Generator Sinyal Lab bawaan untuk verifikasi.
+• Ubin Pengaturan Cepat & Widget Glance Asli Android: Mulai pemeriksaan kebisingan instan langsung dari Pengaturan Cepat atau lihat LAeq dan puncak SPL sesi terbaru di layar utama.
+
+TOOLKIT AKUSTIK PRO
+• Pencatat Sesi & Insiden Durasi Panjang: Rekam linimasa LAeq bertanda waktu dan kejadian pelampauan batas ke penyimpanan Room lokal — nol audio mentah pernah direkam atau disimpan demi privasi penuh.
+• Pengukur SPL Ruangan & Penganalisis Peluruhan Tepuk RT60: Ukur waktu dengung T20/T30 (RT60), periksa kurva peluruhan eksponensial, dan cocokkan puncak resonansi FFT terukur ke mode gelombang berdiri aksial ruangan.
+• Pemicu Peringatan Ambang Batas Kustom: Atur batas 40–125 dB kustom dengan umpan balik haptik dan penghitung pelampauan.
+• Ekspor Laporan Akustik Bertanda Tangan: Hasilkan grafik PDF vektor offline, deret waktu CSV, dan laporan JSON lengkap dengan metadata kalibrasi serta ringkasan verifikasi SHA-256.
+
+JAMINAN PRIVASI & SUMBER TERBUKA
+• Nol izin INTERNET pada build FOSS — lingkungan akustik Anda tidak pernah meninggalkan ponsel.
+• Nol iklan, nol pelacak, nol dinding pendaftaran wajib.
+• Arsitektur Kotlin + Jetpack Compose sumber terbuka dua varian yang mendukung F-Droid, IzzyOnDroid, dan Google Play.

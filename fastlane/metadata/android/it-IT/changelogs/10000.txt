@@ -1,0 +1,5 @@
+v1.0.0 — Prima release open source di DecibelForge:
+• Fonometro dB SPL IEC 61672 A/C/Z calibrato con quadrante VU analogico e oscilloscopio
+• Analizzatore di spettro RTA 1/3 d'ottava a 28 bande (31,5 Hz–16 kHz) con peak-hold
+• Statistiche LAeq/LMax/LMin/L90, limiti OSHA/NIOSH e calibrazione +/-15 dB
+• Riquadro rapido, widget Glance e toolkit Pro (RT60, logger ed esportazione SHA-256)

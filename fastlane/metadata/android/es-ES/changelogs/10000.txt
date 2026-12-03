@@ -1,0 +1,5 @@
+v1.0.0 — Lanzamiento inicial de código abierto de DecibelForge:
+• Sonómetro dB SPL IEC 61672 A/C/Z calibrado con vúmetro VU y osciloscopio
+• Analizador RTA de 28 bandas 1/3 octava (31,5 Hz–16 kHz) con marcadores de pico
+• Estadísticas LAeq/LMax/LMin/L90, límites OSHA/NIOSH y calibración +/-15 dB
+• Mosaico rápido, widget Glance y herramientas Pro (RT60, registrador y exportación SHA-256 PDF/CSV/JSON)

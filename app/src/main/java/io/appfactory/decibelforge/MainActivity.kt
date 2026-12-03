@@ -1,5 +1,6 @@
 package io.appfactory.decibelforge
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -15,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.decibelforge.domain.model.AppThemeMode
 import io.appfactory.decibelforge.domain.model.UserPreferences
+import io.appfactory.decibelforge.platform.AppLocaleManager
 import io.appfactory.decibelforge.ui.AppRoot
 import io.appfactory.decibelforge.ui.RouteRequest
 import io.appfactory.decibelforge.ui.theme.DecibelForgeTheme
@@ -22,6 +24,10 @@ import io.appfactory.decibelforge.ui.theme.DecibelForgeTheme
 class MainActivity : ComponentActivity() {
     private var requestedRouteState by mutableStateOf<RouteRequest?>(null)
     private var nextRequestId = 0L
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
