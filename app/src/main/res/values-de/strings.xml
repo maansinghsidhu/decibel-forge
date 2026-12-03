@@ -27,7 +27,7 @@
     <string name="nav_rta">RTA</string>
     <string name="nav_logs">Protokolle</string>
     <string name="nav_room">Raum</string>
-    <string name="nav_settings">Setup</string>
+    <string name="nav_settings">Einstellungen</string>
 
     <!-- Common Actions & Badges -->
     <string name="action_cancel">Abbrechen</string>
