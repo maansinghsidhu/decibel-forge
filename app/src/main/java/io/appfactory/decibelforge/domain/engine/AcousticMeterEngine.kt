@@ -93,10 +93,7 @@ class AcousticMeterEngine(
         )
     }
 
-    private fun accumulateWeightedPowers(
-        spectrum: PowerSpectrum,
-        weighting: FrequencyWeighting,
-    ): BandPowerSummary {
+    private fun accumulateWeightedPowers(spectrum: PowerSpectrum, weighting: FrequencyWeighting): BandPowerSummary {
         var zPowerSum = 0.0
         var aPowerSum = 0.0
         var cPowerSum = 0.0
