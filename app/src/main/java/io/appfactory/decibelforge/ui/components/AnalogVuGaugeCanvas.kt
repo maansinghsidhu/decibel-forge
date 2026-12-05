@@ -63,8 +63,10 @@ fun AnalogVuGauge(
     isThresholdExceeded: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val safeCurrentDb = if (currentDb.isFinite()) currentDb else MIN_VU_DB
+    val safeThresholdDb = if (thresholdDb.isFinite()) thresholdDb else 85f
     val animatedDb by animateFloatAsState(
-        targetValue = currentDb.coerceIn(MIN_VU_DB, MAX_VU_DB),
+        targetValue = safeCurrentDb.coerceIn(MIN_VU_DB, MAX_VU_DB),
         animationSpec = spring(dampingRatio = 0.65f, stiffness = 240f),
         label = "vu_needle_db",
     )
@@ -80,7 +82,7 @@ fun AnalogVuGauge(
             hub = MaterialTheme.colorScheme.onSurface,
         )
 
-    val formattedDb = String.format(Locale.US, "%.1f", currentDb)
+    val formattedDb = String.format(Locale.US, "%.1f", safeCurrentDb)
     val gaugeCd = stringResource(R.string.cd_analog_vu_gauge, formattedDb, unitLabel, timeWeightingLabel)
     Box(
         modifier = modifier.fillMaxWidth().height(226.dp),
@@ -96,7 +98,7 @@ fun AnalogVuGauge(
             val radius = minOf(size.width, size.height * 1.45f) * 0.43f
             val center = Offset(size.width / 2f, size.height * 0.72f)
             drawArcZones(center, radius, palette)
-            drawGraduatedTicks(center, radius, thresholdDb, lMaxDb, palette)
+            drawGraduatedTicks(center, radius, safeThresholdDb, lMaxDb, palette)
             drawNeedle(
                 center = center,
                 radius = radius,
@@ -263,7 +265,10 @@ private fun DrawScope.drawNeedle(center: Offset, radius: Float, dbValue: Float, 
     drawCircle(color = needleColor, radius = 3.5.dp.toPx(), center = center)
 }
 
-private fun dbToFraction(db: Float): Float = (db.coerceIn(MIN_VU_DB, MAX_VU_DB) - MIN_VU_DB) / (MAX_VU_DB - MIN_VU_DB)
+private fun dbToFraction(db: Float): Float {
+    val safeDb = if (db.isFinite()) db else MIN_VU_DB
+    return (safeDb.coerceIn(MIN_VU_DB, MAX_VU_DB) - MIN_VU_DB) / (MAX_VU_DB - MIN_VU_DB)
+}
 
 private fun dbToAngleRad(db: Float): Double {
     val deg = START_ANGLE_DEG + dbToFraction(db) * SWEEP_ANGLE_DEG

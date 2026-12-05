@@ -24,3 +24,7 @@ Anda memegang kendali penuh atas data Anda kapan saja:
 
 ## 6. Penafian Kalibrasi & Informasi
 DecibelForge menyediakan alat estimasi akustik untuk pendidikan, penyiapan studio, dan pemantauan suara informatif. Mikrofon MEMS ponsel cerdas bervariasi menurut perangkat keras dan usia; selalu kalibrasi dengan kalibrator akustik eksternal Kelas 1/Kelas 2 94 dB SPL sebelum mengandalkan pembacaan untuk kepatuhan kerja.
+
+## 7. Kebijakan Privasi Penerbit & Portal Penghapusan Akun
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#decibel-forge)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#decibel-forge)

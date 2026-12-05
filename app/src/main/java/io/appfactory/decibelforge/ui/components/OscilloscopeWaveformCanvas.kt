@@ -52,7 +52,8 @@ fun OscilloscopeWaveformCanvas(samples: List<Float>, isAlerting: Boolean, modifi
 
         samples.forEachIndexed { idx, sample ->
             val x = idx * stepX
-            val scaled = (sample * 2.2f).coerceIn(-1f, 1f)
+            val safeSample = if (sample.isFinite()) sample else 0f
+            val scaled = (safeSample * 2.2f).coerceIn(-1f, 1f)
             val y = midY - (scaled * maxAmp)
             if (idx == 0) {
                 strokePath.moveTo(x, y)

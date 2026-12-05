@@ -364,6 +364,9 @@ private fun AccountAndSyncCard(
     }
 
     val account = state.accountState
+    val context = LocalContext.current
+    val privacyUrl = stringResource(R.string.legal_privacy_policy_url)
+    val deleteAccountUrl = stringResource(R.string.legal_delete_account_url)
     InstrumentCard {
         Text(stringResource(R.string.settings_account_header), style = MaterialTheme.typography.labelMedium)
         Spacer(modifier = Modifier.height(8.dp))
@@ -404,6 +407,12 @@ private fun AccountAndSyncCard(
                     onRequestDeleteAccount = onRequestDeleteAccount,
                 )
             }
+        }
+        if (!DistributionInfo.IS_FOSS) {
+            AccountWebPortalLinks(
+                onOpenPrivacy = { openExternalUrl(context, privacyUrl) },
+                onOpenDeleteAccount = { openExternalUrl(context, deleteAccountUrl) },
+            )
         }
     }
 }

@@ -12,6 +12,7 @@ class ThirdOctaveRtaAnalyzer {
     private val peakHoldLevels = FloatArray(CENTER_FREQUENCIES_HZ.size) { FLOOR_DB }
 
     fun analyze(spectrum: PowerSpectrum, splOffsetDb: Float, weighting: FrequencyWeighting): List<RtaBandLevel> {
+        val safeOffset = if (splOffsetDb.isFinite()) splOffsetDb else 94.0f
         val halfRatio = 2.0.pow(1.0 / 6.0)
         val bandPowers = DoubleArray(CENTER_FREQUENCIES_HZ.size)
         val binRes = spectrum.binResolutionHz
@@ -19,7 +20,9 @@ class ThirdOctaveRtaAnalyzer {
         for (bin in 1 until spectrum.binPowers.size) {
             val freq = bin * binRes
             val gain = FrequencyWeightingCalculator.linearPowerGain(freq, weighting)
-            val weightedPower = spectrum.binPowers[bin] * gain
+            val rawPower = spectrum.binPowers[bin]
+            val safeBinPower = if (rawPower.isFinite() && rawPower >= 0.0) rawPower else 0.0
+            val weightedPower = safeBinPower * gain
 
             for (bandIdx in CENTER_FREQUENCIES_HZ.indices) {
                 val fc = CENTER_FREQUENCIES_HZ[bandIdx].toDouble()
@@ -34,7 +37,8 @@ class ThirdOctaveRtaAnalyzer {
 
         return CENTER_FREQUENCIES_HZ.mapIndexed { idx, fc ->
             val p = bandPowers[idx].coerceAtLeast(MIN_POWER)
-            val levelDb = (10.0 * log10(p) + splOffsetDb).toFloat().coerceIn(FLOOR_DB, CEILING_DB)
+            val rawDb = (10.0 * log10(p) + safeOffset).toFloat()
+            val levelDb = if (rawDb.isFinite()) rawDb.coerceIn(FLOOR_DB, CEILING_DB) else FLOOR_DB
             if (levelDb > peakHoldLevels[idx]) {
                 peakHoldLevels[idx] = levelDb
             }

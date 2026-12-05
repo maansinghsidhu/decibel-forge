@@ -139,7 +139,11 @@ class LogsViewModel(
 
     private fun writeReportFile(detail: AcousticSessionDetail, format: ExportFormat): ExportedArtifact {
         val exportDir = File(appContext.filesDir, "exports").apply { mkdirs() }
-        val safeId = detail.session.id.replace(Regex("[^A-Za-z0-9_-]"), "_")
+        val safeId =
+            detail.session.id
+                .replace(Regex("[^A-Za-z0-9_-]"), "_")
+                .take(MAX_EXPORT_ID_LENGTH)
+                .ifEmpty { "session" }
         val fileName = "decibelforge_$safeId.${format.extension}"
         val outFile = File(exportDir, fileName)
 
@@ -163,15 +167,11 @@ class LogsViewModel(
             }
 
         val uri =
-            runCatching {
-                FileProvider.getUriForFile(
-                    appContext,
-                    "${appContext.packageName}.fileprovider",
-                    outFile,
-                )
-            }.getOrElse {
-                Uri.fromFile(outFile)
-            }
+            FileProvider.getUriForFile(
+                appContext,
+                "${appContext.packageName}.fileprovider",
+                outFile,
+            )
         return ExportedArtifact(
             format = format,
             fileName = fileName,
@@ -181,6 +181,8 @@ class LogsViewModel(
     }
 
     companion object {
+        private const val MAX_EXPORT_ID_LENGTH = 64
+
         fun factory(context: Context, container: AppContainer): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")

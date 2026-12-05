@@ -24,3 +24,7 @@ DecibelForge में **कोई विज्ञापन SDK**, **कोई �
 
 ## 6. कैलिब्रेशन और सूचनात्मक अस्वीकरण
 DecibelForge शैक्षिक, स्टूडियो सेटअप और सूचनात्मक ध्वनि निगरानी के लिए ध्वनिक अनुमान उपकरण प्रदान करता है। स्मार्टफ़ोन MEMS माइक्रोफ़ोन हार्डवेयर और उम्र के अनुसार भिन्न होते हैं; नियामक या व्यावसायिक अनुपालन के लिए रीडिंग पर निर्भर करने से पहले हमेशा बाहरी Class 1/Class 2 94 dB SPL ध्वनिक कैलिब्रेटर से कैलिब्रेट करें।
+
+## 7. प्रकाशक गोपनीयता नीति और खाता विलोपन पोर्टल
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#decibel-forge)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#decibel-forge)

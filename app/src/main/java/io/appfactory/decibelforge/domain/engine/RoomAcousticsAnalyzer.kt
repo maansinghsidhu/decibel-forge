@@ -21,32 +21,42 @@ object RoomAcousticsAnalyzer {
         rtaBands: List<RtaBandLevel>,
         roomDimensions: RoomDimensionsMeters,
     ): Rt60DecayResult {
+        val cleanFrames = framesDb.filter { it.isFinite() }
+        val safeIntervalMs = if (frameIntervalMs.isFinite() && frameIntervalMs > 0f) frameIntervalMs else 20f
+        val cleanBands =
+            rtaBands.map { band ->
+                band.copy(
+                    centerFreqHz = if (band.centerFreqHz.isFinite()) band.centerFreqHz else 0f,
+                    levelDb = if (band.levelDb.isFinite()) band.levelDb else 0f,
+                    peakHoldDb = if (band.peakHoldDb.isFinite()) band.peakHoldDb else 0f,
+                )
+            }
         val modes = computeAxialModes(roomDimensions)
-        val peaks = detectResonancePeaks(rtaBands)
-        val matchedModes = matchModesToPeaks(modes, rtaBands, peaks)
+        val peaks = detectResonancePeaks(cleanBands)
+        val matchedModes = matchModesToPeaks(modes, cleanBands, peaks)
 
-        if (framesDb.size < 4) {
+        if (cleanFrames.size < 4) {
             return Rt60DecayResult(
                 rt60Seconds = 0f,
                 t20Seconds = 0f,
                 t30Seconds = 0f,
-                peakClapDb = framesDb.maxOrNull() ?: 0f,
-                noiseFloorDb = framesDb.minOrNull() ?: 0f,
+                peakClapDb = cleanFrames.maxOrNull() ?: 0f,
+                noiseFloorDb = cleanFrames.minOrNull() ?: 0f,
                 regressionR2 = 0f,
                 roomCharacter = "Insufficient Decay Samples",
-                decayCurvePointsDb = framesDb,
+                decayCurvePointsDb = cleanFrames,
                 standingWaveModes = matchedModes,
                 detectedResonancePeaksHz = peaks,
             )
         }
 
-        val peakIndex = framesDb.indices.maxByOrNull { framesDb[it] } ?: 0
-        val tail = framesDb.subList(peakIndex, framesDb.size)
+        val peakIndex = cleanFrames.indices.maxByOrNull { cleanFrames[it] } ?: 0
+        val tail = cleanFrames.subList(peakIndex, cleanFrames.size)
         val peakDb = tail.first()
         val noiseFloorDb = tail.takeLast(minOf(5, tail.size)).average().toFloat()
 
-        val t20Result = regressSlope(tail, frameIntervalMs, peakDb, startDropDb = 5f, endDropDb = 25f)
-        val t30Result = regressSlope(tail, frameIntervalMs, peakDb, startDropDb = 5f, endDropDb = 35f)
+        val t20Result = regressSlope(tail, safeIntervalMs, peakDb, startDropDb = 5f, endDropDb = 25f)
+        val t30Result = regressSlope(tail, safeIntervalMs, peakDb, startDropDb = 5f, endDropDb = 35f)
         val t20Sec = t20Result.first
         val t30Sec = t30Result.first
         val rt60 = resolveRt60(t20Sec, t30Sec)
@@ -142,11 +152,14 @@ object RoomAcousticsAnalyzer {
     }
 
     fun computeAxialModes(dimensions: RoomDimensionsMeters): List<StandingWaveMode> {
+        val safeLength = (if (dimensions.lengthM.isFinite()) dimensions.lengthM else 5.0f).coerceIn(1.0f, 30.0f)
+        val safeWidth = (if (dimensions.widthM.isFinite()) dimensions.widthM else 4.0f).coerceIn(1.0f, 30.0f)
+        val safeHeight = (if (dimensions.heightM.isFinite()) dimensions.heightM else 2.7f).coerceIn(1.0f, 15.0f)
         val axes =
             listOf(
-                "Length" to dimensions.lengthM.coerceIn(1.0f, 30.0f),
-                "Width" to dimensions.widthM.coerceIn(1.0f, 30.0f),
-                "Height" to dimensions.heightM.coerceIn(1.0f, 15.0f),
+                "Length" to safeLength,
+                "Width" to safeWidth,
+                "Height" to safeHeight,
             )
         val modes = mutableListOf<StandingWaveMode>()
         for ((name, len) in axes) {

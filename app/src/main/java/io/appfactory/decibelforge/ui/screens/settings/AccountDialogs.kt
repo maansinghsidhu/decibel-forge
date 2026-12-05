@@ -2,9 +2,13 @@ package io.appfactory.decibelforge.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
@@ -22,14 +26,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.decibelforge.R
 import io.appfactory.decibelforge.platform.AuthProviderType
+import io.appfactory.decibelforge.platform.DistributionInfo
 
 @Composable
 fun LogoutConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
@@ -57,6 +64,8 @@ fun LogoutConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 
 @Composable
 fun DeleteAccountStep1Dialog(onContinue: () -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val deleteAccountUrl = stringResource(R.string.legal_delete_account_url)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -66,10 +75,30 @@ fun DeleteAccountStep1Dialog(onContinue: () -> Unit, onDismiss: () -> Unit) {
             )
         },
         text = {
-            Text(
-                text = stringResource(R.string.dialog_delete_step1_body),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.dialog_delete_step1_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                if (!DistributionInfo.IS_FOSS) {
+                    TextButton(
+                        onClick = { openExternalUrl(context, deleteAccountUrl) },
+                        modifier = Modifier.testTag("delete_step1_portal_btn"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.settings_delete_account),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
         },
         confirmButton = {
             Button(

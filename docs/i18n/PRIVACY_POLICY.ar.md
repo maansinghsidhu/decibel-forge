@@ -24,3 +24,7 @@
 
 ## 6. إخلاء مسؤولية المعايرة والاستخدام المعلوماتي
 يوفّر DecibelForge أدوات تقدير صوتي للأغراض التعليمية وإعداد الاستوديو ومراقبة الصوت المعلوماتية. تختلف ميكروفونات MEMS في الهواتف الذكية حسب الشركة المصنّعة والعمر التشغيلي؛ لذا عاير الجهاز دائمًا بمُعاير صوتي خارجي من الفئة 1 أو 2 عند 94 dB SPL قبل الاعتماد على القراءات للامتثال التنظيمي أو المهني.
+
+## 7. سياسة خصوصية الناشر وبوابة حذف الحساب
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#decibel-forge)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#decibel-forge)

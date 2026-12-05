@@ -24,3 +24,7 @@ DecibelForge는 **광고 SDK**, **행동 분석**, **서드파티 추적 라이�
 
 ## 6. 보정 및 정보 제공 고지
 DecibelForge는 교육, 스튜디오 세팅 및 정보용 소음 모니터링을 위한 음향 추정 도구를 제공합니다. 스마트폰 MEMS 마이크는 제조사 및 노후화에 따라 달라질 수 있으므로, 법적 또는 산업안전 준수용으로 측정값을 활용하기 전에는 반드시 외부 Class 1/Class 2 94 dB SPL 음향 교정기로 보정하시기 바랍니다.
+
+## 7. 게시자 개인정보 처리방침 및 계정 삭제 포털
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#decibel-forge)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#decibel-forge)

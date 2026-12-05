@@ -24,3 +24,7 @@ DecibelForge 不包含**任何广告 SDK**、**任何行为分析**以及**任�
 
 ## 6. 校准与信息性免责声明
 DecibelForge 提供用于教育、工作室调试与参考性声音监测的声学估算工具。智能手机 MEMS 麦克风因硬件型号与老化情况而异；在用于法规或职业健康合规评估前，请务必使用外部 1 级/2 级 94 dB SPL 声学校准器进行校准。
+
+## 7. 发布方隐私政策与账号删除门户
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#decibel-forge)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#decibel-forge)

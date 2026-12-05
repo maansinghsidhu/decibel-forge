@@ -106,7 +106,8 @@ private fun DrawScope.drawRtaBarsAndPeaks(
 
     bands.forEachIndexed { idx, band ->
         val x = idx * slotWidth + gap / 2f
-        val levelNorm = ((band.levelDb - RTA_MIN_DB) / (RTA_MAX_DB - RTA_MIN_DB)).coerceIn(0.02f, 1f)
+        val safeLevel = if (band.levelDb.isFinite()) band.levelDb else RTA_MIN_DB
+        val levelNorm = ((safeLevel - RTA_MIN_DB) / (RTA_MAX_DB - RTA_MIN_DB)).coerceIn(0.02f, 1f)
         val barHeight = levelNorm * size.height
         val topY = size.height - barHeight
         val isSelected = selectedBandIndex == idx
@@ -119,7 +120,8 @@ private fun DrawScope.drawRtaBarsAndPeaks(
         )
 
         if (showPeakHold) {
-            val peakNorm = ((band.peakHoldDb - RTA_MIN_DB) / (RTA_MAX_DB - RTA_MIN_DB)).coerceIn(0.02f, 1f)
+            val safePeak = if (band.peakHoldDb.isFinite()) band.peakHoldDb else RTA_MIN_DB
+            val peakNorm = ((safePeak - RTA_MIN_DB) / (RTA_MAX_DB - RTA_MIN_DB)).coerceIn(0.02f, 1f)
             val peakY = (size.height - peakNorm * size.height).coerceIn(2f, size.height - 2f)
             drawLine(
                 color = peakColor,

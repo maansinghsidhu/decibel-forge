@@ -37,11 +37,14 @@ class FftProcessor(val fftSize: Int = DEFAULT_FFT_SIZE) {
     }
 
     fun computeOneSidedPowerSpectrum(samples: FloatArray, sampleRateHz: Int = DEFAULT_SAMPLE_RATE_HZ): PowerSpectrum {
+        val safeSampleRateHz = if (sampleRateHz > 0) sampleRateHz else DEFAULT_SAMPLE_RATE_HZ
         val real = DoubleArray(fftSize)
         val imag = DoubleArray(fftSize)
         val copyLen = minOf(samples.size, fftSize)
         for (i in 0 until copyLen) {
-            real[i] = samples[i].toDouble() * hannWindow[i]
+            val sample = samples[i]
+            val finiteSample = if (sample.isFinite()) sample.toDouble() else 0.0
+            real[i] = finiteSample * hannWindow[i]
         }
 
         fftInPlace(real, imag)
@@ -52,13 +55,14 @@ class FftProcessor(val fftSize: Int = DEFAULT_FFT_SIZE) {
         for (k in 0..half) {
             val magSq = real[k] * real[k] + imag[k] * imag[k]
             val factor = if (k == 0 || k == half) 1.0 else 2.0
-            powers[k] = (magSq * factor) / scale
+            val power = (magSq * factor) / scale
+            powers[k] = if (power.isFinite() && power >= 0.0) power else 0.0
         }
 
         return PowerSpectrum(
-            sampleRateHz = sampleRateHz,
+            sampleRateHz = safeSampleRateHz,
             fftSize = fftSize,
-            binResolutionHz = sampleRateHz.toDouble() / fftSize.toDouble(),
+            binResolutionHz = safeSampleRateHz.toDouble() / fftSize.toDouble(),
             binPowers = powers,
         )
     }

@@ -2,8 +2,10 @@ package io.appfactory.decibelforge.platform
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -13,25 +15,35 @@ import io.appfactory.decibelforge.BuildConfig
 import io.appfactory.decibelforge.data.local.UserPreferencesRepository
 import io.appfactory.decibelforge.data.repository.AcousticSessionRepository
 import io.appfactory.decibelforge.domain.model.AcousticBackupBundle
+import io.appfactory.decibelforge.domain.model.AcousticBackupValidator
 import io.appfactory.decibelforge.domain.model.AcousticSessionDetail
 import io.appfactory.decibelforge.domain.model.BackupPreferencesSnapshot
 import io.appfactory.decibelforge.domain.model.UserPreferences
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.io.IOException
 
-private val Context.cloudSyncDataStore: DataStore<Preferences> by preferencesDataStore(name = "cloud_sync_meta")
+private val Context.cloudSyncDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "cloud_sync_meta",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
-private const val MAX_BACKUP_PAYLOAD_CHARS = 480_000
+private const val MAX_BACKUP_PAYLOAD_BYTES = 900_000
+private val syncInitExceptionHandler = CoroutineExceptionHandler { _, _ -> }
+
+private class SyncPayloadTooLargeException(message: String) : IllegalStateException(message)
 
 /**
  * Play-flavor Cloud Sync repository backed exclusively by the isolated Named Firestore Database
@@ -41,7 +53,7 @@ class PlatformCloudSyncRepository(
     private val context: Context,
     private val sessionRepository: AcousticSessionRepository,
     private val preferencesRepository: UserPreferencesRepository,
-    scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO + syncInitExceptionHandler),
 ) : CloudSyncRepository {
     private val jsonCodec =
         Json {
@@ -57,8 +69,16 @@ class PlatformCloudSyncRepository(
     override val syncState: StateFlow<CloudSyncState> = _syncState.asStateFlow()
 
     init {
-        scope.launch {
-            val saved = context.cloudSyncDataStore.data.first()
+        scope.launch(syncInitExceptionHandler) {
+            val saved =
+                context.cloudSyncDataStore.data
+                    .catch { exception ->
+                        if (exception is IOException) {
+                            emit(emptyPreferences())
+                        } else {
+                            throw exception
+                        }
+                    }.first()
             val ts = saved[lastSyncKey]
             val count = saved[lastCountKey] ?: 0
             if (ts != null && !syncMutatedInSession && _syncState.value.status == SyncStatus.IDLE) {
@@ -107,8 +127,11 @@ class PlatformCloudSyncRepository(
             var restoredCount = 0
             if (!remoteJson.isNullOrBlank()) {
                 val decoded = runCatching { jsonCodec.decodeFromString<AcousticBackupBundle>(remoteJson) }.getOrNull()
-                if (decoded != null && decoded.sessions.isNotEmpty()) {
-                    restoredCount = sessionRepository.restoreMissingSessions(decoded.sessions)
+                if (decoded != null) {
+                    val validSessions = AcousticBackupValidator.filterValidSessions(decoded)
+                    if (validSessions.isNotEmpty()) {
+                        restoredCount = sessionRepository.restoreMissingSessions(validSessions)
+                    }
                 }
             }
 
@@ -129,6 +152,10 @@ class PlatformCloudSyncRepository(
             Result.success(synced)
         } catch (e: CancellationException) {
             throw e
+        } catch (e: SyncPayloadTooLargeException) {
+            val msg = e.message ?: "Session exceeds cloud backup size limit."
+            _syncState.value = _syncState.value.copy(status = SyncStatus.ERROR, statusMessage = msg)
+            Result.failure(e)
         } catch (e: Throwable) {
             _syncState.value =
                 _syncState.value.copy(
@@ -213,21 +240,37 @@ class PlatformCloudSyncRepository(
         details: List<AcousticSessionDetail>,
     ): Pair<String, Int> {
         val sorted = details.sortedByDescending { it.session.startedAtEpochMs }
-        var limit = sorted.size
-        while (limit >= 0) {
-            val subset = sorted.take(limit)
-            val candidate =
+        var result: Pair<String, Int>? = null
+        if (sorted.isEmpty()) {
+            val emptyBundle =
                 AcousticBackupBundle(
                     exportedAtEpochMs = nowMs,
                     preferences = BackupPreferencesSnapshot.from(prefs),
-                    sessions = subset,
+                    sessions = emptyList(),
                 )
-            val encoded = jsonCodec.encodeToString(candidate)
-            if (encoded.length <= MAX_BACKUP_PAYLOAD_CHARS || limit == 0) {
-                return encoded to subset.size
+            result = jsonCodec.encodeToString(emptyBundle) to 0
+        } else {
+            var limit = sorted.size
+            while (limit >= 1 && result == null) {
+                val subset = sorted.take(limit)
+                val candidate =
+                    AcousticBackupBundle(
+                        exportedAtEpochMs = nowMs,
+                        preferences = BackupPreferencesSnapshot.from(prefs),
+                        sessions = subset,
+                    )
+                val encoded = jsonCodec.encodeToString(candidate)
+                if (encoded.toByteArray(Charsets.UTF_8).size <= MAX_BACKUP_PAYLOAD_BYTES) {
+                    result = encoded to subset.size
+                } else if (limit == 1) {
+                    throw SyncPayloadTooLargeException(
+                        "Session '${subset.first().session.title}' exceeds the 1 MiB cloud backup limit.",
+                    )
+                } else {
+                    limit = maxOf(1, (limit * 3) / 4)
+                }
             }
-            limit = (limit * 3) / 4
         }
-        return "{}" to 0
+        return result ?: throw SyncPayloadTooLargeException("Cloud backup payload exceeds the 1 MiB limit.")
     }
 }

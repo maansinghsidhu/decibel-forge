@@ -106,12 +106,14 @@ fun LogsScreen(viewModel: LogsViewModel, onOpenSettings: () -> Unit, modifier: M
                             putExtra(Intent.EXTRA_STREAM, artifact.shareUri)
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
-                    context.startActivity(
-                        Intent.createChooser(
-                            intent,
-                            context.getString(R.string.logs_share_chooser, artifact.fileName),
-                        ),
-                    )
+                    runCatching {
+                        context.startActivity(
+                            Intent.createChooser(
+                                intent,
+                                context.getString(R.string.logs_share_chooser, artifact.fileName),
+                            ),
+                        )
+                    }
                 },
             )
         }

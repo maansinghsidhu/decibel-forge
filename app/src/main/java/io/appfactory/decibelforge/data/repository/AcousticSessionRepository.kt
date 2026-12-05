@@ -4,6 +4,7 @@ import io.appfactory.decibelforge.data.local.StarterAcousticData
 import io.appfactory.decibelforge.data.local.db.AcousticSessionDao
 import io.appfactory.decibelforge.data.local.db.toDomain
 import io.appfactory.decibelforge.data.local.db.toEntity
+import io.appfactory.decibelforge.domain.model.AcousticBackupValidator
 import io.appfactory.decibelforge.domain.model.AcousticSession
 import io.appfactory.decibelforge.domain.model.AcousticSessionDetail
 import io.appfactory.decibelforge.domain.model.IncidentMarker
@@ -94,12 +95,18 @@ class RoomAcousticSessionRepository(
         val existingIds = dao.observeAllSessions().first().mapTo(HashSet()) { it.id }
         var restoredCount = 0
         details.forEach { detail ->
-            if (detail.session.id !in existingIds) {
+            val sessionId = detail.session.id.trim()
+            if (sessionId.isNotBlank() &&
+                sessionId !in existingIds &&
+                AcousticBackupValidator.isValidSessionDetail(detail)
+            ) {
+                val normalizedSession = detail.session.copy(id = sessionId)
                 dao.insertSessionGraph(
-                    session = detail.session.toEntity(),
-                    samples = detail.samples.map { it.copy(sessionId = detail.session.id).toEntity() },
-                    incidents = detail.incidents.map { it.copy(sessionId = detail.session.id).toEntity() },
+                    session = normalizedSession.toEntity(),
+                    samples = detail.samples.map { it.copy(id = 0L, sessionId = sessionId).toEntity() },
+                    incidents = detail.incidents.map { it.copy(sessionId = sessionId).toEntity() },
                 )
+                existingIds.add(sessionId)
                 restoredCount++
             }
         }

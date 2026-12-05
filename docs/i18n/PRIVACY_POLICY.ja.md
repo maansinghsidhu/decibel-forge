@@ -24,3 +24,7 @@ DecibelForgeには**広告SDK**、**行動解析**、**サードパーティ製�
 
 ## 6. 校正および参考利用に関する免責事項
 DecibelForgeは教育、スタジオ調整、および参考用の音量モニタリングを目的とした音響推定ツールです。スマートフォンのMEMSマイクは機種や経年劣化により特性が異なるため、労働安全や法規制への適合確認に使用する場合は、必ず外部のClass 1/Class 2 94 dB SPL音響校正器で校正してください。
+
+## 7. 公開元プライバシーポリシーおよびアカウント削除ポータル
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#decibel-forge)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#decibel-forge)

@@ -13,7 +13,7 @@ import androidx.room.TypeConverters
         IncidentMarkerEntity::class,
     ],
     version = 1,
-    exportSchema = false,
+    exportSchema = true,
 )
 @TypeConverters(AcousticConverters::class)
 abstract class DecibelForgeDatabase : RoomDatabase() {
@@ -25,7 +25,6 @@ abstract class DecibelForgeDatabase : RoomDatabase() {
                 context.applicationContext,
                 DecibelForgeDatabase::class.java,
                 "decibel_forge.db",
-            ).fallbackToDestructiveMigration()
-            .build()
+            ).build()
     }
 }

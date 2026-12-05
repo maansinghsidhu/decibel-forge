@@ -40,9 +40,60 @@ data class BackupPreferencesSnapshot(
 
 @Serializable
 data class AcousticBackupBundle(
-    val schemaVersion: Int = 1,
+    val schemaVersion: Int = AcousticBackupValidator.CURRENT_SCHEMA_VERSION,
     val appId: String = "io.appfactory.decibelforge",
     val exportedAtEpochMs: Long,
     val preferences: BackupPreferencesSnapshot,
     val sessions: List<AcousticSessionDetail>,
 )
+
+object AcousticBackupValidator {
+    const val CURRENT_SCHEMA_VERSION = 1
+    const val MAX_RESTORE_SESSIONS = 500
+    const val MAX_SAMPLES_PER_SESSION = 5_000
+    const val MAX_INCIDENTS_PER_SESSION = 500
+
+    fun filterValidSessions(bundle: AcousticBackupBundle): List<AcousticSessionDetail> {
+        if (bundle.schemaVersion != CURRENT_SCHEMA_VERSION) return emptyList()
+        return bundle.sessions
+            .take(MAX_RESTORE_SESSIONS)
+            .filter { isValidSessionDetail(it) }
+    }
+
+    fun isValidSessionDetail(detail: AcousticSessionDetail): Boolean {
+        val s = detail.session
+        val countsValid =
+            s.id.isNotBlank() &&
+                s.durationSeconds >= 0 &&
+                s.exceedanceCount >= 0 &&
+                detail.samples.size <= MAX_SAMPLES_PER_SESSION &&
+                detail.incidents.size <= MAX_INCIDENTS_PER_SESSION
+        val sessionFloatsValid =
+            listOf(
+                s.calibrationOffsetDb,
+                s.leqDb,
+                s.lMaxDb,
+                s.lMinDb,
+                s.l90Db,
+                s.peakFrequencyHz,
+                s.thresholdDb,
+            ).all { it.isFinite() }
+        val samplesValid =
+            detail.samples.all { sample ->
+                sample.offsetSeconds >= 0 &&
+                    sample.instantDb.isFinite() &&
+                    sample.leqSoFarDb.isFinite() &&
+                    sample.peakBandHz.isFinite()
+            }
+        val incidentsValid =
+            detail.incidents.all { inc ->
+                inc.id.isNotBlank() &&
+                    inc.offsetSeconds >= 0 &&
+                    inc.durationMs >= 0 &&
+                    inc.peakDb.isFinite() &&
+                    inc.thresholdDb.isFinite() &&
+                    inc.dominantFrequencyHz.isFinite()
+            }
+        return countsValid && sessionFloatsValid && samplesValid && incidentsValid
+    }
+}

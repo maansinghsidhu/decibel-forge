@@ -41,7 +41,8 @@ fun SessionTimelineChart(samples: List<SessionSample>, thresholdDb: Float, modif
             )
         }
 
-        val threshY = size.height - ((thresholdDb - minDb) / (maxDb - minDb)).coerceIn(0f, 1f) * size.height
+        val safeThresholdDb = if (thresholdDb.isFinite()) thresholdDb else 85f
+        val threshY = size.height - ((safeThresholdDb - minDb) / (maxDb - minDb)).coerceIn(0f, 1f) * size.height
         drawLine(
             color = alertColor.copy(alpha = 0.75f),
             start = Offset(0f, threshY),
@@ -57,10 +58,12 @@ fun SessionTimelineChart(samples: List<SessionSample>, thresholdDb: Float, modif
         val stepX = size.width / (samples.size - 1)
         samples.forEachIndexed { idx, sample ->
             val x = idx * stepX
+            val safeInstantDb = if (sample.instantDb.isFinite()) sample.instantDb else minDb
+            val safeLeqDb = if (sample.leqSoFarDb.isFinite()) sample.leqSoFarDb else minDb
             val instantY =
-                size.height - ((sample.instantDb - minDb) / (maxDb - minDb)).coerceIn(0f, 1f) * size.height
+                size.height - ((safeInstantDb - minDb) / (maxDb - minDb)).coerceIn(0f, 1f) * size.height
             val leqY =
-                size.height - ((sample.leqSoFarDb - minDb) / (maxDb - minDb)).coerceIn(0f, 1f) * size.height
+                size.height - ((safeLeqDb - minDb) / (maxDb - minDb)).coerceIn(0f, 1f) * size.height
             if (idx == 0) {
                 instantPath.moveTo(x, instantY)
                 leqPath.moveTo(x, leqY)
@@ -98,9 +101,10 @@ fun Rt60DecayChart(decayPointsDb: List<Float>, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .height(145.dp),
     ) {
-        if (decayPointsDb.size < 2) return@Canvas
-        val minDb = (decayPointsDb.minOrNull() ?: 30f) - 4f
-        val maxDb = (decayPointsDb.maxOrNull() ?: 100f) + 4f
+        val cleanPoints = decayPointsDb.filter { it.isFinite() }
+        if (cleanPoints.size < 2) return@Canvas
+        val minDb = (cleanPoints.minOrNull() ?: 30f) - 4f
+        val maxDb = (cleanPoints.maxOrNull() ?: 100f) + 4f
         val span = (maxDb - minDb).coerceAtLeast(10f)
 
         for (step in 1..3) {
@@ -114,8 +118,8 @@ fun Rt60DecayChart(decayPointsDb: List<Float>, modifier: Modifier = Modifier) {
         }
 
         val path = Path()
-        val stepX = size.width / (decayPointsDb.size - 1)
-        decayPointsDb.forEachIndexed { idx, db ->
+        val stepX = size.width / (cleanPoints.size - 1)
+        cleanPoints.forEachIndexed { idx, db ->
             val x = idx * stepX
             val y = size.height - ((db - minDb) / span).coerceIn(0f, 1f) * size.height
             if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)

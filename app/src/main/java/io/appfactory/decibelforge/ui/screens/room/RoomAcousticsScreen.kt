@@ -195,7 +195,8 @@ private fun ProLockedRoomCard(previewModes: List<StandingWaveMode>, onOpenSettin
                         "Height" -> heightLabel
                         else -> mode.axis
                     }
-                String.format(Locale.US, "%s1 %.1f Hz", localizedAxis.first(), mode.frequencyHz)
+                val axisInitial = localizedAxis.firstOrNull() ?: mode.axis.firstOrNull() ?: "?"
+                String.format(Locale.US, "%s1 %.1f Hz", axisInitial, mode.frequencyHz)
             }
         Text(
             text = stringResource(R.string.room_preview_modes, top3),

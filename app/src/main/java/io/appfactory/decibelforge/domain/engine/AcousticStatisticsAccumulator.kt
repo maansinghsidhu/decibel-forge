@@ -40,9 +40,12 @@ class AcousticStatisticsAccumulator {
         timeWeighting: TimeWeighting,
         thresholdDb: Float,
     ): StatisticsSnapshot {
-        val clampedDb = instantDb.coerceIn(MIN_DB, MAX_DB)
+        val safeInstantDb = if (instantDb.isFinite()) instantDb else MIN_DB
+        val safeFrameDurationMs = if (frameDurationMs.isFinite()) frameDurationMs else 93f
+        val safeThresholdDb = if (thresholdDb.isFinite()) thresholdDb else 85f
+        val clampedDb = safeInstantDb.coerceIn(MIN_DB, MAX_DB)
         val instantEnergy = 10.0.pow(clampedDb / 10.0)
-        val dtSec = (frameDurationMs / 1000.0).coerceIn(0.01, 2.0)
+        val dtSec = (safeFrameDurationMs / 1000.0).coerceIn(0.01, 2.0)
 
         smoothedEnergy =
             if (!hasInitialized) {
@@ -71,10 +74,10 @@ class AcousticStatisticsAccumulator {
         val bucket = ((smoothedDb - MIN_DB) * BUCKETS_PER_DB).toInt().coerceIn(0, HISTOGRAM_BUCKETS - 1)
         histogram[bucket] += 1
 
-        if (!currentlyExceeding && smoothedDb >= thresholdDb) {
+        if (!currentlyExceeding && smoothedDb >= safeThresholdDb) {
             currentlyExceeding = true
             exceedanceCount += 1
-        } else if (currentlyExceeding && smoothedDb < thresholdDb - HYSTERESIS_DB) {
+        } else if (currentlyExceeding && smoothedDb < safeThresholdDb - HYSTERESIS_DB) {
             currentlyExceeding = false
         }
 

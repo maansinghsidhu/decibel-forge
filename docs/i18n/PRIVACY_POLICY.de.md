@@ -24,3 +24,7 @@ Sie behalten jederzeit die volle Kontrolle über Ihre Daten:
 
 ## 6. Hinweis zur Kalibrierung & Informationszweck
 DecibelForge bietet akustische Schätzwerkzeuge für Ausbildung, Studioeinrichtung und informative Geräuschüberwachung. Smartphone-MEMS-Mikrofone variieren je nach Hersteller und Alterung; kalibrieren Sie vor behördlichen oder arbeitsschutzrechtlichen Messungen stets gegen einen externen Klasse-1/2-94-dB-SPL-Kalibrator.
+
+## 7. Datenschutzerklärung des Herausgebers & Kontolöschungsportal
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#decibel-forge)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#decibel-forge)

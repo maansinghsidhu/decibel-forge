@@ -1,6 +1,8 @@
 package io.appfactory.decibelforge.ui.screens.meter
 
 import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -32,15 +34,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.decibelforge.R
 import io.appfactory.decibelforge.domain.engine.AcousticReferenceCatalog
@@ -74,6 +79,7 @@ fun MeterScreen(
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
             viewModel.onMicPermissionUpdated()
         }
+    val onToggleLogging = rememberLoggingToggleHandler(state = state, onToggle = viewModel::toggleLogging)
 
     LaunchedEffect(state.monitor.snapshot.isThresholdExceeded, state.preferences.thresholdHapticsEnabled) {
         if (state.monitor.snapshot.isThresholdExceeded && state.preferences.thresholdHapticsEnabled) {
@@ -136,7 +142,7 @@ fun MeterScreen(
 
         LoggingActionRow(
             state = state,
-            onToggleLogging = { viewModel.toggleLogging() },
+            onToggleLogging = onToggleLogging,
             onOpenRta = onOpenRta,
         )
 
@@ -145,6 +151,39 @@ fun MeterScreen(
             expanded = showReferenceScale,
             onToggleExpand = { showReferenceScale = !showReferenceScale },
         )
+    }
+}
+
+@Composable
+private fun rememberLoggingToggleHandler(state: MeterUiState, onToggle: () -> Unit): () -> Unit {
+    val context = LocalContext.current
+    var askedNotificationPermission by rememberSaveable { mutableStateOf(false) }
+    val notificationLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+            onToggle()
+        }
+    return {
+        val hasNotificationPermission =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ) == PackageManager.PERMISSION_GRANTED
+        val shouldRequestNotification =
+            !state.monitor.isLogging &&
+                state.tier == AppTier.PRO &&
+                !askedNotificationPermission &&
+                !hasNotificationPermission
+        if (shouldRequestNotification) {
+            askedNotificationPermission = true
+            runCatching {
+                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }.onFailure {
+                onToggle()
+            }
+        } else {
+            onToggle()
+        }
     }
 }
 

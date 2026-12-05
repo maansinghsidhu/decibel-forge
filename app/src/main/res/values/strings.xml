@@ -313,6 +313,8 @@
     <string name="legal_privacy_foss">FOSS Edition: This build declares zero INTERNET permissions, zero analytics SDKs, and zero cloud accounts.</string>
     <string name="legal_privacy_play">Google Play Edition (Optional Cloud Sync): Account sign-in is completely optional. If you choose to sign in with Google or Email/Password, only saved session summaries and preferences are backed up to your private user path inside DecibelForge\'s isolated Firestore database.</string>
     <string name="legal_privacy_p4">Account Deletion: Signed-in users can permanently delete their cloud account and all synced cloud backups at any time from Settings -&gt; Account -&gt; Delete Account.</string>
+    <string name="legal_privacy_policy_url" translatable="false">https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#decibel-forge</string>
+    <string name="legal_delete_account_url" translatable="false">https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#decibel-forge</string>
     <string name="legal_terms_p1">DecibelForge is licensed under the Apache License 2.0 and provides acoustic estimation tools for educational, studio setup, and informational sound monitoring.</string>
     <string name="legal_terms_p2">Measurement Accuracy: Smartphone MEMS microphones vary by manufacturer and hardware aging. Always calibrate against a Class 1/Class 2 external 94 dB SPL acoustic calibrator before relying on readings for regulatory or occupational compliance.</string>
     <string name="legal_terms_foss">Open-Source Distribution: All features in the FOSS build operate strictly offline on your device.</string>

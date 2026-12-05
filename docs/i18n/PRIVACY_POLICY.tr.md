@@ -24,3 +24,7 @@ Verileriniz üzerinde her zaman tam kontrole sahipsiniz:
 
 ## 6. Kalibrasyon ve Bilgilendirme Sorumluluk Reddi
 DecibelForge eğitim, stüdyo kurulumu ve bilgilendirici ses izleme için akustik tahmin araçları sunar. Akıllı telefon MEMS mikrofonları donanım ve yaşlanmaya göre değişir; yasal veya iş güvenliği uyumu için okumalara güvenmeden önce daima harici Sınıf 1/Sınıf 2 94 dB SPL akustik kalibratör ile kalibre edin.
+
+## 7. Yayıncı Gizlilik Politikası ve Hesap Silme Portalı
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#decibel-forge)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#decibel-forge)

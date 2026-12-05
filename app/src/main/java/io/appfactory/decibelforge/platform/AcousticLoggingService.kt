@@ -16,6 +16,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import io.appfactory.decibelforge.MainActivity
 import io.appfactory.decibelforge.R
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -29,40 +30,46 @@ import kotlinx.coroutines.launch
  * during long acoustic logging sessions when RECORD_AUDIO permission is active.
  */
 class AcousticLoggingService : Service() {
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val serviceExceptionHandler = CoroutineExceptionHandler { _, _ -> }
+    private val serviceScope =
+        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + serviceExceptionHandler)
     private var updateJob: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        var resultMode = START_STICKY
         if (intent?.action == ACTION_STOP_LOGGING) {
             LoggingNotificationBridge.notifyStopRequested()
-            stopForeground(STOP_FOREGROUND_REMOVE)
+            runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
             stopSelf()
-            resultMode = START_NOT_STICKY
-        } else {
-            ensureChannel()
-            val hasMic =
-                ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
-                    PackageManager.PERMISSION_GRANTED
-            if (!hasMic) {
-                stopSelf()
-                resultMode = START_NOT_STICKY
-            } else {
-                startForegroundLiveObserver()
-            }
+            return START_NOT_STICKY
         }
-        return resultMode
+
+        ensureChannel()
+        val hasMic =
+            ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+        if (!hasMic) {
+            stopSelf()
+        } else {
+            startForegroundLiveObserver()
+        }
+        return START_NOT_STICKY
     }
 
     private fun startForegroundLiveObserver() {
         val initial = buildNotification(leqDb = 0f, peakDb = 0f, unit = "dBA", exceedances = 0)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            startForeground(NOTIFICATION_ID, initial, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
-        } else {
-            startForeground(NOTIFICATION_ID, initial)
-        }
+        val started =
+            runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    startForeground(NOTIFICATION_ID, initial, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+                } else {
+                    startForeground(NOTIFICATION_ID, initial)
+                }
+            }.onFailure {
+                stopSelf()
+            }.isSuccess
+        if (!started) return
 
         updateJob?.cancel()
         updateJob =
@@ -70,9 +77,9 @@ class AcousticLoggingService : Service() {
                 val manager = getSystemService(NotificationManager::class.java)
                 LoggingNotificationBridge.liveSummary.collectLatest { status ->
                     if (!status.active) {
-                        stopForeground(STOP_FOREGROUND_REMOVE)
+                        runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
                         stopSelf()
-                    } else {
+                    } else if (manager != null) {
                         val notif =
                             buildNotification(
                                 leqDb = status.leqDb,
@@ -80,7 +87,7 @@ class AcousticLoggingService : Service() {
                                 unit = status.unitLabel,
                                 exceedances = status.exceedances,
                             )
-                        manager.notify(NOTIFICATION_ID, notif)
+                        runCatching { manager.notify(NOTIFICATION_ID, notif) }
                     }
                 }
             }
@@ -92,7 +99,7 @@ class AcousticLoggingService : Service() {
     }
 
     private fun ensureChannel() {
-        val manager = getSystemService(NotificationManager::class.java)
+        val manager = getSystemService(NotificationManager::class.java) ?: return
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             val channel =
                 NotificationChannel(
@@ -126,13 +133,15 @@ class AcousticLoggingService : Service() {
                 },
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
+        val safeLeq = if (leqDb.isFinite()) leqDb else 0f
+        val safePeak = if (peakDb.isFinite()) peakDb else 0f
         val text =
-            if (leqDb > 0f) {
+            if (safeLeq > 0f) {
                 getString(
                     R.string.logging_notif_text,
-                    leqDb,
+                    safeLeq,
                     unit,
-                    peakDb,
+                    safePeak,
                     exceedances,
                 )
             } else {
@@ -163,7 +172,9 @@ class AcousticLoggingService : Service() {
                     PackageManager.PERMISSION_GRANTED
             if (hasMic) {
                 val intent = Intent(context, AcousticLoggingService::class.java)
-                ContextCompat.startForegroundService(context, intent)
+                runCatching {
+                    ContextCompat.startForegroundService(context, intent)
+                }
             }
         }
 

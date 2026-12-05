@@ -23,6 +23,7 @@ import io.appfactory.decibelforge.platform.EntitlementRepository
 import io.appfactory.decibelforge.platform.LiveLoggingNotificationState
 import io.appfactory.decibelforge.platform.LoggingNotificationBridge
 import io.appfactory.decibelforge.platform.WidgetSummaryState
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -64,9 +65,14 @@ class LiveAcousticMonitor(
     private val audioCaptureSource: AudioCaptureSource,
 ) {
     private val meterEngine: AcousticMeterEngine = AcousticMeterEngine()
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val exceptionHandler =
+        CoroutineExceptionHandler { _, throwable ->
+            _state.update { it.copy(statusNotice = throwable.message) }
+        }
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default + exceptionHandler)
     private val micPermissionVersion = MutableStateFlow(0)
     private val latestPreferences = MutableStateFlow(UserPreferences())
+    private val bufferLock = Any()
     private var activeLogBuffer: ActiveSessionBuffer? = null
     private var monitorJob: Job? = null
     private var cachedMicPermission: Boolean = audioCaptureSource.hasMicrophonePermission()
@@ -140,8 +146,16 @@ class LiveAcousticMonitor(
                 }
                 launch {
                     entitlementRepository.tier.collect { currentTier ->
-                        if (currentTier != AppTier.PRO && activeLogBuffer != null) {
-                            activeLogBuffer = null
+                        val stoppedActiveLog =
+                            synchronized(bufferLock) {
+                                if (currentTier != AppTier.PRO && activeLogBuffer != null) {
+                                    activeLogBuffer = null
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
+                        if (stoppedActiveLog) {
                             LoggingNotificationBridge.update(LiveLoggingNotificationState(active = false))
                             AcousticLoggingService.stop(appContext)
                             _state.update {
@@ -173,27 +187,36 @@ class LiveAcousticMonitor(
                 timestampMs = frame.timestampMs,
             )
 
-        val buffer = activeLogBuffer
-        if (buffer != null) {
-            buffer.recordFrame(snapshot, prefs)
-            LoggingNotificationBridge.update(
-                LiveLoggingNotificationState(
-                    active = true,
-                    leqDb = snapshot.leqDb,
-                    peakDb = snapshot.lMaxDb,
-                    unitLabel = prefs.weighting.unitLabel,
-                    exceedances = buffer.incidents.size,
-                ),
-            )
+        var isLoggingNow = false
+        var elapsedSec = 0
+        var exceedanceCount = 0
+        var notifState: LiveLoggingNotificationState? = null
+        synchronized(bufferLock) {
+            val buffer = activeLogBuffer
+            if (buffer != null) {
+                buffer.recordFrame(snapshot, prefs)
+                isLoggingNow = true
+                elapsedSec = buffer.elapsedSeconds(frame.timestampMs)
+                exceedanceCount = buffer.incidents.size
+                notifState =
+                    LiveLoggingNotificationState(
+                        active = true,
+                        leqDb = snapshot.leqDb,
+                        peakDb = snapshot.lMaxDb,
+                        unitLabel = prefs.weighting.unitLabel,
+                        exceedances = exceedanceCount,
+                    )
+            }
         }
+        notifState?.let { LoggingNotificationBridge.update(it) }
 
         _state.update { current ->
             current.copy(
                 snapshot = snapshot,
                 hasMicPermission = cachedMicPermission,
-                isLogging = buffer != null,
-                loggingElapsedSec = buffer?.elapsedSeconds(frame.timestampMs) ?: 0,
-                loggingExceedanceCount = buffer?.incidents?.size ?: 0,
+                isLogging = isLoggingNow,
+                loggingElapsedSec = elapsedSec,
+                loggingExceedanceCount = exceedanceCount,
             )
         }
     }
@@ -213,52 +236,72 @@ class LiveAcousticMonitor(
     }
 
     fun startLoggingSession(title: String, location: String): Result<Unit> {
+        var shouldStartService = false
         val result: Result<Unit> =
-            when {
-                entitlementRepository.tier.value != AppTier.PRO ->
-                    Result.failure(ProFeatureRequiredException(ProFeatureGate.SESSION_LOGGING))
-                activeLogBuffer != null -> Result.success(Unit)
-                else -> {
-                    meterEngine.resetSessionStats()
-                    val prefs = latestPreferences.value
-                    val cleanTitle = title.trim().ifEmpty { appContext.getString(R.string.default_log_title) }
-                    val cleanLocation = location.trim().ifEmpty { appContext.getString(R.string.default_log_location) }
-                    activeLogBuffer =
-                        ActiveSessionBuffer(
-                            sessionId = "sess-${UUID.randomUUID().toString().take(8)}",
-                            title = cleanTitle,
-                            location = cleanLocation,
-                            startedAtMs = System.currentTimeMillis(),
-                            prefs = prefs,
+            synchronized(bufferLock) {
+                when {
+                    entitlementRepository.tier.value != AppTier.PRO ->
+                        Result.failure(ProFeatureRequiredException(ProFeatureGate.SESSION_LOGGING))
+                    activeLogBuffer != null -> Result.success(Unit)
+                    else -> {
+                        meterEngine.resetSessionStats()
+                        val prefs = latestPreferences.value
+                        val cleanTitle = title.trim().ifEmpty { appContext.getString(R.string.default_log_title) }
+                        val cleanLocation =
+                            location.trim().ifEmpty { appContext.getString(R.string.default_log_location) }
+                        activeLogBuffer =
+                            ActiveSessionBuffer(
+                                sessionId = "sess-${UUID.randomUUID().toString().take(8)}",
+                                title = cleanTitle,
+                                location = cleanLocation,
+                                startedAtMs = System.currentTimeMillis(),
+                                prefs = prefs,
+                            )
+                        val latestSnapshot = _state.value.snapshot
+                        LoggingNotificationBridge.update(
+                            LiveLoggingNotificationState(
+                                active = true,
+                                leqDb = latestSnapshot.leqDb,
+                                peakDb = latestSnapshot.lMaxDb,
+                                unitLabel = prefs.weighting.unitLabel,
+                                exceedances = 0,
+                            ),
                         )
-                    AcousticLoggingService.startIfPermitted(appContext)
-                    _state.update {
-                        it.copy(
-                            isLogging = true,
-                            loggingTitle = cleanTitle,
-                            loggingLocation = cleanLocation,
-                            loggingElapsedSec = 0,
-                            loggingExceedanceCount = 0,
-                            statusNotice = appContext.getString(R.string.monitor_recording_notice, cleanTitle),
-                        )
+                        shouldStartService = true
+                        _state.update {
+                            it.copy(
+                                isLogging = true,
+                                loggingTitle = cleanTitle,
+                                loggingLocation = cleanLocation,
+                                loggingElapsedSec = 0,
+                                loggingExceedanceCount = 0,
+                                statusNotice = appContext.getString(R.string.monitor_recording_notice, cleanTitle),
+                            )
+                        }
+                        Result.success(Unit)
                     }
-                    Result.success(Unit)
                 }
             }
+        if (shouldStartService) {
+            AcousticLoggingService.startIfPermitted(appContext)
+        }
         return result
     }
 
     suspend fun stopAndSaveSession(): Result<String> {
-        val buffer = activeLogBuffer
+        val detail =
+            synchronized(bufferLock) {
+                val buffer = activeLogBuffer ?: return@synchronized null
+                activeLogBuffer = null
+                buffer.finalizeSession(_state.value.snapshot)
+            }
         val outcome: Result<String>
-        if (buffer == null) {
+        if (detail == null) {
             outcome = Result.failure(IllegalStateException("No active logging session."))
         } else {
-            activeLogBuffer = null
             LoggingNotificationBridge.update(LiveLoggingNotificationState(active = false))
             AcousticLoggingService.stop(appContext)
 
-            val detail = buffer.finalizeSession(_state.value.snapshot)
             val saveResult =
                 sessionRepository.saveSessionWithDetails(
                     session = detail.session,
@@ -414,8 +457,8 @@ private class ActiveSessionBuffer(
             )
         return AcousticSessionDetail(
             session = session,
-            samples = samples,
-            incidents = incidents,
+            samples = samples.toList(),
+            incidents = incidents.toList(),
         )
     }
 

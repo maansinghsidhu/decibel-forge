@@ -14,13 +14,17 @@ DecibelForge contains **no advertising SDKs**, **no behavioral analytics**, and 
 The open-source `foss` build (distributed on F-Droid, IzzyOnDroid, and GitHub Releases) declares **zero `INTERNET` permission**. Logged scalar sessions (`LAeq`, `LMax`, `LMin`, `L90`, exceedance timestamps, and dominant frequency bands), calibration offsets, and JSON/CSV/PDF exports stay exclusively on your device.
 
 ## 4. Optional Cloud Sync (`play` Flavor)
-Account sign-in is strictly optional. If you choose to sign in with Google or Email in the Google Play build, only scalar session summaries and instrument preferences are backed up to your isolated DecibelForge cloud workspace (`decibel-forge` Firestore database). You can log out with one tap or permanently delete your cloud account and synced backups anytime from **Setup**.
+Account sign-in is strictly optional. If you choose to sign in with Google or Email in the Google Play build, only scalar session summaries and instrument preferences are backed up to your isolated DecibelForge cloud workspace (`decibel-forge` Firestore database). You can log out with one tap or permanently delete your cloud account and synced backups anytime from **Setup** or via the [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#decibel-forge).
 
 ## 5. Local Storage Control & Data Portability
 You have full control over your data at all times:
 - Export your sessions and preferences as JSON or signed CSV/JSON/PDF reports directly on your device.
 - Clear cached export files with one tap without affecting saved sessions.
-- Permanently delete your cloud account directly inside the app.
+- Permanently delete your cloud account directly inside the app or online at the [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#decibel-forge).
 
 ## 6. Calibration & Informational Disclaimer
 DecibelForge provides acoustic estimation tools for educational, studio setup, and informational sound monitoring. Smartphone MEMS microphones vary by hardware and aging; always calibrate against an external Class 1/Class 2 94 dB SPL acoustic calibrator before relying on readings for regulatory or occupational compliance.
+
+## 7. Publisher Privacy Policy & Web Account Deletion
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#decibel-forge)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#decibel-forge)

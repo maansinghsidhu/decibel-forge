@@ -24,3 +24,7 @@ Tienes control total sobre tus datos en todo momento:
 
 ## 6. Aviso de calibración y uso informativo
 DecibelForge ofrece herramientas de estimación acústica para fines educativos, ajuste de estudios y monitoreo informativo del sonido. Los micrófonos MEMS de teléfonos varían según el fabricante y el desgaste; calibra siempre con un calibrador acústico externo Clase 1/Clase 2 de 94 dB SPL antes de usar lecturas con fines normativos o laborales.
+
+## 7. Política de Privacidad del Editor y Portal de Eliminación de Cuenta
+- [Northfield Software Ltd Privacy Policy](https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#decibel-forge)
+- [Account Deletion Portal](https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#decibel-forge)

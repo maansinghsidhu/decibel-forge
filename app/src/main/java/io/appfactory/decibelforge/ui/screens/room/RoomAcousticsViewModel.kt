@@ -102,34 +102,37 @@ class RoomAcousticsViewModel(
         if (entitlementRepository.tier.value != AppTier.PRO || isCapturing.value) return
         viewModelScope.launch {
             isCapturing.value = true
-            val dims = uiState.value.dimensions
-            val currentRta = liveMonitor.state.value.snapshot.rtaBands
-            val framesDb =
-                if (useSimulatedImpulse) {
-                    RoomAcousticsAnalyzer.generateSimulatedClapDecay(
-                        targetRt60Sec = 0.46f,
-                        peakDb = 96.5f,
-                        noiseFloorDb = 35.5f,
-                        frameIntervalMs = 20f,
-                    )
-                } else {
-                    val captured = mutableListOf<Float>()
-                    repeat(25) {
-                        captured.add(liveMonitor.state.value.snapshot.weightedDb)
-                        delay(40L)
+            try {
+                val dims = uiState.value.dimensions
+                val currentRta = liveMonitor.state.value.snapshot.rtaBands
+                val framesDb =
+                    if (useSimulatedImpulse) {
+                        RoomAcousticsAnalyzer.generateSimulatedClapDecay(
+                            targetRt60Sec = 0.46f,
+                            peakDb = 96.5f,
+                            noiseFloorDb = 35.5f,
+                            frameIntervalMs = 20f,
+                        )
+                    } else {
+                        val captured = mutableListOf<Float>()
+                        repeat(25) {
+                            captured.add(liveMonitor.state.value.snapshot.weightedDb)
+                            delay(40L)
+                        }
+                        captured
                     }
-                    captured
-                }
-            val intervalMs = if (useSimulatedImpulse) 20f else 40f
-            lastFrameIntervalMs = intervalMs
-            resultState.value =
-                RoomAcousticsAnalyzer.analyzeDecayEnvelope(
-                    framesDb = framesDb,
-                    frameIntervalMs = intervalMs,
-                    rtaBands = currentRta,
-                    roomDimensions = dims,
-                )
-            isCapturing.value = false
+                val intervalMs = if (useSimulatedImpulse) 20f else 40f
+                lastFrameIntervalMs = intervalMs
+                resultState.value =
+                    RoomAcousticsAnalyzer.analyzeDecayEnvelope(
+                        framesDb = framesDb,
+                        frameIntervalMs = intervalMs,
+                        rtaBands = currentRta,
+                        roomDimensions = dims,
+                    )
+            } finally {
+                isCapturing.value = false
+            }
         }
     }
 

@@ -21,12 +21,21 @@ class AcousticMeterEngine(
         frameDurationMs: Float = DEFAULT_FRAME_DURATION_MS,
         timestampMs: Long = System.currentTimeMillis(),
     ): AcousticSnapshot {
+        val rawCalOffset = if (preferences.calibrationOffsetDb.isFinite()) preferences.calibrationOffsetDb else 0.0f
         val clampedOffset =
-            preferences.calibrationOffsetDb.coerceIn(
+            rawCalOffset.coerceIn(
                 UserPreferences.MIN_CALIBRATION_OFFSET_DB,
                 UserPreferences.MAX_CALIBRATION_OFFSET_DB,
             )
-        val splOffsetDb = preferences.referenceFullScaleSplDb + clampedOffset
+        val safeFullScale =
+            if (preferences.referenceFullScaleSplDb.isFinite()) {
+                preferences.referenceFullScaleSplDb.coerceIn(80.0f, 130.0f)
+            } else {
+                UserPreferences.DEFAULT_FULL_SCALE_SPL_DB
+            }
+        val splOffsetDb = safeFullScale + clampedOffset
+        val safeFrameDurationMs = if (frameDurationMs.isFinite()) frameDurationMs else DEFAULT_FRAME_DURATION_MS
+        val safeThresholdDb = if (preferences.thresholdAlertDb.isFinite()) preferences.thresholdAlertDb else 85.0f
 
         val spectrum = fftProcessor.computeOneSidedPowerSpectrum(samples, sampleRateHz)
 
@@ -38,7 +47,8 @@ class AcousticMeterEngine(
 
         for (bin in 1 until spectrum.binPowers.size) {
             val freq = bin * spectrum.binResolutionHz
-            val p = spectrum.binPowers[bin]
+            val rawP = spectrum.binPowers[bin]
+            val p = if (rawP.isFinite() && rawP >= 0.0) rawP else 0.0
             zPowerSum += p
             val aWeightedBin = p * FrequencyWeightingCalculator.linearPowerGain(freq, FrequencyWeighting.A)
             val cWeightedBin = p * FrequencyWeightingCalculator.linearPowerGain(freq, FrequencyWeighting.C)
@@ -71,9 +81,9 @@ class AcousticMeterEngine(
         val stats =
             statsAccumulator.record(
                 instantDb = activeInstantDb,
-                frameDurationMs = frameDurationMs,
+                frameDurationMs = safeFrameDurationMs,
                 timeWeighting = preferences.timeWeighting,
-                thresholdDb = preferences.thresholdAlertDb,
+                thresholdDb = safeThresholdDb,
             )
 
         val rtaBands = rtaAnalyzer.analyze(spectrum, splOffsetDb, preferences.weighting)
@@ -112,8 +122,12 @@ class AcousticMeterEngine(
         rtaAnalyzer.resetPeakHold()
     }
 
-    private fun toSplDb(power: Double, splOffsetDb: Float): Float =
-        (10.0 * log10(power.coerceAtLeast(MIN_POWER)) + splOffsetDb).toFloat().coerceIn(FLOOR_DB, CEILING_DB)
+    private fun toSplDb(power: Double, splOffsetDb: Float): Float {
+        val safePower = if (power.isFinite()) power.coerceAtLeast(MIN_POWER) else MIN_POWER
+        val safeOffset = if (splOffsetDb.isFinite()) splOffsetDb else UserPreferences.DEFAULT_FULL_SCALE_SPL_DB
+        val db = (10.0 * log10(safePower) + safeOffset).toFloat()
+        return if (db.isFinite()) db.coerceIn(FLOOR_DB, CEILING_DB) else FLOOR_DB
+    }
 
     private fun downsampleWaveform(samples: FloatArray, targetPoints: Int): List<Float> {
         if (samples.isEmpty()) return List(targetPoints) { 0f }
@@ -124,11 +138,11 @@ class AcousticMeterEngine(
             var peak = 0f
             for (i in start until end) {
                 val v = samples[i]
-                if (kotlin.math.abs(v) > kotlin.math.abs(peak)) {
+                if (v.isFinite() && kotlin.math.abs(v) > kotlin.math.abs(peak)) {
                     peak = v
                 }
             }
-            peak.coerceIn(-1f, 1f)
+            (if (peak.isFinite()) peak else 0f).coerceIn(-1f, 1f)
         }
     }
 
