@@ -963,7 +963,7 @@ private fun shareApp(context: Context) {
 
 private fun sendFeedback(context: Context) {
     val mailIntent =
-        Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:support@appfactory.io")).apply {
+        Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:maanindersinghsidhu@gmail.com")).apply {
             putExtra(
                 Intent.EXTRA_SUBJECT,
                 context.getString(R.string.settings_feedback_subject, BuildConfig.VERSION_NAME),
