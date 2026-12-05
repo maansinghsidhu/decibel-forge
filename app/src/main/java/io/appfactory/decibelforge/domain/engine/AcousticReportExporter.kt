@@ -148,6 +148,8 @@ object AcousticReportExporter {
         )
     }
 
+    private val formulaPrefixes = setOf('=', '+', '-', '@')
+
     private fun finiteOrZero(value: Float): Float = if (value.isFinite()) value else 0f
 
     private fun sanitizeCsv(value: String): String {
@@ -158,8 +160,7 @@ object AcousticReportExporter {
                 .replace("\t", " ")
                 .replace(",", ";")
                 .trim()
-        val first = flattened.firstOrNull()
-        return if (first == '=' || first == '+' || first == '-' || first == '@') {
+        return if (flattened.firstOrNull() in formulaPrefixes) {
             "'$flattened"
         } else {
             flattened

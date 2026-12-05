@@ -60,7 +60,11 @@ object AcousticBackupValidator {
             .filter { isValidSessionDetail(it) }
     }
 
-    fun isValidSessionDetail(detail: AcousticSessionDetail): Boolean {
+    fun isValidSessionDetail(detail: AcousticSessionDetail): Boolean = isValidSessionHeader(detail) &&
+        isValidSamples(detail.samples) &&
+        isValidIncidents(detail.incidents)
+
+    private fun isValidSessionHeader(detail: AcousticSessionDetail): Boolean {
         val s = detail.session
         val countsValid =
             s.id.isNotBlank() &&
@@ -78,22 +82,22 @@ object AcousticBackupValidator {
                 s.peakFrequencyHz,
                 s.thresholdDb,
             ).all { it.isFinite() }
-        val samplesValid =
-            detail.samples.all { sample ->
-                sample.offsetSeconds >= 0 &&
-                    sample.instantDb.isFinite() &&
-                    sample.leqSoFarDb.isFinite() &&
-                    sample.peakBandHz.isFinite()
-            }
-        val incidentsValid =
-            detail.incidents.all { inc ->
-                inc.id.isNotBlank() &&
-                    inc.offsetSeconds >= 0 &&
-                    inc.durationMs >= 0 &&
-                    inc.peakDb.isFinite() &&
-                    inc.thresholdDb.isFinite() &&
-                    inc.dominantFrequencyHz.isFinite()
-            }
-        return countsValid && sessionFloatsValid && samplesValid && incidentsValid
+        return countsValid && sessionFloatsValid
+    }
+
+    private fun isValidSamples(samples: List<SessionSample>): Boolean = samples.all { sample ->
+        sample.offsetSeconds >= 0 &&
+            sample.instantDb.isFinite() &&
+            sample.leqSoFarDb.isFinite() &&
+            sample.peakBandHz.isFinite()
+    }
+
+    private fun isValidIncidents(incidents: List<IncidentMarker>): Boolean = incidents.all { inc ->
+        inc.id.isNotBlank() &&
+            inc.offsetSeconds >= 0 &&
+            inc.durationMs >= 0 &&
+            inc.peakDb.isFinite() &&
+            inc.thresholdDb.isFinite() &&
+            inc.dominantFrequencyHz.isFinite()
     }
 }

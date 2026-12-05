@@ -203,11 +203,14 @@ object AcousticPdfReportWriter {
             drawWrappedLines(
                 canvas = canvas,
                 text = "Notes: ${detail.session.notes}",
-                x = MARGIN,
-                startY = y,
-                maxWidth = CONTENT_WIDTH,
-                lineHeight = 14f,
-                maxY = MAX_NOTES_Y,
+                box =
+                TextBoxSpec(
+                    x = MARGIN,
+                    startY = y,
+                    maxWidth = CONTENT_WIDTH,
+                    lineHeight = 14f,
+                    maxY = MAX_NOTES_Y,
+                ),
                 paint = subtitlePaint,
             )
         }
@@ -219,35 +222,26 @@ object AcousticPdfReportWriter {
         )
     }
 
-    private fun drawWrappedLines(
-        canvas: Canvas,
-        text: String,
-        x: Float,
-        startY: Float,
-        maxWidth: Float,
-        lineHeight: Float,
-        maxY: Float,
-        paint: Paint,
-    ) {
+    private fun drawWrappedLines(canvas: Canvas, text: String, box: TextBoxSpec, paint: Paint) {
         var remaining = text.replace('\r', ' ').replace('\n', ' ').trim()
-        var y = startY
+        var y = box.startY
         var lineIndex = 0
-        while (remaining.isNotEmpty() && y <= maxY && lineIndex < 4) {
-            val isLastAllowed = (y + lineHeight > maxY) || lineIndex == 3
+        while (remaining.isNotEmpty() && y <= box.maxY && lineIndex < 4) {
+            val isLastAllowed = (y + box.lineHeight > box.maxY) || lineIndex == 3
+            val count = if (isLastAllowed) remaining.length else measureBreakCount(remaining, paint, box.maxWidth)
             if (isLastAllowed) {
-                canvas.drawText(ellipsizeLine(remaining, paint, maxWidth), x, y, paint)
-                break
+                canvas.drawText(ellipsizeLine(remaining, paint, box.maxWidth), box.x, y, paint)
+                remaining = ""
+            } else if (count >= remaining.length) {
+                canvas.drawText(remaining, box.x, y, paint)
+                remaining = ""
+            } else {
+                val breakAt = remaining.lastIndexOf(' ', count).takeIf { it > 0 } ?: count
+                canvas.drawText(remaining.substring(0, breakAt).trimEnd(), box.x, y, paint)
+                remaining = remaining.substring(breakAt).trimStart()
+                y += box.lineHeight
+                lineIndex++
             }
-            val count = measureBreakCount(remaining, paint, maxWidth)
-            if (count >= remaining.length) {
-                canvas.drawText(remaining, x, y, paint)
-                break
-            }
-            val breakAt = remaining.lastIndexOf(' ', count).takeIf { it > 0 } ?: count
-            canvas.drawText(remaining.substring(0, breakAt).trimEnd(), x, y, paint)
-            remaining = remaining.substring(breakAt).trimStart()
-            y += lineHeight
-            lineIndex++
         }
     }
 
@@ -284,4 +278,12 @@ object AcousticPdfReportWriter {
     }
 
     private fun finiteOrZero(value: Float): Float = if (value.isFinite()) value else 0f
+
+    private data class TextBoxSpec(
+        val x: Float,
+        val startY: Float,
+        val maxWidth: Float,
+        val lineHeight: Float,
+        val maxY: Float,
+    )
 }

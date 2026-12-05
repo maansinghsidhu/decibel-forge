@@ -21,55 +21,13 @@ class AcousticMeterEngine(
         frameDurationMs: Float = DEFAULT_FRAME_DURATION_MS,
         timestampMs: Long = System.currentTimeMillis(),
     ): AcousticSnapshot {
-        val rawCalOffset = if (preferences.calibrationOffsetDb.isFinite()) preferences.calibrationOffsetDb else 0.0f
-        val clampedOffset =
-            rawCalOffset.coerceIn(
-                UserPreferences.MIN_CALIBRATION_OFFSET_DB,
-                UserPreferences.MAX_CALIBRATION_OFFSET_DB,
-            )
-        val safeFullScale =
-            if (preferences.referenceFullScaleSplDb.isFinite()) {
-                preferences.referenceFullScaleSplDb.coerceIn(80.0f, 130.0f)
-            } else {
-                UserPreferences.DEFAULT_FULL_SCALE_SPL_DB
-            }
-        val splOffsetDb = safeFullScale + clampedOffset
-        val safeFrameDurationMs = if (frameDurationMs.isFinite()) frameDurationMs else DEFAULT_FRAME_DURATION_MS
-        val safeThresholdDb = if (preferences.thresholdAlertDb.isFinite()) preferences.thresholdAlertDb else 85.0f
-
+        val config = sanitizeConfig(preferences, frameDurationMs)
         val spectrum = fftProcessor.computeOneSidedPowerSpectrum(samples, sampleRateHz)
+        val powerSummary = accumulateWeightedPowers(spectrum, preferences.weighting)
 
-        var zPowerSum = 0.0
-        var aPowerSum = 0.0
-        var cPowerSum = 0.0
-        var peakBin = 1
-        var peakBinPower = -1.0
-
-        for (bin in 1 until spectrum.binPowers.size) {
-            val freq = bin * spectrum.binResolutionHz
-            val rawP = spectrum.binPowers[bin]
-            val p = if (rawP.isFinite() && rawP >= 0.0) rawP else 0.0
-            zPowerSum += p
-            val aWeightedBin = p * FrequencyWeightingCalculator.linearPowerGain(freq, FrequencyWeighting.A)
-            val cWeightedBin = p * FrequencyWeightingCalculator.linearPowerGain(freq, FrequencyWeighting.C)
-            aPowerSum += aWeightedBin
-            cPowerSum += cWeightedBin
-
-            val activeBinPower =
-                when (preferences.weighting) {
-                    FrequencyWeighting.A -> aWeightedBin
-                    FrequencyWeighting.C -> cWeightedBin
-                    FrequencyWeighting.Z -> p
-                }
-            if (activeBinPower > peakBinPower) {
-                peakBinPower = activeBinPower
-                peakBin = bin
-            }
-        }
-
-        val zDb = toSplDb(zPowerSum, splOffsetDb)
-        val aDb = toSplDb(aPowerSum, splOffsetDb)
-        val cDb = toSplDb(cPowerSum, splOffsetDb)
+        val zDb = toSplDb(powerSummary.zPower, config.splOffsetDb)
+        val aDb = toSplDb(powerSummary.aPower, config.splOffsetDb)
+        val cDb = toSplDb(powerSummary.cPower, config.splOffsetDb)
 
         val activeInstantDb =
             when (preferences.weighting) {
@@ -81,15 +39,15 @@ class AcousticMeterEngine(
         val stats =
             statsAccumulator.record(
                 instantDb = activeInstantDb,
-                frameDurationMs = safeFrameDurationMs,
+                frameDurationMs = config.frameDurationMs,
                 timeWeighting = preferences.timeWeighting,
-                thresholdDb = safeThresholdDb,
+                thresholdDb = config.thresholdDb,
             )
 
-        val rtaBands = rtaAnalyzer.analyze(spectrum, splOffsetDb, preferences.weighting)
+        val rtaBands = rtaAnalyzer.analyze(spectrum, config.splOffsetDb, preferences.weighting)
         val waveform = downsampleWaveform(samples, WAVEFORM_PREVIEW_POINTS)
         val safeExposure = SafeExposureCalculator.assess(aDb)
-        val peakFreqHz = (peakBin * spectrum.binResolutionHz).toFloat()
+        val peakFreqHz = (powerSummary.peakBin * spectrum.binResolutionHz).toFloat()
 
         return AcousticSnapshot(
             timestampMs = timestampMs,
@@ -110,6 +68,67 @@ class AcousticMeterEngine(
             sourceMode = preferences.signalSourceMode,
             exceedanceCount = stats.exceedanceCount,
             isThresholdExceeded = stats.isThresholdExceeded,
+        )
+    }
+
+    private fun sanitizeConfig(preferences: UserPreferences, frameDurationMs: Float): SanitizedFrameConfig {
+        val rawCalOffset = if (preferences.calibrationOffsetDb.isFinite()) preferences.calibrationOffsetDb else 0.0f
+        val clampedOffset =
+            rawCalOffset.coerceIn(
+                UserPreferences.MIN_CALIBRATION_OFFSET_DB,
+                UserPreferences.MAX_CALIBRATION_OFFSET_DB,
+            )
+        val safeFullScale =
+            if (preferences.referenceFullScaleSplDb.isFinite()) {
+                preferences.referenceFullScaleSplDb.coerceIn(80.0f, 130.0f)
+            } else {
+                UserPreferences.DEFAULT_FULL_SCALE_SPL_DB
+            }
+        val safeFrameDurationMs = if (frameDurationMs.isFinite()) frameDurationMs else DEFAULT_FRAME_DURATION_MS
+        val safeThresholdDb = if (preferences.thresholdAlertDb.isFinite()) preferences.thresholdAlertDb else 85.0f
+        return SanitizedFrameConfig(
+            splOffsetDb = safeFullScale + clampedOffset,
+            frameDurationMs = safeFrameDurationMs,
+            thresholdDb = safeThresholdDb,
+        )
+    }
+
+    private fun accumulateWeightedPowers(
+        spectrum: PowerSpectrum,
+        weighting: FrequencyWeighting,
+    ): BandPowerSummary {
+        var zPowerSum = 0.0
+        var aPowerSum = 0.0
+        var cPowerSum = 0.0
+        var peakBin = 1
+        var peakBinPower = -1.0
+
+        for (bin in 1 until spectrum.binPowers.size) {
+            val freq = bin * spectrum.binResolutionHz
+            val rawP = spectrum.binPowers[bin]
+            val p = if (rawP.isFinite() && rawP >= 0.0) rawP else 0.0
+            zPowerSum += p
+            val aWeightedBin = p * FrequencyWeightingCalculator.linearPowerGain(freq, FrequencyWeighting.A)
+            val cWeightedBin = p * FrequencyWeightingCalculator.linearPowerGain(freq, FrequencyWeighting.C)
+            aPowerSum += aWeightedBin
+            cPowerSum += cWeightedBin
+
+            val activeBinPower =
+                when (weighting) {
+                    FrequencyWeighting.A -> aWeightedBin
+                    FrequencyWeighting.C -> cWeightedBin
+                    FrequencyWeighting.Z -> p
+                }
+            if (activeBinPower > peakBinPower) {
+                peakBinPower = activeBinPower
+                peakBin = bin
+            }
+        }
+        return BandPowerSummary(
+            zPower = zPowerSum,
+            aPower = aPowerSum,
+            cPower = cPowerSum,
+            peakBin = peakBin,
         )
     }
 
@@ -154,3 +173,7 @@ class AcousticMeterEngine(
         private const val WAVEFORM_PREVIEW_POINTS = 64
     }
 }
+
+private data class SanitizedFrameConfig(val splOffsetDb: Float, val frameDurationMs: Float, val thresholdDb: Float)
+
+private data class BandPowerSummary(val zPower: Double, val aPower: Double, val cPower: Double, val peakBin: Int)
