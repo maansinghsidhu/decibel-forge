@@ -308,14 +308,14 @@ private fun SettingsHeader(tier: AppTier) {
             Text(
                 text = stringResource(R.string.settings_header_title),
                 style = MaterialTheme.typography.headlineMedium,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(R.string.settings_header_subtitle),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -448,7 +448,7 @@ private fun FossPrivacyCard(onExportLocalBackup: () -> Unit) {
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 stringResource(R.string.settings_foss_export),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

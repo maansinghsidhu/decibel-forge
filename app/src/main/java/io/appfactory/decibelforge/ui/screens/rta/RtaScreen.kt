@@ -68,13 +68,14 @@ fun RtaScreen(viewModel: MeterViewModel, modifier: Modifier = Modifier) {
                 Text(
                     text = stringResource(R.string.rta_header_title),
                     style = MaterialTheme.typography.headlineMedium,
-                    maxLines = 1,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = stringResource(R.string.rta_header_subtitle),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

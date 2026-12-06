@@ -63,14 +63,14 @@ fun RoomAcousticsScreen(viewModel: RoomAcousticsViewModel, onOpenSettings: () ->
                 Text(
                     text = stringResource(R.string.room_header_title),
                     style = MaterialTheme.typography.headlineMedium,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = stringResource(R.string.room_header_subtitle),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

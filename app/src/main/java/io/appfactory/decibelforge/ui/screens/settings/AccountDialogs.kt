@@ -25,10 +25,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -38,10 +41,12 @@ import io.appfactory.decibelforge.R
 import io.appfactory.decibelforge.platform.AuthProviderType
 import io.appfactory.decibelforge.platform.DistributionInfo
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun LogoutConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_logout_title), style = MaterialTheme.typography.titleLarge) },
         text = {
             Text(
@@ -65,12 +70,14 @@ fun LogoutConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun DeleteAccountStep1Dialog(onContinue: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val deleteAccountUrl = stringResource(R.string.legal_delete_account_url)
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = {
             Text(
                 stringResource(R.string.dialog_delete_step1_title),
@@ -123,10 +130,12 @@ fun DeleteAccountStep1Dialog(onContinue: () -> Unit, onDismiss: () -> Unit) {
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun DeleteAccountStep2Dialog(isBusy: Boolean, onConfirmDelete: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = {
             Text(
                 stringResource(R.string.dialog_delete_step2_title),
@@ -159,6 +168,7 @@ fun DeleteAccountStep2Dialog(isBusy: Boolean, onConfirmDelete: () -> Unit, onDis
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ReauthenticateDeleteDialog(
     providerType: AuthProviderType,
@@ -173,6 +183,7 @@ fun ReauthenticateDeleteDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.dialog_reauth_title), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -266,10 +277,12 @@ private fun ReauthPasswordField(
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ClearCacheConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = {
             Text(
                 stringResource(R.string.dialog_clear_cache_title),

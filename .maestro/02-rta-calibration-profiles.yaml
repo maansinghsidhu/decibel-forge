@@ -12,7 +12,7 @@ appId: io.appfactory.decibelforge
 - assertVisible:
     id: "calibration_readout"
     text: "+0.0 dB"
-- takeScreenshot: "maestro-artifacts/buttons/08_rta_initial"
+- takeScreenshot: "08_rta_initial"
 - tapOn:
     id: "rta_weighting_C"
 - tapOn:
@@ -20,7 +20,7 @@ appId: io.appfactory.decibelforge
 - assertVisible:
     id: "rta_peak_readout"
     text: ".*Hz:.*dB.*"
-- takeScreenshot: "maestro-artifacts/buttons/09_rta_band_inspected"
+- takeScreenshot: "09_rta_band_inspected"
 - tapOn:
     id: "clear_peaks_btn"
 - scrollUntilVisible:
@@ -37,7 +37,7 @@ appId: io.appfactory.decibelforge
 - assertVisible:
     id: "calibration_readout"
     text: "+1.0 dB"
-- takeScreenshot: "maestro-artifacts/buttons/10_rta_cal_plus"
+- takeScreenshot: "10_rta_cal_plus"
 - tapOn:
     id: "cal_minus_btn"
 - assertVisible:
@@ -54,7 +54,7 @@ appId: io.appfactory.decibelforge
     direction: DOWN
 - tapOn:
     id: "profile_CONCERT_PEAK"
-- takeScreenshot: "maestro-artifacts/buttons/11_rta_profile_concert"
+- takeScreenshot: "11_rta_profile_concert"
 - scrollUntilVisible:
     element:
       id: "profile_CALIBRATION_TONE_1KHZ"
@@ -81,4 +81,4 @@ appId: io.appfactory.decibelforge
     direction: DOWN
 - tapOn:
     id: "profile_OFFICE_CONVERSATION"
-- takeScreenshot: "maestro-artifacts/buttons/12_rta_profile_office"
+- takeScreenshot: "12_rta_profile_office"

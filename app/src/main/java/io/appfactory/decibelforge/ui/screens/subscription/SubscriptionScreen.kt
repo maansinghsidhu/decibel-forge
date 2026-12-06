@@ -123,14 +123,14 @@ private fun SubscriptionTopBar(tier: AppTier, onBack: () -> Unit) {
             Text(
                 text = stringResource(R.string.sub_header_title),
                 style = MaterialTheme.typography.headlineMedium,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(R.string.sub_header_subtitle),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

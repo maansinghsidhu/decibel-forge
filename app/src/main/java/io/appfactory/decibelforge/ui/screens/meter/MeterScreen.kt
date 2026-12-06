@@ -207,7 +207,7 @@ private fun MeterTopHeader(state: MeterUiState, onToggleSource: () -> Unit) {
                 text = stringResource(R.string.meter_header_subtitle, calOffsetText, sourceLabel),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

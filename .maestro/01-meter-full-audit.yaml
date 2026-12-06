@@ -11,7 +11,7 @@ appId: io.appfactory.decibelforge
 - assertVisible:
     id: "meter_unit_label"
     text: "dBA"
-- takeScreenshot: "maestro-artifacts/buttons/01_meter_launch_dba"
+- takeScreenshot: "01_meter_launch_dba"
 - tapOn:
     id: "weighting_C"
 - assertVisible:
@@ -22,7 +22,7 @@ appId: io.appfactory.decibelforge
 - assertVisible:
     id: "meter_unit_label"
     text: "dBZ"
-- takeScreenshot: "maestro-artifacts/buttons/02_meter_weighting_dbz"
+- takeScreenshot: "02_meter_weighting_dbz"
 - tapOn:
     id: "weighting_A"
 - assertVisible:
@@ -34,21 +34,21 @@ appId: io.appfactory.decibelforge
 - tapOn:
     id: "time_weighting_IMPULSE"
 - assertVisible: "IMPULSE (35MS)"
-- takeScreenshot: "maestro-artifacts/buttons/03_meter_time_impulse"
+- takeScreenshot: "03_meter_time_impulse"
 - tapOn:
     id: "time_weighting_FAST"
 - assertVisible: "FAST (125MS)"
 - tapOn:
     id: "quick_source_toggle"
 - assertVisible: "LAB"
-- takeScreenshot: "maestro-artifacts/buttons/04_meter_source_lab"
+- takeScreenshot: "04_meter_source_lab"
 - tapOn:
     id: "reset_stats_btn"
 - tapOn:
     id: "toggle_logging_btn"
 - assertVisible:
     id: "pro_dialog_open_settings"
-- takeScreenshot: "maestro-artifacts/buttons/05_meter_pro_gate_dialog"
+- takeScreenshot: "05_meter_pro_gate_dialog"
 - tapOn:
     id: "pro_dialog_close_btn"
 - assertNotVisible:
@@ -65,7 +65,7 @@ appId: io.appfactory.decibelforge
     direction: DOWN
 - assertVisible:
     id: "exposure_reference_scale_list"
-- takeScreenshot: "maestro-artifacts/buttons/06_meter_exposure_scale"
+- takeScreenshot: "06_meter_exposure_scale"
 - tapOn:
     id: "toggle_reference_scale_btn"
 - assertNotVisible:
@@ -78,4 +78,4 @@ appId: io.appfactory.decibelforge
     id: "meter_open_rta_btn"
 - assertVisible:
     id: "rta_canvas"
-- takeScreenshot: "maestro-artifacts/buttons/07_meter_to_rta"
+- takeScreenshot: "07_meter_to_rta"

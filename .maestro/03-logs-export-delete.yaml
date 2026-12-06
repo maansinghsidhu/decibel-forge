@@ -17,7 +17,7 @@ appId: io.appfactory.decibelforge
     id: "export_csv_btn"
 - assertVisible:
     id: "pro_dialog_open_settings"
-- takeScreenshot: "maestro-artifacts/buttons/13_logs_free_export_gate"
+- takeScreenshot: "13_logs_free_export_gate"
 - tapOn:
     id: "pro_dialog_open_settings"
 - assertVisible:
@@ -39,19 +39,19 @@ appId: io.appfactory.decibelforge
 - extendedWaitUntil:
     visible: "Stop & Save.*"
     timeout: 5000
-- takeScreenshot: "maestro-artifacts/buttons/14_meter_logging_active"
+- takeScreenshot: "14_meter_logging_active"
 - tapOn:
     id: "toggle_logging_btn"
 - extendedWaitUntil:
     visible:
       id: "meter_status_notice"
     timeout: 5000
-- takeScreenshot: "maestro-artifacts/buttons/15_meter_log_saved"
+- takeScreenshot: "15_meter_log_saved"
 - tapOn:
     id: "nav_logs"
 - assertVisible:
     id: "session_card_0"
-- takeScreenshot: "maestro-artifacts/buttons/16_logs_pro_new_session"
+- takeScreenshot: "16_logs_pro_new_session"
 - scrollUntilVisible:
     element:
       id: "export_csv_btn"
@@ -67,23 +67,23 @@ appId: io.appfactory.decibelforge
       id: "export_sha256_badge"
     direction: DOWN
 - assertVisible: "Verified .*\\.csv"
-- takeScreenshot: "maestro-artifacts/buttons/17_logs_export_csv"
+- takeScreenshot: "17_logs_export_csv"
 - tapOn:
     id: "export_json_btn"
 - extendedWaitUntil:
     visible: "Verified .*\\.json"
     timeout: 5000
-- takeScreenshot: "maestro-artifacts/buttons/18_logs_export_json"
+- takeScreenshot: "18_logs_export_json"
 - tapOn:
     id: "export_pdf_btn"
 - extendedWaitUntil:
     visible: "Verified .*\\.pdf"
     timeout: 5000
-- takeScreenshot: "maestro-artifacts/buttons/19_logs_export_pdf"
+- takeScreenshot: "19_logs_export_pdf"
 - tapOn:
     id: "export_share_btn"
 - waitForAnimationToEnd
-- takeScreenshot: "maestro-artifacts/buttons/20_logs_export_share_sheet"
+- takeScreenshot: "20_logs_export_share_sheet"
 - pressKey: back
 - waitForAnimationToEnd
 - scrollUntilVisible:
@@ -104,4 +104,4 @@ appId: io.appfactory.decibelforge
     visible:
       id: "logs_status_banner"
     timeout: 5000
-- takeScreenshot: "maestro-artifacts/buttons/21_logs_session_deleted"
+- takeScreenshot: "21_logs_session_deleted"
