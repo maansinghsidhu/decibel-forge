@@ -46,7 +46,13 @@ else
   MAESTRO_EXIT=1
 fi
 
-find . -maxdepth 1 -name '*.png' -exec mv {} maestro-artifacts/buttons/ \; || true
+echo "Collecting Maestro button screenshots..."
+find . "$HOME/.maestro" -type f -name '[0-9][0-9]_*.png' ! -path './maestro-artifacts/buttons/*' -exec cp -f {} maestro-artifacts/buttons/ \; || true
+if [ -z "$(find maestro-artifacts/buttons -maxdepth 1 -name '*.png')" ]; then
+  echo "Fallback: collecting any Maestro PNGs..."
+  find . "$HOME/.maestro" -type f -name '*.png' ! -path './maestro-artifacts/i18n/*' ! -path './maestro-artifacts/buttons/*' ! -path './app/*' -exec cp -f {} maestro-artifacts/buttons/ \; || true
+fi
+ls -la maestro-artifacts/buttons/ || true
 adb shell pkill -2 screenrecord || true
 wait "$REC_PID" || true
 sleep 2
@@ -124,6 +130,11 @@ PY
 
 if [ "$CRASH_FOUND" -ne 0 ]; then
   echo "ERROR: Crash detected during 13-language sweep."
+  exit 1
+fi
+
+if [ -z "$(find maestro-artifacts/buttons -maxdepth 1 -name '*.png')" ]; then
+  echo "ERROR: No button screenshots found in maestro-artifacts/buttons/."
   exit 1
 fi
 
