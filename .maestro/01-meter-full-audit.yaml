@@ -1,0 +1,81 @@
+appId: io.appfactory.decibelforge
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Close app"
+    optional: true
+- assertVisible: "DecibelForge"
+- assertVisible:
+    id: "meter_db_readout"
+- assertVisible:
+    id: "meter_unit_label"
+    text: "dBA"
+- takeScreenshot: "01_meter_launch_dba"
+- tapOn:
+    id: "weighting_C"
+- assertVisible:
+    id: "meter_unit_label"
+    text: "dBC"
+- tapOn:
+    id: "weighting_Z"
+- assertVisible:
+    id: "meter_unit_label"
+    text: "dBZ"
+- takeScreenshot: "02_meter_weighting_dbz"
+- tapOn:
+    id: "weighting_A"
+- assertVisible:
+    id: "meter_unit_label"
+    text: "dBA"
+- tapOn:
+    id: "time_weighting_SLOW"
+- assertVisible: "SLOW (1.0S)"
+- tapOn:
+    id: "time_weighting_IMPULSE"
+- assertVisible: "IMPULSE (35MS)"
+- takeScreenshot: "03_meter_time_impulse"
+- tapOn:
+    id: "time_weighting_FAST"
+- assertVisible: "FAST (125MS)"
+- tapOn:
+    id: "quick_source_toggle"
+- assertVisible: "LAB"
+- takeScreenshot: "04_meter_source_lab"
+- tapOn:
+    id: "reset_stats_btn"
+- tapOn:
+    id: "toggle_logging_btn"
+- assertVisible:
+    id: "pro_dialog_open_settings"
+- takeScreenshot: "05_meter_pro_gate_dialog"
+- tapOn:
+    id: "pro_dialog_close_btn"
+- assertNotVisible:
+    id: "pro_dialog_open_settings"
+- scrollUntilVisible:
+    element:
+      id: "toggle_reference_scale_btn"
+    direction: DOWN
+- tapOn:
+    id: "toggle_reference_scale_btn"
+- scrollUntilVisible:
+    element:
+      id: "exposure_reference_scale_list"
+    direction: DOWN
+- assertVisible:
+    id: "exposure_reference_scale_list"
+- takeScreenshot: "06_meter_exposure_scale"
+- tapOn:
+    id: "toggle_reference_scale_btn"
+- assertNotVisible:
+    id: "exposure_reference_scale_list"
+- scrollUntilVisible:
+    element:
+      id: "meter_open_rta_btn"
+    direction: UP
+- tapOn:
+    id: "meter_open_rta_btn"
+- assertVisible:
+    id: "rta_canvas"
+- takeScreenshot: "07_meter_to_rta"

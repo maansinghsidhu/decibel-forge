@@ -207,7 +207,7 @@ private fun MeterTopHeader(state: MeterUiState, onToggleSource: () -> Unit) {
                 text = stringResource(R.string.meter_header_subtitle, calOffsetText, sourceLabel),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -428,6 +428,7 @@ private fun LoggingActionRow(state: MeterUiState, onToggleLogging: () -> Unit, o
                 text = status,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier.testTag("meter_status_notice"),
             )
         }
     }
@@ -489,7 +490,10 @@ private fun SafeExposureCard(snapshot: AcousticSnapshot, expanded: Boolean, onTo
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
-            TextButton(onClick = onToggleExpand) {
+            TextButton(
+                onClick = onToggleExpand,
+                modifier = Modifier.testTag("toggle_reference_scale_btn"),
+            ) {
                 Text(
                     stringResource(if (expanded) R.string.meter_hide_scale else R.string.meter_show_scale),
                     maxLines = 1,
@@ -505,26 +509,28 @@ private fun SafeExposureCard(snapshot: AcousticSnapshot, expanded: Boolean, onTo
 
 @Composable
 private fun ExposureReferenceScaleList() {
-    AcousticReferenceCatalog.splReferenceScale.forEach { anchor ->
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text =
-                stringResource(
-                    R.string.meter_scale_entry_format,
-                    anchor.dbA,
-                    stringResource(AcousticReferenceCatalog.anchorTitleRes(anchor.dbA)),
-                ),
-                style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.weight(1f).padding(end = 8.dp),
-            )
-            Text(
-                text = stringResource(AcousticReferenceCatalog.anchorExposureNoteRes(anchor.dbA)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    Column(modifier = Modifier.fillMaxWidth().testTag("exposure_reference_scale_list")) {
+        AcousticReferenceCatalog.splReferenceScale.forEach { anchor ->
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text =
+                    stringResource(
+                        R.string.meter_scale_entry_format,
+                        anchor.dbA,
+                        stringResource(AcousticReferenceCatalog.anchorTitleRes(anchor.dbA)),
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                )
+                Text(
+                    text = stringResource(AcousticReferenceCatalog.anchorExposureNoteRes(anchor.dbA)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

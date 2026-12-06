@@ -68,13 +68,14 @@ fun RtaScreen(viewModel: MeterViewModel, modifier: Modifier = Modifier) {
                 Text(
                     text = stringResource(R.string.rta_header_title),
                     style = MaterialTheme.typography.headlineMedium,
-                    maxLines = 1,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = stringResource(R.string.rta_header_subtitle),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -146,6 +147,7 @@ private fun RtaAnalyzerCard(
             color = MaterialTheme.colorScheme.primary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag("rta_peak_readout"),
         )
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(
@@ -157,6 +159,7 @@ private fun RtaAnalyzerCard(
                     selected = state.preferences.weighting == w,
                     onClick = { onSelectWeighting(w) },
                     label = { Text(w.unitLabel, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
+                    modifier = Modifier.testTag("rta_weighting_${w.name}"),
                 )
             }
         }

@@ -85,18 +85,18 @@ fun AnalogVuGauge(
     val formattedDb = String.format(Locale.US, "%.1f", safeCurrentDb)
     val gaugeCd = stringResource(R.string.cd_analog_vu_gauge, formattedDb, unitLabel, timeWeightingLabel)
     Box(
-        modifier = modifier.fillMaxWidth().height(226.dp),
+        modifier = modifier.fillMaxWidth().height(252.dp),
         contentAlignment = Alignment.BottomCenter,
     ) {
         Canvas(
             modifier =
             Modifier
                 .fillMaxWidth()
-                .height(226.dp)
+                .height(252.dp)
                 .semantics { contentDescription = gaugeCd },
         ) {
-            val radius = minOf(size.width, size.height * 1.45f) * 0.43f
-            val center = Offset(size.width / 2f, size.height * 0.72f)
+            val radius = minOf(size.width, size.height * 1.35f) * 0.41f
+            val center = Offset(size.width / 2f, size.height * 0.54f)
             drawArcZones(center, radius, palette)
             drawGraduatedTicks(center, radius, safeThresholdDb, lMaxDb, palette)
             drawNeedle(
@@ -124,7 +124,7 @@ private fun VuReadoutOverlay(
     isThresholdExceeded: Boolean,
 ) {
     Column(
-        modifier = Modifier.padding(bottom = 8.dp),
+        modifier = Modifier.padding(bottom = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {

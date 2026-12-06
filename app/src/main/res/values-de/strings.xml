@@ -25,9 +25,9 @@
     <!-- Navigation -->
     <string name="nav_meter">Pegel</string>
     <string name="nav_rta">RTA</string>
-    <string name="nav_logs">Protokolle</string>
+    <string name="nav_logs">Verlauf</string>
     <string name="nav_room">Raum</string>
-    <string name="nav_settings">Einstellungen</string>
+    <string name="nav_settings">Optionen</string>
 
     <!-- Common Actions & Badges -->
     <string name="action_cancel">Abbrechen</string>
@@ -232,7 +232,7 @@
     <string name="settings_foss_header">OFFLINE-DATENSCHUTZGARANTIE</string>
     <string name="settings_foss_badge" formatted="false">100% Offline-FOSS-Edition • Keine Netzwerkberechtigung • Kein Tracking</string>
     <string name="settings_foss_desc">Alle Akustiksitzungen und Kalibrierungsdaten bleiben ausschließlich auf Ihrem Gerät.</string>
-    <string name="settings_foss_export">Lokale Sicherung exportieren (JSON)</string>
+    <string name="settings_foss_export">Lokales Backup exportieren (JSON)</string>
     <string name="settings_sync_last">Zuletzt synchronisiert: %1$s</string>
     <string name="settings_sync_never">Noch nicht synchronisiert</string>
     <string name="settings_syncing">Synchronisiere...</string>
@@ -382,4 +382,7 @@
     <string name="sub_btn_unlock_foss">%1$s Pro-Toolkit freischalten</string>
     <string name="sub_btn_unlock_play">%1$s freischalten (%2$s)</string>
     <string name="sub_btn_restore">Wiederherstellen</string>
+    <string name="auth_error_google_signin">Google-Anmeldung konnte nicht abgeschlossen werden.</string>
+    <string name="auth_error_auth_failed">Authentifizierung fehlgeschlagen. Bitte erneut versuchen.</string>
+    <string name="auth_error_reset_send">E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden.</string>
 </resources>

@@ -382,4 +382,7 @@
     <string name="sub_btn_unlock_foss">Buka Toolkit Pro %1$s</string>
     <string name="sub_btn_unlock_play">Buka %1$s (%2$s)</string>
     <string name="sub_btn_restore">Pulihkan</string>
+    <string name="auth_error_google_signin">Tidak dapat menyelesaikan login Google.</string>
+    <string name="auth_error_auth_failed">Autentikasi gagal. Silakan coba lagi.</string>
+    <string name="auth_error_reset_send">Tidak dapat mengirim email reset kata sandi.</string>
 </resources>

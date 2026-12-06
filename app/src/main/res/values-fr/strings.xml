@@ -382,4 +382,7 @@
     <string name="sub_btn_unlock_foss">Débloquer Pro %1$s</string>
     <string name="sub_btn_unlock_play">Débloquer %1$s (%2$s)</string>
     <string name="sub_btn_restore">Restaurer</string>
+    <string name="auth_error_google_signin">Impossible de terminer la connexion Google.</string>
+    <string name="auth_error_auth_failed">Échec de l’authentification. Veuillez réessayer.</string>
+    <string name="auth_error_reset_send">Impossible d’envoyer l’e-mail de réinitialisation du mot de passe.</string>
 </resources>

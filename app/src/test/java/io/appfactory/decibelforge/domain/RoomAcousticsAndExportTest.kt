@@ -54,6 +54,17 @@ class RoomAcousticsAndExportTest {
     }
 
     @Test
+    fun `rt60 analyzer reports insufficient decay samples on flat ambient noise`() {
+        val flatAmbient = List(25) { 42.0f }
+        val room = RoomDimensionsMeters(lengthM = 5.0f, widthM = 4.0f, heightM = 2.7f)
+
+        val result = RoomAcousticsAnalyzer.analyzeDecayEnvelope(flatAmbient, 40f, emptyList(), room)
+
+        assertEquals(0f, result.rt60Seconds, 0.001f)
+        assertEquals("Insufficient Decay Samples", result.roomCharacter)
+    }
+
+    @Test
     fun `report exporter generates signed csv and json with tamper-evident sha256`() {
         val session =
             AcousticSession(

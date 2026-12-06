@@ -382,4 +382,7 @@
     <string name="sub_btn_unlock_foss">%1$s Pro Araç Setini Aç</string>
     <string name="sub_btn_unlock_play">%1$s Aç (%2$s)</string>
     <string name="sub_btn_restore">Geri Yükle</string>
+    <string name="auth_error_google_signin">Google ile oturum açma tamamlanamadı.</string>
+    <string name="auth_error_auth_failed">Kimlik doğrulama başarısız oldu. Lütfen tekrar deneyin.</string>
+    <string name="auth_error_reset_send">Şifre sıfırlama e-postası gönderilemedi.</string>
 </resources>

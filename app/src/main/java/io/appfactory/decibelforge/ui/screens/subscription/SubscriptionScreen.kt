@@ -123,14 +123,14 @@ private fun SubscriptionTopBar(tier: AppTier, onBack: () -> Unit) {
             Text(
                 text = stringResource(R.string.sub_header_title),
                 style = MaterialTheme.typography.headlineMedium,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(R.string.sub_header_subtitle),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -175,6 +175,7 @@ private fun CurrentPlanStatusCard(isPro: Boolean, statusMessage: String?) {
                 text = statusMessage,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier.testTag("subscription_status_msg"),
             )
         }
     }
@@ -384,10 +385,16 @@ private fun SubscriptionActionCard(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
         ) {
-            TextButton(onClick = onOpenTerms) {
+            TextButton(
+                onClick = onOpenTerms,
+                modifier = Modifier.testTag("subscription_terms_btn"),
+            ) {
                 Text(stringResource(R.string.settings_terms_of_service), style = MaterialTheme.typography.labelMedium)
             }
-            TextButton(onClick = onOpenPrivacy) {
+            TextButton(
+                onClick = onOpenPrivacy,
+                modifier = Modifier.testTag("subscription_privacy_btn"),
+            ) {
                 Text(stringResource(R.string.settings_privacy_policy), style = MaterialTheme.typography.labelMedium)
             }
         }

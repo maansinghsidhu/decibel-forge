@@ -71,11 +71,12 @@ fun LogsScreen(viewModel: LogsViewModel, onOpenSettings: () -> Unit, modifier: M
                 text = state.statusMessage.orEmpty(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.testTag("logs_status_banner"),
             )
         }
 
         if (state.sessions.isEmpty()) {
-            InstrumentCard {
+            InstrumentCard(modifier = Modifier.testTag("logs_empty_state")) {
                 Text(
                     text = stringResource(R.string.logs_empty_state),
                     style = MaterialTheme.typography.bodyLarge,
@@ -131,13 +132,14 @@ private fun LogsHeader(tier: AppTier) {
             Text(
                 text = stringResource(R.string.logs_header_title),
                 style = MaterialTheme.typography.headlineMedium,
-                maxLines = 1,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(R.string.logs_header_subtitle),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -363,7 +365,10 @@ private fun SessionExportSection(
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                     )
                 }
-                TextButton(onClick = { onShareArtifact(lastExport) }) {
+                TextButton(
+                    onClick = { onShareArtifact(lastExport) },
+                    modifier = Modifier.testTag("export_share_btn"),
+                ) {
                     Text(stringResource(R.string.action_share))
                 }
             }

@@ -308,14 +308,14 @@ private fun SettingsHeader(tier: AppTier) {
             Text(
                 text = stringResource(R.string.settings_header_title),
                 style = MaterialTheme.typography.headlineMedium,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(R.string.settings_header_subtitle),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -342,7 +342,10 @@ private fun StatusBanner(message: String, onDismiss: () -> Unit) {
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("settings_status_dismiss_btn"),
+            ) {
                 Text(stringResource(R.string.action_dismiss), style = MaterialTheme.typography.labelMedium)
             }
         }
@@ -445,7 +448,7 @@ private fun FossPrivacyCard(onExportLocalBackup: () -> Unit) {
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 stringResource(R.string.settings_foss_export),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -697,6 +700,7 @@ private fun ThresholdAlertCard(
                 Switch(
                     checked = state.preferences.thresholdHapticsEnabled,
                     onCheckedChange = onToggleHaptics,
+                    modifier = Modifier.testTag("threshold_haptics_switch"),
                 )
             }
         }
@@ -759,6 +763,7 @@ private fun AppearanceCard(
             Switch(
                 checked = state.preferences.peakHoldEnabled,
                 onCheckedChange = onPeakHoldChange,
+                modifier = Modifier.testTag("peak_hold_switch"),
             )
         }
     }
@@ -820,7 +825,7 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
             OutlinedButton(
                 onClick = { openStoreListing(context) },
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag("about_star_btn"),
             ) {
                 Icon(Icons.Outlined.StarOutline, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(modifier = Modifier.width(4.dp))
@@ -833,7 +838,7 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
             OutlinedButton(
                 onClick = { shareApp(context) },
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag("about_share_btn"),
             ) {
                 Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(modifier = Modifier.width(4.dp))
@@ -842,7 +847,7 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
             OutlinedButton(
                 onClick = { sendFeedback(context) },
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag("about_feedback_btn"),
             ) {
                 Icon(Icons.Outlined.Feedback, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(modifier = Modifier.width(4.dp))
@@ -869,7 +874,10 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            TextButton(onClick = onOpenLicenses) {
+            TextButton(
+                onClick = onOpenLicenses,
+                modifier = Modifier.testTag("about_licenses_btn"),
+            ) {
                 Text(stringResource(R.string.settings_licenses), style = MaterialTheme.typography.labelMedium)
             }
         }

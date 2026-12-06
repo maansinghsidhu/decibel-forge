@@ -78,10 +78,11 @@ object RoomAcousticsAnalyzer {
     private fun resolveRt60(t20Sec: Float, t30Sec: Float): Float = when {
         t30Sec > 0.05f -> t30Sec
         t20Sec > 0.05f -> t20Sec
-        else -> 0.35f
+        else -> 0f
     }
 
     private fun classifyRoomCharacter(rt60: Float): String = when {
+        rt60 <= 0f -> "Insufficient Decay Samples"
         rt60 < 0.25f -> "Dry / Dead Vocal Booth"
         rt60 < 0.45f -> "Controlled Studio / Desk"
         rt60 < 0.70f -> "Balanced Living / Listening Room"

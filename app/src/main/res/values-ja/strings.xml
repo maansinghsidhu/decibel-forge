@@ -382,4 +382,7 @@
     <string name="sub_btn_unlock_foss">%1$s Proをアンロック</string>
     <string name="sub_btn_unlock_play">%1$s を購入 (%2$s)</string>
     <string name="sub_btn_restore">復元</string>
+    <string name="auth_error_google_signin">Google ログインを完了できませんでした。</string>
+    <string name="auth_error_auth_failed">認証に失敗しました。もう一度お試しください。</string>
+    <string name="auth_error_reset_send">パスワード再設定メールを送信できませんでした。</string>
 </resources>

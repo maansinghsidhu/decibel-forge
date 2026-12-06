@@ -382,4 +382,7 @@
     <string name="sub_btn_unlock_foss">Desbloquear Kit Pro %1$s</string>
     <string name="sub_btn_unlock_play">Desbloquear %1$s (%2$s)</string>
     <string name="sub_btn_restore">Restaurar</string>
+    <string name="auth_error_google_signin">Não foi possível concluir o login com o Google.</string>
+    <string name="auth_error_auth_failed">Falha na autenticação. Tente novamente.</string>
+    <string name="auth_error_reset_send">Não foi possível enviar o e-mail de redefinição de senha.</string>
 </resources>

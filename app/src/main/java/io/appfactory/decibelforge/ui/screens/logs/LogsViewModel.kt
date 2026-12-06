@@ -98,7 +98,11 @@ class LogsViewModel(
     }
 
     fun selectSession(sessionId: String) {
-        selectedSessionId.value = sessionId
+        if (selectedSessionId.value != sessionId) {
+            selectedSessionId.value = sessionId
+            lastExport.value = null
+            statusMessage.value = null
+        }
     }
 
     fun deleteSession(sessionId: String) {
@@ -107,6 +111,7 @@ class LogsViewModel(
             if (selectedSessionId.value == sessionId) {
                 selectedSessionId.value = null
             }
+            lastExport.value = null
             statusMessage.value = appContext.getString(R.string.logs_status_deleted)
         }
     }

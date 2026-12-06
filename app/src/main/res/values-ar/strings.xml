@@ -382,4 +382,7 @@
     <string name="sub_btn_unlock_foss">افتح حزمة Pro %1$s</string>
     <string name="sub_btn_unlock_play">فتح %1$s (%2$s)</string>
     <string name="sub_btn_restore">استعادة</string>
+    <string name="auth_error_google_signin">تعذّر إكمال تسجيل الدخول عبر Google.</string>
+    <string name="auth_error_auth_failed">فشلت المصادقة. يُرجى المحاولة مرة أخرى.</string>
+    <string name="auth_error_reset_send">تعذّر إرسال بريد إعادة تعيين كلمة المرور.</string>
 </resources>
