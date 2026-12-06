@@ -1,0 +1,107 @@
+appId: io.appfactory.decibelforge
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Close app"
+    optional: true
+- tapOn:
+    id: "nav_logs"
+- assertVisible:
+    id: "session_card_0"
+- scrollUntilVisible:
+    element:
+      id: "export_csv_btn"
+    direction: DOWN
+- tapOn:
+    id: "export_csv_btn"
+- assertVisible:
+    id: "pro_dialog_open_settings"
+- takeScreenshot: "maestro-artifacts/buttons/13_logs_free_export_gate"
+- tapOn:
+    id: "pro_dialog_open_settings"
+- assertVisible:
+    id: "subscription_status_label"
+    text: "Free Instrument Tier"
+- tapOn:
+    id: "plan_YEARLY"
+- tapOn:
+    id: "subscription_upgrade_btn"
+- extendedWaitUntil:
+    visible: "DecibelForge Pro Active"
+    timeout: 5000
+- tapOn:
+    id: "subscription_back_btn"
+- tapOn:
+    id: "nav_meter"
+- tapOn:
+    id: "toggle_logging_btn"
+- extendedWaitUntil:
+    visible: "Stop & Save.*"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/14_meter_logging_active"
+- tapOn:
+    id: "toggle_logging_btn"
+- extendedWaitUntil:
+    visible:
+      id: "meter_status_notice"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/15_meter_log_saved"
+- tapOn:
+    id: "nav_logs"
+- assertVisible:
+    id: "session_card_0"
+- takeScreenshot: "maestro-artifacts/buttons/16_logs_pro_new_session"
+- scrollUntilVisible:
+    element:
+      id: "export_csv_btn"
+    direction: DOWN
+- tapOn:
+    id: "export_csv_btn"
+- extendedWaitUntil:
+    visible:
+      id: "export_sha256_badge"
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      id: "export_sha256_badge"
+    direction: DOWN
+- assertVisible: "Verified .*\\.csv"
+- takeScreenshot: "maestro-artifacts/buttons/17_logs_export_csv"
+- tapOn:
+    id: "export_json_btn"
+- extendedWaitUntil:
+    visible: "Verified .*\\.json"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/18_logs_export_json"
+- tapOn:
+    id: "export_pdf_btn"
+- extendedWaitUntil:
+    visible: "Verified .*\\.pdf"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/19_logs_export_pdf"
+- tapOn:
+    id: "export_share_btn"
+- waitForAnimationToEnd
+- takeScreenshot: "maestro-artifacts/buttons/20_logs_export_share_sheet"
+- pressKey: back
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "session_card_1"
+    direction: UP
+- tapOn:
+    id: "session_card_1"
+- assertNotVisible:
+    id: "export_sha256_badge"
+- scrollUntilVisible:
+    element:
+      id: "delete_session_btn"
+    direction: DOWN
+- tapOn:
+    id: "delete_session_btn"
+- extendedWaitUntil:
+    visible:
+      id: "logs_status_banner"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/21_logs_session_deleted"

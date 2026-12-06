@@ -160,7 +160,10 @@ fun ProPreviewPromptDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("pro_dialog_close_btn"),
+            ) {
                 Text(stringResource(R.string.action_close))
             }
         },

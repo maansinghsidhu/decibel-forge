@@ -65,6 +65,7 @@ internal fun LanguageSectionCard(onOpenLanguagePicker: () -> Unit) {
                         text = currentLanguage,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("language_current_label"),
                     )
                 }
             }
@@ -98,6 +99,7 @@ internal fun LanguagePickerDialog(onDismiss: () -> Unit) {
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
+                            .testTag("locale_option_${tag.ifEmpty { "system" }}")
                             .selectable(
                                 selected = selected,
                                 role = Role.RadioButton,
@@ -118,7 +120,10 @@ internal fun LanguagePickerDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("language_picker_cancel_btn"),
+            ) {
                 Text(stringResource(R.string.action_cancel))
             }
         },

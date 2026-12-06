@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.appfactory.decibelforge.R
 import io.appfactory.decibelforge.domain.engine.AcousticReferenceCatalog
 import io.appfactory.decibelforge.domain.model.ProFeatureGate
+import io.appfactory.decibelforge.domain.model.RoomDimensionsMeters
 import io.appfactory.decibelforge.domain.model.Rt60DecayResult
 import io.appfactory.decibelforge.domain.model.StandingWaveMode
 import io.appfactory.decibelforge.platform.AppTier
@@ -149,24 +150,43 @@ private fun RoomGeometryCard(
             )
         }
         Spacer(modifier = Modifier.height(8.dp))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
+        RoomPresetRow(dimensions = state.dimensions, onPreset = onPreset)
+    }
+}
+
+private data class RoomPreset(
+    val tag: String,
+    val labelRes: Int,
+    val lengthM: Float,
+    val widthM: Float,
+    val heightM: Float,
+)
+
+private val ROOM_PRESETS =
+    listOf(
+        RoomPreset("room_preset_booth", R.string.room_preset_booth, 2.4f, 2.0f, 2.3f),
+        RoomPreset("room_preset_studio", R.string.room_preset_studio, 4.8f, 3.6f, 2.7f),
+        RoomPreset("room_preset_living", R.string.room_preset_living, 6.0f, 4.5f, 2.9f),
+    )
+
+private fun matchesPreset(dims: RoomDimensionsMeters, preset: RoomPreset): Boolean =
+    kotlin.math.abs(dims.lengthM - preset.lengthM) < 0.05f &&
+        kotlin.math.abs(dims.widthM - preset.widthM) < 0.05f &&
+        kotlin.math.abs(dims.heightM - preset.heightM) < 0.05f
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RoomPresetRow(dimensions: RoomDimensionsMeters, onPreset: (Float, Float, Float) -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        ROOM_PRESETS.forEach { preset ->
             FilterChip(
-                selected = false,
-                onClick = { onPreset(2.4f, 2.0f, 2.3f) },
-                label = { Text(stringResource(R.string.room_preset_booth), maxLines = 1) },
-            )
-            FilterChip(
-                selected = false,
-                onClick = { onPreset(4.8f, 3.6f, 2.7f) },
-                label = { Text(stringResource(R.string.room_preset_studio), maxLines = 1) },
-            )
-            FilterChip(
-                selected = false,
-                onClick = { onPreset(6.0f, 4.5f, 2.9f) },
-                label = { Text(stringResource(R.string.room_preset_living), maxLines = 1) },
+                selected = matchesPreset(dimensions, preset),
+                onClick = { onPreset(preset.lengthM, preset.widthM, preset.heightM) },
+                label = { Text(stringResource(preset.labelRes), maxLines = 1) },
+                modifier = Modifier.testTag(preset.tag),
             )
         }
     }
@@ -202,6 +222,7 @@ private fun ProLockedRoomCard(previewModes: List<StandingWaveMode>, onOpenSettin
             text = stringResource(R.string.room_preview_modes, top3),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.secondary,
+            modifier = Modifier.testTag("room_preview_modes_text"),
         )
         Spacer(modifier = Modifier.height(10.dp))
         Button(
@@ -273,6 +294,7 @@ private fun Rt60ActionCard(
                 text = localizedRoomCharacter(result),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier.testTag("room_character_label"),
             )
             Spacer(modifier = Modifier.height(8.dp))
             Rt60DecayChart(decayPointsDb = result.decayCurvePointsDb)
@@ -352,7 +374,7 @@ private fun localizedAxisLabel(axis: String): String = when (axis) {
 
 @Composable
 private fun localizedRoomCharacter(result: Rt60DecayResult): String {
-    if (result.decayCurvePointsDb.size < 4 && result.rt60Seconds == 0f) {
+    if (result.rt60Seconds <= 0f) {
         return stringResource(R.string.room_char_insufficient)
     }
     return when {

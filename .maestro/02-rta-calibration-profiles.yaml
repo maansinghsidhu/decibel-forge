@@ -1,0 +1,84 @@
+appId: io.appfactory.decibelforge
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Close app"
+    optional: true
+- tapOn:
+    id: "nav_rta"
+- assertVisible:
+    id: "rta_canvas"
+- assertVisible:
+    id: "calibration_readout"
+    text: "+0.0 dB"
+- takeScreenshot: "maestro-artifacts/buttons/08_rta_initial"
+- tapOn:
+    id: "rta_weighting_C"
+- tapOn:
+    id: "rta_canvas"
+- assertVisible:
+    id: "rta_peak_readout"
+    text: ".*Hz:.*dB.*"
+- takeScreenshot: "maestro-artifacts/buttons/09_rta_band_inspected"
+- tapOn:
+    id: "clear_peaks_btn"
+- scrollUntilVisible:
+    element:
+      id: "cal_plus_btn"
+    direction: DOWN
+- tapOn:
+    id: "cal_plus_btn"
+- assertVisible:
+    id: "calibration_readout"
+    text: "+0.5 dB"
+- tapOn:
+    id: "cal_plus_btn"
+- assertVisible:
+    id: "calibration_readout"
+    text: "+1.0 dB"
+- takeScreenshot: "maestro-artifacts/buttons/10_rta_cal_plus"
+- tapOn:
+    id: "cal_minus_btn"
+- assertVisible:
+    id: "calibration_readout"
+    text: "+0.5 dB"
+- tapOn:
+    id: "cal_reset_btn"
+- assertVisible:
+    id: "calibration_readout"
+    text: "+0.0 dB"
+- scrollUntilVisible:
+    element:
+      id: "profile_CONCERT_PEAK"
+    direction: DOWN
+- tapOn:
+    id: "profile_CONCERT_PEAK"
+- takeScreenshot: "maestro-artifacts/buttons/11_rta_profile_concert"
+- scrollUntilVisible:
+    element:
+      id: "profile_CALIBRATION_TONE_1KHZ"
+    direction: DOWN
+- tapOn:
+    id: "profile_CALIBRATION_TONE_1KHZ"
+- scrollUntilVisible:
+    element:
+      id: "profile_QUIET_STUDIO"
+    direction: DOWN
+- tapOn:
+    id: "profile_QUIET_STUDIO"
+- scrollUntilVisible:
+    element:
+      id: "source_mic_btn"
+    direction: DOWN
+- tapOn:
+    id: "source_mic_btn"
+- tapOn:
+    id: "source_simulated_btn"
+- scrollUntilVisible:
+    element:
+      id: "profile_OFFICE_CONVERSATION"
+    direction: DOWN
+- tapOn:
+    id: "profile_OFFICE_CONVERSATION"
+- takeScreenshot: "maestro-artifacts/buttons/12_rta_profile_office"

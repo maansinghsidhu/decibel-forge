@@ -382,4 +382,7 @@
     <string name="sub_btn_unlock_foss">%1$s Pro टूलकिट अनलॉक करें</string>
     <string name="sub_btn_unlock_play">%1$s अनलॉक करें (%2$s)</string>
     <string name="sub_btn_restore">पुनर्स्थापित करें</string>
+    <string name="auth_error_google_signin">Google साइन-इन पूरा नहीं हो सका।</string>
+    <string name="auth_error_auth_failed">प्रमाणीकरण विफल रहा। कृपया पुनः प्रयास करें।</string>
+    <string name="auth_error_reset_send">पासवर्ड रीसेट ईमेल नहीं भेजा जा सका।</string>
 </resources>

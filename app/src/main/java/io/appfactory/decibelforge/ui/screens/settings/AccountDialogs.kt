@@ -55,7 +55,10 @@ fun LogoutConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("logout_cancel_btn"),
+            ) {
                 Text(stringResource(R.string.action_cancel))
             }
         },
@@ -110,7 +113,10 @@ fun DeleteAccountStep1Dialog(onContinue: () -> Unit, onDismiss: () -> Unit) {
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("delete_step1_cancel_btn"),
+            ) {
                 Text(stringResource(R.string.action_cancel))
             }
         },
@@ -282,7 +288,10 @@ fun ClearCacheConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("clear_cache_cancel_btn"),
+            ) {
                 Text(stringResource(R.string.action_cancel))
             }
         },

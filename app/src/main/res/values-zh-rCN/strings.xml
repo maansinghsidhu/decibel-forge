@@ -382,4 +382,7 @@
     <string name="sub_btn_unlock_foss">解锁 %1$s Pro 工具包</string>
     <string name="sub_btn_unlock_play">解锁 %1$s (%2$s)</string>
     <string name="sub_btn_restore">恢复购买</string>
+    <string name="auth_error_google_signin">无法完成 Google 登录。</string>
+    <string name="auth_error_auth_failed">身份验证失败，请重试。</string>
+    <string name="auth_error_reset_send">无法发送密码重置邮件。</string>
 </resources>

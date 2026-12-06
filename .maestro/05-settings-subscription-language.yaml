@@ -1,0 +1,187 @@
+appId: io.appfactory.decibelforge
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Close app"
+    optional: true
+- tapOn:
+    id: "nav_settings"
+- assertVisible:
+    id: "tier_status_label"
+    text: "Free Tier Active"
+- takeScreenshot: "maestro-artifacts/buttons/27_settings_free"
+- tapOn:
+    id: "foss_local_backup_btn"
+- waitForAnimationToEnd
+- pressKey: back
+- waitForAnimationToEnd
+- assertVisible:
+    id: "settings_status_banner"
+- tapOn:
+    id: "settings_status_dismiss_btn"
+- scrollUntilVisible:
+    element:
+      id: "open_subscription_btn"
+    direction: DOWN
+- tapOn:
+    id: "open_subscription_btn"
+- tapOn:
+    id: "plan_MONTHLY"
+- tapOn:
+    id: "plan_YEARLY"
+- tapOn:
+    id: "plan_LIFETIME"
+- takeScreenshot: "maestro-artifacts/buttons/28_subscription_plans"
+- tapOn:
+    id: "subscription_restore_btn"
+- extendedWaitUntil:
+    visible:
+      id: "subscription_status_msg"
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      id: "subscription_terms_btn"
+    direction: DOWN
+- tapOn:
+    id: "subscription_terms_btn"
+- assertVisible: "Terms of Service"
+- tapOn:
+    id: "legal_close_btn"
+- tapOn:
+    id: "subscription_privacy_btn"
+- assertVisible: "Privacy Policy"
+- tapOn:
+    id: "legal_close_btn"
+- scrollUntilVisible:
+    element:
+      id: "subscription_upgrade_btn"
+    direction: UP
+- tapOn:
+    id: "subscription_upgrade_btn"
+- extendedWaitUntil:
+    visible: "DecibelForge Pro Active"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/29_subscription_pro_active"
+- tapOn:
+    id: "subscription_back_btn"
+- scrollUntilVisible:
+    element:
+      id: "threshold_plus_btn"
+    direction: DOWN
+- tapOn:
+    id: "threshold_plus_btn"
+- assertVisible:
+    id: "threshold_readout"
+    text: "90 dB"
+- tapOn:
+    id: "threshold_minus_btn"
+- assertVisible:
+    id: "threshold_readout"
+    text: "85 dB"
+- tapOn:
+    id: "threshold_haptics_switch"
+- takeScreenshot: "maestro-artifacts/buttons/30_settings_threshold"
+- scrollUntilVisible:
+    element:
+      id: "theme_LIGHT"
+    direction: DOWN
+- tapOn:
+    id: "theme_LIGHT"
+- takeScreenshot: "maestro-artifacts/buttons/31_settings_theme_light"
+- tapOn:
+    id: "theme_SYSTEM"
+- tapOn:
+    id: "theme_DARK"
+- tapOn:
+    id: "dynamic_color_switch"
+- tapOn:
+    id: "peak_hold_switch"
+- scrollUntilVisible:
+    element:
+      id: "language_section_card"
+    direction: DOWN
+- tapOn:
+    id: "language_section_card"
+- assertVisible:
+    id: "locale_option_es"
+- takeScreenshot: "maestro-artifacts/buttons/32_settings_language_picker"
+- tapOn:
+    id: "language_picker_cancel_btn"
+- scrollUntilVisible:
+    element:
+      id: "export_local_backup_btn"
+    direction: DOWN
+- tapOn:
+    id: "export_local_backup_btn"
+- waitForAnimationToEnd
+- pressKey: back
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "clear_cache_btn"
+    direction: DOWN
+- tapOn:
+    id: "clear_cache_btn"
+- tapOn:
+    id: "confirm_clear_cache_btn"
+- scrollUntilVisible:
+    element:
+      id: "settings_status_banner"
+    direction: UP
+- assertVisible:
+    id: "settings_status_banner"
+- tapOn:
+    id: "settings_status_dismiss_btn"
+- scrollUntilVisible:
+    element:
+      id: "privacy_policy_btn"
+    direction: DOWN
+- tapOn:
+    id: "privacy_policy_btn"
+- assertVisible: "Privacy Policy"
+- tapOn:
+    id: "legal_close_btn"
+- tapOn:
+    id: "terms_of_service_btn"
+- assertVisible: "Terms of Service"
+- tapOn:
+    id: "legal_close_btn"
+- scrollUntilVisible:
+    element:
+      id: "about_share_btn"
+    direction: DOWN
+- tapOn:
+    id: "about_share_btn"
+- waitForAnimationToEnd
+- pressKey: back
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "about_licenses_btn"
+    direction: DOWN
+- tapOn:
+    id: "about_licenses_btn"
+- assertVisible: "Open-Source Licenses"
+- tapOn:
+    id: "legal_close_btn"
+- scrollUntilVisible:
+    element:
+      id: "developer_section_toggle"
+    direction: DOWN
+- tapOn:
+    id: "developer_section_toggle"
+- scrollUntilVisible:
+    element:
+      id: "pro_preview_switch"
+    direction: DOWN
+- tapOn:
+    id: "pro_preview_switch"
+- scrollUntilVisible:
+    element:
+      id: "tier_status_label"
+    direction: UP
+- assertVisible:
+    id: "tier_status_label"
+    text: "Free Tier Active"
+- takeScreenshot: "maestro-artifacts/buttons/33_settings_pro_preview_off"

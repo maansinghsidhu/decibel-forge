@@ -146,6 +146,7 @@ private fun RtaAnalyzerCard(
             color = MaterialTheme.colorScheme.primary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag("rta_peak_readout"),
         )
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(
@@ -157,6 +158,7 @@ private fun RtaAnalyzerCard(
                     selected = state.preferences.weighting == w,
                     onClick = { onSelectWeighting(w) },
                     label = { Text(w.unitLabel, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
+                    modifier = Modifier.testTag("rta_weighting_${w.name}"),
                 )
             }
         }

@@ -382,4 +382,7 @@
     <string name="sub_btn_unlock_foss">%1$s Pro-Toolkit freischalten</string>
     <string name="sub_btn_unlock_play">%1$s freischalten (%2$s)</string>
     <string name="sub_btn_restore">Wiederherstellen</string>
+    <string name="auth_error_google_signin">Google-Anmeldung konnte nicht abgeschlossen werden.</string>
+    <string name="auth_error_auth_failed">Authentifizierung fehlgeschlagen. Bitte erneut versuchen.</string>
+    <string name="auth_error_reset_send">E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden.</string>
 </resources>

@@ -112,6 +112,10 @@ class AppRootUiTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("weighting_Z").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         waitForTextInTag("meter_unit_label", "dBZ")
+
+        composeRule.onNodeWithTag("toggle_reference_scale_btn").performScrollTo().performClick()
+        waitForTagExists("exposure_reference_scale_list")
+        composeRule.onNodeWithTag("exposure_reference_scale_list").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -152,7 +156,15 @@ class AppRootUiTest {
         waitForTagExists("export_sha256_badge")
         composeRule.onNodeWithTag("export_sha256_badge").performScrollTo().assertIsDisplayed()
 
-        // Downgrade back to Free -> verify Room Acoustics gates cleanly
+        // Switching sessions clears stale export badge, and deleting displays status banner
+        composeRule.onNodeWithTag("session_card_1").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("export_sha256_badge").assertDoesNotExist()
+        composeRule.onNodeWithTag("delete_session_btn").performScrollTo().performClick()
+        waitForTagExists("logs_status_banner")
+        composeRule.onNodeWithTag("logs_status_banner").assertTextContains("Session deleted")
+
+        // Downgrade back to Free -> verify Room Acoustics gates cleanly and presets update modes
         composeRule.onNodeWithTag("nav_settings").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("pro_preview_switch").performScrollTo().performClick()
@@ -161,6 +173,8 @@ class AppRootUiTest {
 
         composeRule.onNodeWithTag("nav_room").performClick()
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("room_preset_booth").performScrollTo().performClick()
+        waitForTextInTag("room_preview_modes_text", "71.5 Hz")
         composeRule.onNodeWithTag("room_pro_unlock_btn").performScrollTo().assertIsDisplayed()
     }
 

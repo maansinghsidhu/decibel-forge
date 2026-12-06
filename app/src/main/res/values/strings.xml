@@ -384,4 +384,7 @@
     <string name="sub_btn_unlock_foss">Unlock %1$s Pro Toolkit</string>
     <string name="sub_btn_unlock_play">Unlock %1$s (%2$s)</string>
     <string name="sub_btn_restore">Restore</string>
+    <string name="auth_error_google_signin">Unable to complete Google sign-in.</string>
+    <string name="auth_error_auth_failed">Authentication failed. Please try again.</string>
+    <string name="auth_error_reset_send">Could not send password reset email.</string>
 </resources>

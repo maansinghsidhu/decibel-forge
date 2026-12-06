@@ -1,0 +1,84 @@
+appId: io.appfactory.decibelforge
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Close app"
+    optional: true
+- tapOn:
+    id: "nav_room"
+- assertVisible:
+    id: "room_pro_unlock_btn"
+- takeScreenshot: "maestro-artifacts/buttons/22_room_free_locked"
+- tapOn:
+    id: "room_preset_booth"
+- assertVisible:
+    id: "room_preview_modes_text"
+    text: ".*71\\.5 Hz.*"
+- takeScreenshot: "maestro-artifacts/buttons/23_room_preset_booth"
+- tapOn:
+    id: "room_preset_living"
+- assertVisible:
+    id: "room_preview_modes_text"
+    text: ".*28\\.6 Hz.*"
+- tapOn:
+    id: "room_preset_studio"
+- assertVisible:
+    id: "room_preview_modes_text"
+    text: ".*35\\.7 Hz.*"
+- tapOn:
+    id: "room_length_input"
+- eraseText: 6
+- inputText: "7.0"
+- hideKeyboard
+- assertVisible:
+    id: "room_preview_modes_text"
+    text: ".*24\\.5 Hz.*"
+- takeScreenshot: "maestro-artifacts/buttons/24_room_custom_dimensions"
+- scrollUntilVisible:
+    element:
+      id: "room_pro_unlock_btn"
+    direction: DOWN
+- tapOn:
+    id: "room_pro_unlock_btn"
+- tapOn:
+    id: "plan_LIFETIME"
+- tapOn:
+    id: "subscription_upgrade_btn"
+- extendedWaitUntil:
+    visible: "DecibelForge Pro Active"
+    timeout: 5000
+- tapOn:
+    id: "subscription_back_btn"
+- scrollUntilVisible:
+    element:
+      id: "run_rt60_test_btn"
+    direction: DOWN
+- tapOn:
+    id: "run_rt60_test_btn"
+- extendedWaitUntil:
+    visible:
+      id: "rt60_result_readout"
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      id: "room_character_label"
+    direction: DOWN
+- assertVisible:
+    id: "room_character_label"
+- takeScreenshot: "maestro-artifacts/buttons/25_room_rt60_clap_result"
+- scrollUntilVisible:
+    element:
+      id: "run_live_clap_btn"
+    direction: UP
+- tapOn:
+    id: "run_live_clap_btn"
+- extendedWaitUntil:
+    visible:
+      id: "room_character_label"
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      id: "room_character_label"
+    direction: DOWN
+- takeScreenshot: "maestro-artifacts/buttons/26_room_rt60_live_capture"

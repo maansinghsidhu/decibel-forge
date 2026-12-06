@@ -122,7 +122,8 @@ class AuthViewModel(private val accountAuthRepository: AccountAuthRepository) : 
                     _uiState.update {
                         it.copy(
                             isBusy = false,
-                            errorMessage = err.message ?: "Unable to complete Google sign-in.",
+                            errorMessage = err.message,
+                            errorMessageRes = if (err.message == null) R.string.auth_error_google_signin else null,
                         )
                     }
                 },
@@ -177,7 +178,8 @@ class AuthViewModel(private val accountAuthRepository: AccountAuthRepository) : 
                     _uiState.update {
                         it.copy(
                             isBusy = false,
-                            errorMessage = err.message ?: "Authentication failed. Please try again.",
+                            errorMessage = err.message,
+                            errorMessageRes = if (err.message == null) R.string.auth_error_auth_failed else null,
                         )
                     }
                 },
@@ -224,7 +226,8 @@ class AuthViewModel(private val accountAuthRepository: AccountAuthRepository) : 
                     _uiState.update {
                         it.copy(
                             isBusy = false,
-                            errorMessage = err.message ?: "Could not send password reset email.",
+                            errorMessage = err.message,
+                            errorMessageRes = if (err.message == null) R.string.auth_error_reset_send else null,
                         )
                     }
                 },
