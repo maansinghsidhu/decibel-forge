@@ -74,6 +74,9 @@ appId: io.appfactory.decibelforge
 - tapOn:
     id: "run_live_clap_btn"
 - extendedWaitUntil:
+    notVisible: "Analyzing..."
+    timeout: 5000
+- extendedWaitUntil:
     visible:
       id: "room_character_label"
     timeout: 5000
@@ -81,4 +84,7 @@ appId: io.appfactory.decibelforge
     element:
       id: "room_character_label"
     direction: DOWN
+- assertVisible:
+    id: "room_character_label"
+    text: "Insufficient Decay Samples"
 - takeScreenshot: "26_room_rt60_live_capture"
