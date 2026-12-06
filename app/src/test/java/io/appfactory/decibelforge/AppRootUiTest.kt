@@ -244,14 +244,14 @@ class AppRootUiTest {
             runCatching {
                 composeRule.waitUntil(timeoutMillis = 5_000) {
                     runCatching {
-                        composeRule.onNodeWithTag(tag).assertTextContains(expectedSubstring)
+                        composeRule.onNodeWithTag(tag).assertTextContains(expectedSubstring, substring = true)
                         true
                     }.getOrDefault(false)
                 }
                 true
             }.getOrDefault(false)
         if (!matched) {
-            composeRule.onNodeWithTag(tag).assertTextContains(expectedSubstring)
+            composeRule.onNodeWithTag(tag).assertTextContains(expectedSubstring, substring = true)
         }
     }
 }
