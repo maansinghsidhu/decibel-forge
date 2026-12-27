@@ -358,34 +358,42 @@ private fun SessionExportSection(
 
     if (lastExport != null) {
         Spacer(modifier = Modifier.height(8.dp))
-        Surface(
-            shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.tertiaryContainer,
-            modifier = Modifier.fillMaxWidth().testTag("export_sha256_badge"),
+        ExportVerifiedBadgeCard(lastExport = lastExport, onShareArtifact = onShareArtifact)
+    }
+}
+
+@Composable
+private fun ExportVerifiedBadgeCard(
+    lastExport: ExportedArtifact,
+    onShareArtifact: (ExportedArtifact) -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        modifier = Modifier.fillMaxWidth().testTag("export_sha256_badge"),
+    ) {
+        Row(
+            modifier = Modifier.padding(10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.padding(10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.logs_export_verified, lastExport.fileName),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+                Text(
+                    text = stringResource(R.string.logs_export_sha256, lastExport.sha256Signature.take(18)),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+            }
+            TextButton(
+                onClick = { onShareArtifact(lastExport) },
+                modifier = Modifier.testTag("export_share_btn"),
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.logs_export_verified, lastExport.fileName),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
-                    )
-                    Text(
-                        text = stringResource(R.string.logs_export_sha256, lastExport.sha256Signature.take(18)),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
-                    )
-                }
-                TextButton(
-                    onClick = { onShareArtifact(lastExport) },
-                    modifier = Modifier.testTag("export_share_btn"),
-                ) {
-                    Text(stringResource(R.string.action_share))
-                }
+                Text(stringResource(R.string.action_share))
             }
         }
     }

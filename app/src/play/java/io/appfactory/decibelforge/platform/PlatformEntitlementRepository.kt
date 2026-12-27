@@ -148,18 +148,43 @@ class PlatformEntitlementRepository(
         }
         val option =
             SubscriptionPlanOption.fromProductId(plan.productId) ?: SubscriptionPlanOption.YEARLY
-        if (!ensureConnected()) return false
-        var details = productDetailsMap[option]
-        if (details == null) {
-            queryCatalogDetails()
-            details = productDetailsMap[option]
+        val resolvedDetails = resolveProductDetails(option)
+        val offerToken =
+            if (option.isSubscription) {
+                resolvedDetails?.subscriptionOfferDetails?.firstOrNull()?.offerToken
+            } else {
+                ""
+            }
+        return if (resolvedDetails != null && offerToken != null) {
+            launchBillingPurchase(activity, resolvedDetails, offerToken.takeIf { option.isSubscription })
+        } else {
+            false
         }
-        val resolvedDetails = details ?: return false
+    }
+
+    private suspend fun resolveProductDetails(option: SubscriptionPlanOption): ProductDetails? {
+        val details =
+            if (!ensureConnected()) {
+                null
+            } else {
+                var found = productDetailsMap[option]
+                if (found == null) {
+                    queryCatalogDetails()
+                    found = productDetailsMap[option]
+                }
+                found
+            }
+        return details
+    }
+
+    private suspend fun launchBillingPurchase(
+        activity: Activity,
+        details: ProductDetails,
+        offerToken: String?,
+    ): Boolean {
         val productParamsBuilder =
-            BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(resolvedDetails)
-        if (option.isSubscription) {
-            val offerToken =
-                resolvedDetails.subscriptionOfferDetails?.firstOrNull()?.offerToken ?: return false
+            BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(details)
+        if (offerToken != null) {
             productParamsBuilder.setOfferToken(offerToken)
         }
         val flowParams =
@@ -170,15 +195,19 @@ class PlatformEntitlementRepository(
         val purchaseWaiter = CompletableDeferred<Boolean>()
         pendingPurchaseDeferred = purchaseWaiter
         val launchResult = billingClient.launchBillingFlow(activity, flowParams)
-        if (launchResult.responseCode != BillingClient.BillingResponseCode.OK) {
-            pendingPurchaseDeferred = null
-            if (launchResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+        return when {
+            launchResult.responseCode == BillingClient.BillingResponseCode.OK ->
+                withTimeoutOrNull(PURCHASE_TIMEOUT_MS) { purchaseWaiter.await() } ?: false
+            launchResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
+                pendingPurchaseDeferred = null
                 refreshEntitlements()
-                return tier.value == AppTier.PRO
+                tier.value == AppTier.PRO
             }
-            return false
+            else -> {
+                pendingPurchaseDeferred = null
+                false
+            }
         }
-        return withTimeoutOrNull(PURCHASE_TIMEOUT_MS) { purchaseWaiter.await() } ?: false
     }
 
     override suspend fun restorePurchases(): Boolean {
@@ -298,7 +327,12 @@ class PlatformEntitlementRepository(
             deferred.complete(result to purchases)
         }
         return withTimeoutOrNull(QUERY_TIMEOUT_MS) { deferred.await() }
-            ?: (BillingResult.newBuilder().setResponseCode(BillingClient.BillingResponseCode.ERROR).build() to emptyList())
+            ?: (
+                BillingResult
+                    .newBuilder()
+                    .setResponseCode(BillingClient.BillingResponseCode.ERROR)
+                    .build() to emptyList()
+                )
     }
 
     private suspend fun handlePurchasesUpdate(

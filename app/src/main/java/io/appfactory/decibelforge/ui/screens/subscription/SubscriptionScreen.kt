@@ -3,7 +3,6 @@ package io.appfactory.decibelforge.ui.screens.subscription
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -271,7 +270,8 @@ private fun PlanSelectorSection(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SubscriptionPlanOption.entries.forEach { plan ->
                 val selected = plan == selectedPlan
-                val livePrice = state.billingCatalog.offersByProductId[plan.productId]?.formattedPrice ?: plan.priceLabel
+                val livePrice =
+                    state.billingCatalog.offersByProductId[plan.productId]?.formattedPrice ?: plan.priceLabel
                 val borderColor =
                     if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
                 Surface(
@@ -348,8 +348,9 @@ private fun SubscriptionActionCard(
     onOpenTerms: () -> Unit,
 ) {
     val planTitle = stringResource(selectedPlan.titleRes)
-    val livePrice = state.billingCatalog.offersByProductId[selectedPlan.productId]?.formattedPrice
-        ?: selectedPlan.priceLabel
+    val livePrice =
+        state.billingCatalog.offersByProductId[selectedPlan.productId]?.formattedPrice
+            ?: selectedPlan.priceLabel
     InstrumentCard {
         if (state.billingCatalog.hasPendingPurchase && !isPro) {
             Text(

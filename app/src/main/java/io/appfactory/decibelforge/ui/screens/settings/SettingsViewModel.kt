@@ -67,6 +67,7 @@ private data class SettingsActionState(
     val pendingShareUri: Uri? = null,
 )
 
+@Suppress("TooManyFunctions")
 class SettingsViewModel(
     private val appContext: Context,
     private val entitlementRepository: EntitlementRepository,
@@ -121,9 +122,8 @@ class SettingsViewModel(
             runCatching {
                 entitlementRepository.setPreviewTier(if (enabled) AppTier.PRO else AppTier.FREE)
                 if (planTitle != null) {
-                    actionState.update {
-                        it.copy(subscriptionMessage = appContext.getString(R.string.settings_msg_pro_unlocked, planTitle))
-                    }
+                    val unlockedMsg = appContext.getString(R.string.settings_msg_pro_unlocked, planTitle)
+                    actionState.update { it.copy(subscriptionMessage = unlockedMsg) }
                 }
             }.onFailure { if (it is CancellationException) throw it }
         }

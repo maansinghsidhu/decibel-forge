@@ -66,7 +66,7 @@ object SafeExposureCalculator {
             }
 
         return SafeExposureAssessment(
-            currentDbA = dbA,
+            currentDbA = safeDbA,
             nioshMaxMinutes = nioshMinutes,
             oshaMaxMinutes = oshaMinutes,
             nioshDosePercentPerHour = dosePerHour,

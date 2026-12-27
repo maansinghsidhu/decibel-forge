@@ -13,6 +13,8 @@ import io.appfactory.decibelforge.domain.engine.AcousticReportExporter
 import io.appfactory.decibelforge.domain.engine.SafeExposureCalculator
 import io.appfactory.decibelforge.domain.model.AcousticSession
 import io.appfactory.decibelforge.domain.model.AcousticSessionDetail
+import io.appfactory.decibelforge.domain.model.FrequencyWeighting
+import io.appfactory.decibelforge.domain.model.TimeWeighting
 import io.appfactory.decibelforge.ui.screens.auth.AuthMode
 import io.appfactory.decibelforge.ui.screens.auth.AuthViewModel
 import io.appfactory.decibelforge.ui.screens.settings.SettingsViewModel
@@ -194,18 +196,27 @@ class AccountAuthAndSubscriptionTest {
                     title = "=CMD(\"calc\")",
                     locationLabel = "Lab \"A\"",
                     startedAtEpochMs = 1_700_000_000_000L,
+                    endedAtEpochMs = 1_700_000_005_000L,
                     durationSeconds = 5,
+                    weighting = FrequencyWeighting.A,
+                    timeWeighting = TimeWeighting.FAST,
+                    calibrationOffsetDb = 0f,
                     leqDb = 62f,
                     lMaxDb = 68f,
                     lMinDb = 55f,
                     l90Db = 58f,
+                    peakFrequencyHz = 1000f,
+                    thresholdDb = 85f,
+                    exceedanceCount = 0,
+                    notes = "",
+                    isStarterSample = false,
                 ),
                 samples = emptyList(),
                 incidents = emptyList(),
             )
         val csv = AcousticReportExporter.toCsvReport(detail)
-        assertTrue(csv.contains("# Title,'=CMD("))
-        assertTrue(csv.contains("\"\"A\"\""))
+        assertTrue(csv.contains("\"'=CMD(\"\"calc\"\")\""))
+        assertTrue(csv.contains("\"Lab \"\"A\"\"\""))
 
         val oversized = "x".repeat(5 * 1024 * 1024 + 10)
         assertTrue(runCatching { AcousticReportExporter.fromJsonReport(oversized) }.isFailure)
