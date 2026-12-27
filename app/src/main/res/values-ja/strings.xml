@@ -385,4 +385,5 @@
     <string name="auth_error_google_signin">Google ログインを完了できませんでした。</string>
     <string name="auth_error_auth_failed">認証に失敗しました。もう一度お試しください。</string>
     <string name="auth_error_reset_send">パスワード再設定メールを送信できませんでした。</string>
+    <string name="sub_pending_notice">Google Play で購入処理が保留中です。お支払いが完了すると Pro が自動的に有効になります。</string>
 </resources>

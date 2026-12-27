@@ -13,14 +13,14 @@ plugins {
 
 android {
     namespace = "io.appfactory.decibelforge"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "io.appfactory.decibelforge"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 10000
-        versionName = "1.0.0"
+        targetSdk = 36
+        versionCode = 10001
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "BILLING_ENABLED", "false")
@@ -40,6 +40,7 @@ android {
         create("play") {
             dimension = "distribution"
             applicationId = "com.decibelforge"
+            buildConfigField("boolean", "BILLING_ENABLED", "true")
             buildConfigField(
                 "String",
                 "GOOGLE_WEB_CLIENT_ID",
@@ -60,13 +61,30 @@ android {
 
     val keystorePropsFile = rootProject.file("keystore.properties")
     signingConfigs {
-        if (keystorePropsFile.exists()) {
-            val props = Properties().apply { keystorePropsFile.inputStream().use { load(it) } }
-            create("release") {
-                storeFile = file(props.getProperty("storeFile"))
-                storePassword = props.getProperty("storePassword")
-                keyAlias = props.getProperty("keyAlias")
-                keyPassword = props.getProperty("keyPassword")
+        val envKeystorePath = System.getenv("PLAY_KEYSTORE_PATH")
+        val envKeystorePass = System.getenv("PLAY_KEYSTORE_PASSWORD")
+        val envKeyAlias = System.getenv("PLAY_KEY_ALIAS")
+        val envKeyPass = System.getenv("PLAY_KEY_PASSWORD")
+        when {
+            keystorePropsFile.exists() -> {
+                val props = Properties().apply { keystorePropsFile.inputStream().use { load(it) } }
+                create("release") {
+                    storeFile = file(props.getProperty("storeFile"))
+                    storePassword = props.getProperty("storePassword")
+                    keyAlias = props.getProperty("keyAlias")
+                    keyPassword = props.getProperty("keyPassword")
+                }
+            }
+            !envKeystorePath.isNullOrBlank() &&
+                !envKeystorePass.isNullOrBlank() &&
+                !envKeyAlias.isNullOrBlank() &&
+                !envKeyPass.isNullOrBlank() -> {
+                create("release") {
+                    storeFile = file(envKeystorePath)
+                    storePassword = envKeystorePass
+                    keyAlias = envKeyAlias
+                    keyPassword = envKeyPass
+                }
             }
         }
     }
@@ -75,6 +93,9 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            ndk {
+                debugSymbolLevel = "FULL"
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -105,6 +126,10 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
+            all { test ->
+                test.maxHeapSize = "1536m"
+                test.jvmArgs("-XX:+UseG1GC")
+            }
         }
     }
 
@@ -171,6 +196,7 @@ dependencies {
     "playImplementation"(libs.firebase.auth)
     "playImplementation"(libs.firebase.firestore)
     "playImplementation"(libs.kotlinx.coroutines.play.services)
+    "playImplementation"(libs.play.billing.ktx)
     "playImplementation"("com.google.android.play:review-ktx:2.0.2")
 
     debugImplementation(libs.androidx.compose.ui.tooling)
@@ -220,3 +246,7 @@ tasks
     }.configureEach {
         enabled = false
     }
+
+tasks.register("testDebugUnitTest") {
+    dependsOn("testFossDebugUnitTest", "testPlayDebugUnitTest")
+}

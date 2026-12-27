@@ -385,4 +385,5 @@
     <string name="auth_error_google_signin">Google-Anmeldung konnte nicht abgeschlossen werden.</string>
     <string name="auth_error_auth_failed">Authentifizierung fehlgeschlagen. Bitte erneut versuchen.</string>
     <string name="auth_error_reset_send">E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden.</string>
+    <string name="sub_pending_notice">Kauf bei Google Play ausstehend. Pro wird automatisch freigeschaltet, sobald die Zahlung abgeschlossen ist.</string>
 </resources>

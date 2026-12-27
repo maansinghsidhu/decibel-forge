@@ -371,7 +371,7 @@ private fun GoogleSignInButton(isBusy: Boolean, onClick: () -> Unit) {
             Icon(Icons.Outlined.AccountCircle, contentDescription = null, modifier = Modifier.size(18.dp))
         }
         Spacer(modifier = Modifier.width(8.dp))
-        Text(stringResource(R.string.auth_continue_google), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(R.string.auth_continue_google), maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -391,7 +391,7 @@ private fun AuthModeToggle(selectedMode: AuthMode, enabled: Boolean, onModeSelec
                 icon = {},
                 modifier = Modifier.testTag("auth_mode_${mode.name}"),
             ) {
-                Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }

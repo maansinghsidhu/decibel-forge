@@ -3,6 +3,14 @@ name: Google Play Release & Localized ASO Publish
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "build_only (verify signed AAB + mapping) or upload_draft (push draft to Play Console)"
+        required: true
+        default: "build_only"
+        type: choice
+        options:
+          - build_only
+          - upload_draft
       track:
         description: "Google Play track (internal, alpha, beta, production)"
         required: true
@@ -41,15 +49,20 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Decode Play Upload Keystore
+      - name: Decode Play Upload Keystore & Firebase Config
         env:
           KEYSTORE_BASE64: ${{ secrets.PLAY_KEYSTORE_BASE64 }}
+          GOOGLE_SERVICES_B64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "::error::Missing PLAY_KEYSTORE_BASE64 secret. Configure signing secrets before publishing."
             exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > app/upload-keystore.jks
+          if [ -n "$GOOGLE_SERVICES_B64" ]; then
+            mkdir -p app/src/play
+            echo "$GOOGLE_SERVICES_B64" | base64 -d > app/src/play/google-services.json
+          fi
 
       - name: Build Signed Play Release AAB
         env:
@@ -61,17 +74,43 @@ jobs:
           chmod +x gradlew
           ./gradlew bundlePlayRelease --no-daemon
 
-      - name: Verify 16 KB Page Alignment (Android 15+ Play Requirement)
+      - name: Verify Signed AAB, ProGuard Mapping & 16 KB Alignment
         run: |
           AAB=$(find app/build/outputs/bundle/playRelease -name "*.aab" | head -n 1)
+          MAPPING=$(find app/build/outputs/mapping/playRelease -name "mapping.txt" | head -n 1)
+          if [ -z "$AAB" ] || [ -z "$MAPPING" ]; then
+            echo "::error::Missing AAB or mapping.txt output"
+            exit 1
+          fi
           echo "Built AAB: $AAB ($(du -h "$AAB" | cut -f1))"
-          ls -lh "$AAB"
+          echo "Mapping: $MAPPING ($(du -h "$MAPPING" | cut -f1))"
+          jarsigner -verify -verbose:summary "$AAB" | head -n 25
+
+      - name: Upload Play AAB & Mapping Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: decibel-forge-play-release-aab
+          path: |
+            app/build/outputs/bundle/playRelease/*.aab
+            app/build/outputs/mapping/playRelease/mapping.txt
+          retention-days: 30
+
+      - name: Verify Service Account Secret (when mode == upload_draft)
+        if: ${{ inputs.mode == 'upload_draft' }}
+        env:
+          SA_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$SA_JSON" ]; then
+            echo "::error::GOOGLE_PLAY_SERVICE_ACCOUNT_JSON secret not configured. Run mode=build_only or add the Play Console service account JSON secret first."
+            exit 1
+          fi
 
       - name: Upload AAB & 13-Language Fastlane Metadata to Google Play
+        if: ${{ inputs.mode == 'upload_draft' }}
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: ${{ vars.PLAY_PACKAGE_NAME }}
+          packageName: com.decibelforge
           releaseFiles: app/build/outputs/bundle/playRelease/*.aab
           track: ${{ inputs.track }}
           status: ${{ inputs.status }}

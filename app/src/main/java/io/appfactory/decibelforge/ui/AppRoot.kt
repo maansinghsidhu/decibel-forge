@@ -1,5 +1,8 @@
 package io.appfactory.decibelforge.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +21,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -27,6 +31,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -50,6 +57,8 @@ import io.appfactory.decibelforge.ui.screens.settings.SettingsScreen
 import io.appfactory.decibelforge.ui.screens.settings.SettingsViewModel
 import io.appfactory.decibelforge.ui.screens.subscription.SubscriptionPlanOption
 import io.appfactory.decibelforge.ui.screens.subscription.SubscriptionScreen
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -92,9 +101,23 @@ fun AppRoot(
         }
     }
 
-    DisposableEffect(resolvedContainer) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val coroutineScope = rememberCoroutineScope()
+
+    DisposableEffect(resolvedContainer, lifecycleOwner) {
         resolvedContainer.liveMonitor.start()
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    coroutineScope.launch {
+                        runCatching { resolvedContainer.entitlementRepository.refreshEntitlements() }
+                            .onFailure { if (it is CancellationException) throw it }
+                    }
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
             resolvedContainer.liveMonitor.stop()
         }
     }
@@ -238,7 +261,7 @@ private fun DecibelNavHost(
             SubscriptionScreen(
                 state = settingsState,
                 onUpgradeSelected = { plan: SubscriptionPlanOption ->
-                    settingsVm.setProTier(enabled = true, planTitle = context.getString(plan.titleRes))
+                    settingsVm.upgradeSubscription(context.unwrapActivity(), plan)
                 },
                 onRestorePurchases = settingsVm::restorePurchases,
                 onBack = {
@@ -248,4 +271,10 @@ private fun DecibelNavHost(
             )
         }
     }
+}
+
+private tailrec fun Context.unwrapActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.unwrapActivity()
+    else -> null
 }

@@ -385,4 +385,5 @@
     <string name="auth_error_google_signin">تعذّر إكمال تسجيل الدخول عبر Google.</string>
     <string name="auth_error_auth_failed">فشلت المصادقة. يُرجى المحاولة مرة أخرى.</string>
     <string name="auth_error_reset_send">تعذّر إرسال بريد إعادة تعيين كلمة المرور.</string>
+    <string name="sub_pending_notice">عملية الشراء قيد الانتظار في Google Play. سيتم فتح النسخة الاحترافية تلقائيا بمجرد إتمام الدفع.</string>
 </resources>

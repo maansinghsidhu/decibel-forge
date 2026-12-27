@@ -70,7 +70,7 @@ fun BezelMetricCell(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(modifier = Modifier.height(2.dp))
@@ -78,7 +78,7 @@ fun BezelMetricCell(
                 text = value,
                 style = MaterialTheme.typography.titleMedium,
                 color = valueColor,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

@@ -11,9 +11,9 @@ import io.appfactory.decibelforge.data.repository.RoomAcousticSessionRepository
 import io.appfactory.decibelforge.domain.engine.AcousticMeterEngine
 import io.appfactory.decibelforge.platform.AccountAuthRepository
 import io.appfactory.decibelforge.platform.CloudSyncRepository
+import io.appfactory.decibelforge.platform.EntitlementFactory
 import io.appfactory.decibelforge.platform.EntitlementRepository
 import io.appfactory.decibelforge.platform.InAppReviewHelper
-import io.appfactory.decibelforge.platform.LocalPreviewEntitlementRepository
 import io.appfactory.decibelforge.platform.PlatformAccountAuthRepository
 import io.appfactory.decibelforge.platform.PlatformCloudSyncRepository
 import io.appfactory.decibelforge.platform.PlatformInAppReviewHelper
@@ -36,7 +36,7 @@ class AppContainer(
     }
 
     val entitlementRepository: EntitlementRepository by lazy {
-        entitlementOverride ?: LocalPreviewEntitlementRepository(appContext)
+        entitlementOverride ?: EntitlementFactory.create(appContext)
     }
 
     val userPreferencesRepository: UserPreferencesRepository by lazy {

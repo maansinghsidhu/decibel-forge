@@ -25,7 +25,7 @@ val SafeEmerald = Color(0xFF22C55E)
 val SafeEmeraldDarkContainer = Color(0xFF0A2E1A)
 val SafeEmeraldOnDarkContainer = Color(0xFF86EFAC)
 
-val AlertRed = Color(0xFFEF4444)
+val AlertRed = Color(0xFFF87171)
 val AlertRedDarkContainer = Color(0xFF3B1114)
 val AlertRedOnDarkContainer = Color(0xFFFCA5A5)
 
@@ -40,11 +40,11 @@ val LightOutlineVariant = Color(0xFFD0D5DD)
 val LightOnSurface = Color(0xFF121417)
 val LightOnSurfaceVariant = Color(0xFF4B5563)
 
-val LightSafetyOrange = Color(0xFFC73D00)
+val LightSafetyOrange = Color(0xFFB33600)
 val LightSafetyOrangeContainer = Color(0xFFFFE0D1)
 val LightOnSafetyOrangeContainer = Color(0xFF4A1500)
 
-val LightAmber = Color(0xFFB45309)
+val LightAmber = Color(0xFF9A4400)
 val LightAmberContainer = Color(0xFFFEF3C7)
 val LightOnAmberContainer = Color(0xFF451A03)
 
@@ -52,6 +52,6 @@ val LightSafeEmerald = Color(0xFF15803D)
 val LightSafeEmeraldContainer = Color(0xFFDCFCE7)
 val LightOnSafeEmeraldContainer = Color(0xFF052E16)
 
-val LightAlertRed = Color(0xFFDC2626)
+val LightAlertRed = Color(0xFFB91C1C)
 val LightAlertRedContainer = Color(0xFFFEE2E2)
 val LightOnAlertRedContainer = Color(0xFF450A0A)

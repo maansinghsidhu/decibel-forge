@@ -385,4 +385,5 @@
     <string name="auth_error_google_signin">Tidak dapat menyelesaikan login Google.</string>
     <string name="auth_error_auth_failed">Autentikasi gagal. Silakan coba lagi.</string>
     <string name="auth_error_reset_send">Tidak dapat mengirim email reset kata sandi.</string>
+    <string name="sub_pending_notice">Pembelian tertunda di Google Play. Pro akan terbuka otomatis setelah pembayaran selesai.</string>
 </resources>

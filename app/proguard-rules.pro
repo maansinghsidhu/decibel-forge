@@ -50,3 +50,11 @@
 -dontwarn javax.annotation.**
 -dontwarn io.grpc.**
 -dontwarn com.google.protobuf.**
+
+# Play Billing v8 & Firebase / Guava R8 rules
+-keep class com.android.billingclient.api.** { *; }
+-dontwarn com.android.billingclient.api.**
+-dontwarn com.google.android.gms.**
+-dontwarn com.google.common.**
+-dontwarn org.checkerframework.**
+-dontwarn org.codehaus.mojo.animal_sniffer.**

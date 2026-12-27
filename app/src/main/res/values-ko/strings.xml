@@ -385,4 +385,5 @@
     <string name="auth_error_google_signin">Google 로그인을 완료할 수 없습니다.</string>
     <string name="auth_error_auth_failed">인증에 실패했습니다. 다시 시도해 주세요.</string>
     <string name="auth_error_reset_send">비밀번호 재설정 이메일을 보낼 수 없습니다.</string>
+    <string name="sub_pending_notice">Google Play에서 결제가 대기 중입니다. 결제가 완료되면 Pro가 자동으로 잠금 해제됩니다.</string>
 </resources>

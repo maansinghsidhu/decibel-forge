@@ -185,7 +185,7 @@ private fun RoomPresetRow(dimensions: RoomDimensionsMeters, onPreset: (Float, Fl
             FilterChip(
                 selected = matchesPreset(dimensions, preset),
                 onClick = { onPreset(preset.lengthM, preset.widthM, preset.heightM) },
-                label = { Text(stringResource(preset.labelRes), maxLines = 1) },
+                label = { Text(stringResource(preset.labelRes), maxLines = 2) },
                 modifier = Modifier.testTag(preset.tag),
             )
         }

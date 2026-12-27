@@ -385,4 +385,5 @@
     <string name="auth_error_google_signin">Google ile oturum açma tamamlanamadı.</string>
     <string name="auth_error_auth_failed">Kimlik doğrulama başarısız oldu. Lütfen tekrar deneyin.</string>
     <string name="auth_error_reset_send">Şifre sıfırlama e-postası gönderilemedi.</string>
+    <string name="sub_pending_notice">Google Play üzerinde satın alma beklemede. Ödeme tamamlandığında Pro otomatik olarak açılacaktır.</string>
 </resources>

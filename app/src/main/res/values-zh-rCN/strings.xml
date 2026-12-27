@@ -385,4 +385,5 @@
     <string name="auth_error_google_signin">无法完成 Google 登录。</string>
     <string name="auth_error_auth_failed">身份验证失败，请重试。</string>
     <string name="auth_error_reset_send">无法发送密码重置邮件。</string>
+    <string name="sub_pending_notice">Google Play 中的购买正在等待处理。付款完成后将自动解锁专业版。</string>
 </resources>

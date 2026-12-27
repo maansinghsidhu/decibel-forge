@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -85,7 +86,7 @@ fun AnalogVuGauge(
     val formattedDb = String.format(Locale.US, "%.1f", safeCurrentDb)
     val gaugeCd = stringResource(R.string.cd_analog_vu_gauge, formattedDb, unitLabel, timeWeightingLabel)
     Box(
-        modifier = modifier.fillMaxWidth().height(252.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 252.dp),
         contentAlignment = Alignment.BottomCenter,
     ) {
         Canvas(

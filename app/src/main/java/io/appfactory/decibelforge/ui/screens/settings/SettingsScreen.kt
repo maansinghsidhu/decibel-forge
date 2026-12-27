@@ -727,7 +727,7 @@ private fun AppearanceCard(
                     selected = state.preferences.themeMode == mode,
                     onClick = { onThemeSelected(mode) },
                     label = {
-                        Text(stringResource(mode.labelRes), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        Text(stringResource(mode.labelRes), style = MaterialTheme.typography.labelSmall, maxLines = 2)
                     },
                     modifier = Modifier.testTag("theme_${mode.name}"),
                 )
@@ -788,14 +788,14 @@ private fun DataAndPrivacyCard(
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 modifier = Modifier.weight(1f).testTag("export_local_backup_btn"),
             ) {
-                Text(stringResource(R.string.settings_local_backup), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.settings_local_backup), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             OutlinedButton(
                 onClick = onRequestClearCache,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                 modifier = Modifier.weight(1f).testTag("clear_cache_btn"),
             ) {
-                Text(stringResource(R.string.settings_clear_cache), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.settings_clear_cache), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         Spacer(modifier = Modifier.height(6.dp))
@@ -804,10 +804,10 @@ private fun DataAndPrivacyCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             TextButton(onClick = onOpenPrivacy, modifier = Modifier.testTag("privacy_policy_btn")) {
-                Text(stringResource(R.string.settings_privacy_policy), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.settings_privacy_policy), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             TextButton(onClick = onOpenTerms, modifier = Modifier.testTag("terms_of_service_btn")) {
-                Text(stringResource(R.string.settings_terms_of_service), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.settings_terms_of_service), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -831,7 +831,7 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     stringResource(if (DistributionInfo.IS_FOSS) R.string.settings_star else R.string.settings_rate),
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -842,7 +842,7 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
             ) {
                 Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.action_share), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.action_share), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             OutlinedButton(
                 onClick = { sendFeedback(context) },
@@ -851,7 +851,7 @@ private fun AboutAndGrowthCard(context: Context, onOpenLicenses: () -> Unit) {
             ) {
                 Icon(Icons.Outlined.Feedback, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.settings_report), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.settings_report), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         Spacer(modifier = Modifier.height(8.dp))

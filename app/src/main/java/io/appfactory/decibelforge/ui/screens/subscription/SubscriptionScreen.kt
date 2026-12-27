@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -43,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.decibelforge.R
@@ -88,12 +91,14 @@ fun SubscriptionScreen(
 
             PlanSelectorSection(
                 selectedPlan = selectedPlan,
+                state = state,
                 onSelectPlan = { selectedPlan = it },
             )
 
             SubscriptionActionCard(
                 isPro = isPro,
                 selectedPlan = selectedPlan,
+                state = state,
                 onUpgrade = { onUpgradeSelected(selectedPlan) },
                 onRestore = onRestorePurchases,
                 onManagePlaySubscription = {
@@ -255,13 +260,18 @@ private fun ComparisonRow(text: String, badge: String, highlight: Boolean) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PlanSelectorSection(selectedPlan: SubscriptionPlanOption, onSelectPlan: (SubscriptionPlanOption) -> Unit) {
+private fun PlanSelectorSection(
+    selectedPlan: SubscriptionPlanOption,
+    state: SettingsUiState,
+    onSelectPlan: (SubscriptionPlanOption) -> Unit,
+) {
     InstrumentCard {
         Text(stringResource(R.string.sub_select_plan), style = MaterialTheme.typography.labelMedium)
         Spacer(modifier = Modifier.height(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SubscriptionPlanOption.entries.forEach { plan ->
                 val selected = plan == selectedPlan
+                val livePrice = state.billingCatalog.offersByProductId[plan.productId]?.formattedPrice ?: plan.priceLabel
                 val borderColor =
                     if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
                 Surface(
@@ -276,7 +286,8 @@ private fun PlanSelectorSection(selectedPlan: SubscriptionPlanOption, onSelectPl
                     modifier =
                     Modifier
                         .fillMaxWidth()
-                        .clickable { onSelectPlan(plan) }
+                        .heightIn(min = 48.dp)
+                        .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelectPlan(plan) })
                         .testTag("plan_${plan.name}"),
                 ) {
                     Row(
@@ -284,7 +295,7 @@ private fun PlanSelectorSection(selectedPlan: SubscriptionPlanOption, onSelectPl
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        RadioButton(selected = selected, onClick = { onSelectPlan(plan) })
+                        RadioButton(selected = selected, onClick = null)
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -293,7 +304,7 @@ private fun PlanSelectorSection(selectedPlan: SubscriptionPlanOption, onSelectPl
                                 Text(stringResource(plan.titleRes), style = MaterialTheme.typography.titleMedium)
                                 if (!DistributionInfo.IS_FOSS) {
                                     Text(
-                                        text = plan.priceLabel,
+                                        text = livePrice,
                                         style = MaterialTheme.typography.titleMedium,
                                         color = MaterialTheme.colorScheme.primary,
                                     )
@@ -329,6 +340,7 @@ private fun PlanSelectorSection(selectedPlan: SubscriptionPlanOption, onSelectPl
 private fun SubscriptionActionCard(
     isPro: Boolean,
     selectedPlan: SubscriptionPlanOption,
+    state: SettingsUiState,
     onUpgrade: () -> Unit,
     onRestore: () -> Unit,
     onManagePlaySubscription: () -> Unit,
@@ -336,19 +348,30 @@ private fun SubscriptionActionCard(
     onOpenTerms: () -> Unit,
 ) {
     val planTitle = stringResource(selectedPlan.titleRes)
+    val livePrice = state.billingCatalog.offersByProductId[selectedPlan.productId]?.formattedPrice
+        ?: selectedPlan.priceLabel
     InstrumentCard {
+        if (state.billingCatalog.hasPendingPurchase && !isPro) {
+            Text(
+                text = stringResource(R.string.sub_pending_notice),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
         Button(
             onClick = onUpgrade,
             enabled = !isPro,
-            modifier = Modifier.fillMaxWidth().testTag("subscription_upgrade_btn"),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("subscription_upgrade_btn"),
         ) {
             val buttonLabel =
                 when {
                     isPro -> stringResource(R.string.sub_btn_pro_active)
-                    DistributionInfo.IS_FOSS -> stringResource(R.string.sub_btn_unlock_foss, planTitle)
-                    else -> stringResource(R.string.sub_btn_unlock_play, planTitle, selectedPlan.priceLabel)
+                    DistributionInfo.IS_FOSS || !state.isBillingLive ->
+                        stringResource(R.string.sub_btn_unlock_foss, planTitle)
+                    else -> stringResource(R.string.sub_btn_unlock_play, planTitle, livePrice)
                 }
-            Text(text = buttonLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text = buttonLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -358,16 +381,16 @@ private fun SubscriptionActionCard(
         ) {
             OutlinedButton(
                 onClick = onRestore,
-                modifier = Modifier.weight(1f).testTag("subscription_restore_btn"),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("subscription_restore_btn"),
             ) {
                 Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.sub_btn_restore), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.sub_btn_restore), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (!DistributionInfo.IS_FOSS) {
                 OutlinedButton(
                     onClick = onManagePlaySubscription,
-                    modifier = Modifier.weight(1f).testTag("subscription_manage_btn"),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("subscription_manage_btn"),
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
@@ -375,7 +398,7 @@ private fun SubscriptionActionCard(
                         modifier = Modifier.size(16.dp),
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.settings_manage_plan), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_manage_plan), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

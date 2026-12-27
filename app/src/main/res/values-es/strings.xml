@@ -385,4 +385,5 @@
     <string name="auth_error_google_signin">No se pudo completar el inicio de sesión con Google.</string>
     <string name="auth_error_auth_failed">Error de autenticación. Inténtalo de nuevo.</string>
     <string name="auth_error_reset_send">No se pudo enviar el correo de restablecimiento de contraseña.</string>
+    <string name="sub_pending_notice">Compra pendiente en Google Play. Pro se desbloqueará automáticamente cuando se complete el pago.</string>
 </resources>

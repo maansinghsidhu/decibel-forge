@@ -178,7 +178,7 @@ private fun SessionSummaryRow(
                 Text(
                     text = session.title,
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
@@ -323,21 +323,36 @@ private fun SessionExportSection(
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
             modifier = Modifier.weight(1f).testTag("export_csv_btn"),
         ) {
-            Text(stringResource(R.string.logs_export_csv), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Text(
+                stringResource(R.string.logs_export_csv),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         OutlinedButton(
             onClick = { onExport(ExportFormat.JSON) },
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
             modifier = Modifier.weight(1f).testTag("export_json_btn"),
         ) {
-            Text(stringResource(R.string.logs_export_json), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Text(
+                stringResource(R.string.logs_export_json),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         Button(
             onClick = { onExport(ExportFormat.PDF) },
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
             modifier = Modifier.weight(1f).testTag("export_pdf_btn"),
         ) {
-            Text(stringResource(R.string.logs_export_pdf), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Text(
+                stringResource(R.string.logs_export_pdf),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 

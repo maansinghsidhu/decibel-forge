@@ -19,11 +19,15 @@ import io.appfactory.decibelforge.platform.AccountAuthRepository
 import io.appfactory.decibelforge.platform.AccountState
 import io.appfactory.decibelforge.platform.AppTier
 import io.appfactory.decibelforge.platform.AuthProviderType
+import io.appfactory.decibelforge.platform.BillingCatalogState
+import io.appfactory.decibelforge.platform.BillingPlanOption
 import io.appfactory.decibelforge.platform.CloudSyncRepository
 import io.appfactory.decibelforge.platform.CloudSyncState
 import io.appfactory.decibelforge.platform.DeleteAccountResult
 import io.appfactory.decibelforge.platform.DistributionInfo
 import io.appfactory.decibelforge.platform.EntitlementRepository
+import io.appfactory.decibelforge.ui.screens.subscription.SubscriptionPlanOption
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -41,6 +45,7 @@ import java.io.File
 data class SettingsUiState(
     val tier: AppTier = AppTier.FREE,
     val isBillingLive: Boolean = false,
+    val billingCatalog: BillingCatalogState = BillingCatalogState(),
     val preferences: UserPreferences = UserPreferences(),
     val accountState: AccountState = AccountState.SignedOut,
     val syncState: CloudSyncState = CloudSyncState(),
@@ -74,15 +79,18 @@ class SettingsViewModel(
 
     val uiState: StateFlow<SettingsUiState> =
         combine(
-            entitlementRepository.tier,
+            combine(entitlementRepository.tier, entitlementRepository.billingCatalog) { tier, catalog ->
+                tier to catalog
+            },
             preferencesRepository.preferences,
             accountAuthRepository.accountState,
             cloudSyncRepository.syncState,
             actionState,
-        ) { tier, prefs, account, sync, actions ->
+        ) { (tier, catalog), prefs, account, sync, actions ->
             SettingsUiState(
                 tier = tier,
                 isBillingLive = entitlementRepository.isBillingLive,
+                billingCatalog = catalog,
                 preferences = prefs,
                 accountState = account,
                 syncState = sync,
@@ -101,6 +109,7 @@ class SettingsViewModel(
             SettingsUiState(
                 tier = entitlementRepository.tier.value,
                 isBillingLive = entitlementRepository.isBillingLive,
+                billingCatalog = entitlementRepository.billingCatalog.value,
                 accountState = accountAuthRepository.accountState.value,
                 syncState = cloudSyncRepository.syncState.value,
                 supportsCloudAuth = accountAuthRepository.supportsCloudAuth,
@@ -109,26 +118,52 @@ class SettingsViewModel(
 
     fun setProTier(enabled: Boolean, planTitle: String? = null) {
         viewModelScope.launch {
-            entitlementRepository.setPreviewTier(if (enabled) AppTier.PRO else AppTier.FREE)
-            if (planTitle != null) {
-                actionState.update {
-                    it.copy(subscriptionMessage = appContext.getString(R.string.settings_msg_pro_unlocked, planTitle))
+            runCatching {
+                entitlementRepository.setPreviewTier(if (enabled) AppTier.PRO else AppTier.FREE)
+                if (planTitle != null) {
+                    actionState.update {
+                        it.copy(subscriptionMessage = appContext.getString(R.string.settings_msg_pro_unlocked, planTitle))
+                    }
                 }
-            }
+            }.onFailure { if (it is CancellationException) throw it }
+        }
+    }
+
+    fun upgradeSubscription(activity: Activity?, plan: SubscriptionPlanOption) {
+        viewModelScope.launch {
+            runCatching {
+                val unlocked =
+                    entitlementRepository.purchaseOrPreviewUpgrade(
+                        activity = activity,
+                        plan = BillingPlanOption(plan.productId),
+                    )
+                val planTitle = appContext.getString(plan.titleRes)
+                val msg =
+                    when {
+                        unlocked -> appContext.getString(R.string.settings_msg_pro_unlocked, planTitle)
+                        entitlementRepository.billingCatalog.value.hasPendingPurchase ->
+                            appContext.getString(R.string.sub_pending_notice)
+                        else -> null
+                    }
+                if (msg != null) {
+                    actionState.update { it.copy(subscriptionMessage = msg) }
+                }
+            }.onFailure { if (it is CancellationException) throw it }
         }
     }
 
     fun restorePurchases() {
         viewModelScope.launch {
-            entitlementRepository.refreshEntitlements()
-            val msg =
-                when {
-                    entitlementRepository.tier.value == AppTier.PRO ->
-                        appContext.getString(R.string.settings_msg_pro_restored)
-                    DistributionInfo.IS_FOSS -> appContext.getString(R.string.settings_msg_local_refreshed)
-                    else -> appContext.getString(R.string.settings_msg_no_play_purchase)
-                }
-            actionState.update { it.copy(subscriptionMessage = msg) }
+            runCatching {
+                val restored = entitlementRepository.restorePurchases()
+                val msg =
+                    when {
+                        restored -> appContext.getString(R.string.settings_msg_pro_restored)
+                        DistributionInfo.IS_FOSS -> appContext.getString(R.string.settings_msg_local_refreshed)
+                        else -> appContext.getString(R.string.settings_msg_no_play_purchase)
+                    }
+                actionState.update { it.copy(subscriptionMessage = msg) }
+            }.onFailure { if (it is CancellationException) throw it }
         }
     }
 

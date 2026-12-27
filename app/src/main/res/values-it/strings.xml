@@ -385,4 +385,5 @@
     <string name="auth_error_google_signin">Impossibile completare l’accesso con Google.</string>
     <string name="auth_error_auth_failed">Autenticazione non riuscita. Riprova.</string>
     <string name="auth_error_reset_send">Impossibile inviare l’email di reimpostazione della password.</string>
+    <string name="sub_pending_notice">Acquisto in sospeso su Google Play. Pro si sbloccherà automaticamente al termine del pagamento.</string>
 </resources>

@@ -9,6 +9,10 @@ import io.appfactory.decibelforge.AppContainer
 import io.appfactory.decibelforge.data.local.UserPreferencesRepository
 import io.appfactory.decibelforge.data.local.db.DecibelForgeDatabase
 import io.appfactory.decibelforge.data.repository.RoomAcousticSessionRepository
+import io.appfactory.decibelforge.domain.engine.AcousticReportExporter
+import io.appfactory.decibelforge.domain.engine.SafeExposureCalculator
+import io.appfactory.decibelforge.domain.model.AcousticSession
+import io.appfactory.decibelforge.domain.model.AcousticSessionDetail
 import io.appfactory.decibelforge.ui.screens.auth.AuthMode
 import io.appfactory.decibelforge.ui.screens.auth.AuthViewModel
 import io.appfactory.decibelforge.ui.screens.settings.SettingsViewModel
@@ -161,6 +165,50 @@ class AccountAuthAndSubscriptionTest {
         advanceUntilIdle()
         assertEquals(AccountState.SignedOut, fakeAuth.accountState.value)
         assertTrue(fakeSync.resetCalls > 0)
+    }
+
+    @Test
+    fun `billing plan ids csv formula escaping and nan exposure guards hold`() {
+        assertEquals(
+            SubscriptionPlanOption.MONTHLY,
+            SubscriptionPlanOption.fromProductId("decibelforge_pro_monthly"),
+        )
+        assertEquals(
+            SubscriptionPlanOption.YEARLY,
+            SubscriptionPlanOption.fromProductId("decibelforge_pro_yearly"),
+        )
+        assertEquals(
+            SubscriptionPlanOption.LIFETIME,
+            SubscriptionPlanOption.fromProductId("decibelforge_pro_lifetime"),
+        )
+
+        val assessment = SafeExposureCalculator.assess(Float.NaN)
+        assertTrue(assessment.currentDbA.isFinite())
+        assertEquals(0f, assessment.currentDbA, 0.01f)
+
+        val detail =
+            AcousticSessionDetail(
+                session =
+                AcousticSession(
+                    id = "s-sec",
+                    title = "=CMD(\"calc\")",
+                    locationLabel = "Lab \"A\"",
+                    startedAtEpochMs = 1_700_000_000_000L,
+                    durationSeconds = 5,
+                    leqDb = 62f,
+                    lMaxDb = 68f,
+                    lMinDb = 55f,
+                    l90Db = 58f,
+                ),
+                samples = emptyList(),
+                incidents = emptyList(),
+            )
+        val csv = AcousticReportExporter.toCsvReport(detail)
+        assertTrue(csv.contains("# Title,'=CMD("))
+        assertTrue(csv.contains("\"\"A\"\""))
+
+        val oversized = "x".repeat(5 * 1024 * 1024 + 10)
+        assertTrue(runCatching { AcousticReportExporter.fromJsonReport(oversized) }.isFailure)
     }
 
     private fun createSettingsViewModel(

@@ -106,7 +106,12 @@ object AcousticReportExporter {
         return jsonCodec.encodeToString(payload)
     }
 
-    fun fromJsonReport(rawJson: String): SignedAcousticJsonReport = jsonCodec.decodeFromString(rawJson)
+    fun fromJsonReport(rawJson: String): SignedAcousticJsonReport {
+        require(rawJson.isNotBlank() && rawJson.length <= MAX_JSON_REPORT_CHARS) {
+            "Acoustic report JSON is empty or exceeds size limit."
+        }
+        return jsonCodec.decodeFromString(rawJson)
+    }
 
     fun computeSha256Hex(input: String): String {
         val bytes = MessageDigest.getInstance("SHA-256").digest(input.toByteArray(Charsets.UTF_8))
@@ -148,7 +153,8 @@ object AcousticReportExporter {
         )
     }
 
-    private val formulaPrefixes = setOf('=', '+', '-', '@')
+    private val formulaPrefixes = setOf('=', '+', '-', '@', '\t', '\r')
+    private const val MAX_JSON_REPORT_CHARS = 5 * 1024 * 1024
 
     private fun finiteOrZero(value: Float): Float = if (value.isFinite()) value else 0f
 
@@ -160,10 +166,16 @@ object AcousticReportExporter {
                 .replace("\t", " ")
                 .replace(",", ";")
                 .trim()
-        return if (flattened.firstOrNull() in formulaPrefixes) {
-            "'$flattened"
+        val neutralized =
+            if (flattened.firstOrNull() in formulaPrefixes) {
+                "'$flattened"
+            } else {
+                flattened
+            }
+        return if (neutralized.contains('"') || neutralized.contains(';') || neutralized.contains(',')) {
+            "\"${neutralized.replace("\"", "\"\"")}\""
         } else {
-            flattened
+            neutralized
         }
     }
 }

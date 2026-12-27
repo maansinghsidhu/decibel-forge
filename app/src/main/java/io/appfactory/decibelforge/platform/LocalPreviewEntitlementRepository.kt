@@ -1,5 +1,6 @@
 package io.appfactory.decibelforge.platform
 
+import android.app.Activity
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
@@ -8,7 +9,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import io.appfactory.decibelforge.BuildConfig
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,10 +44,12 @@ class LocalPreviewEntitlementRepository(
     private val tierKey = stringPreferencesKey("preview_tier")
     private val _tier = MutableStateFlow(AppTier.FREE)
     private val _source = MutableStateFlow(EntitlementSource.DEFAULT_FREE)
+    private val _billingCatalog = MutableStateFlow(BillingCatalogState())
 
     override val tier: StateFlow<AppTier> = _tier.asStateFlow()
     override val source: StateFlow<EntitlementSource> = _source.asStateFlow()
-    override val isBillingLive: Boolean = BuildConfig.BILLING_ENABLED
+    override val billingCatalog: StateFlow<BillingCatalogState> = _billingCatalog.asStateFlow()
+    override val isBillingLive: Boolean = false
 
     init {
         scope.launch(entitlementInitExceptionHandler) { refreshEntitlements() }
@@ -72,6 +74,16 @@ class LocalPreviewEntitlementRepository(
                 }.first()[tierKey]
         val parsed = runCatching { AppTier.valueOf(saved ?: AppTier.FREE.name) }.getOrDefault(AppTier.FREE)
         applyTier(parsed)
+    }
+
+    override suspend fun purchaseOrPreviewUpgrade(activity: Activity?, plan: BillingPlanOption): Boolean {
+        setPreviewTier(AppTier.PRO)
+        return true
+    }
+
+    override suspend fun restorePurchases(): Boolean {
+        refreshEntitlements()
+        return tier.value == AppTier.PRO
     }
 
     private fun applyTier(newTier: AppTier) {

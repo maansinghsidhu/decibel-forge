@@ -18,7 +18,8 @@ object SafeExposureCalculator {
     private const val OSHA_EXCHANGE_DB = 5.0
 
     fun assess(dbA: Float): SafeExposureAssessment {
-        val level = dbA.toDouble()
+        val safeDbA = if (dbA.isFinite()) dbA.coerceIn(0f, 200f) else 0f
+        val level = safeDbA.toDouble()
         val nioshMinutes =
             if (level < 80.0) {
                 Double.POSITIVE_INFINITY

@@ -222,7 +222,8 @@ private fun MeterTopHeader(state: MeterUiState, onToggleSource: () -> Unit) {
                     Text(
                         text = stringResource(state.monitor.snapshot.sourceMode.shortChipRes),
                         style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 },
                 modifier = Modifier.testTag("quick_source_toggle"),
@@ -258,7 +259,8 @@ private fun MicPermissionNoticeBanner(onRequestPermission: () -> Unit) {
                 Text(
                     stringResource(R.string.meter_enable_mic),
                     style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -319,7 +321,8 @@ private fun MeterDialCard(
                         Text(
                             text = stringResource(tw.shortNameRes),
                             style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     },
                     modifier = Modifier.testTag("time_weighting_${tw.name}"),
@@ -332,7 +335,8 @@ private fun MeterDialCard(
                 Text(
                     stringResource(R.string.meter_reset_stats),
                     style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

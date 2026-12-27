@@ -13,16 +13,22 @@ data class BackupPreferencesSnapshot(
     val dynamicColorEnabled: Boolean = false,
     val themeMode: AppThemeMode = AppThemeMode.DARK,
 ) {
-    fun toUserPreferences(base: UserPreferences = UserPreferences()): UserPreferences = base.copy(
-        weighting = weighting,
-        timeWeighting = timeWeighting,
-        calibrationOffsetDb = calibrationOffsetDb,
-        thresholdAlertDb = thresholdAlertDb,
-        thresholdHapticsEnabled = thresholdHapticsEnabled,
-        peakHoldEnabled = peakHoldEnabled,
-        dynamicColorEnabled = dynamicColorEnabled,
-        themeMode = themeMode,
-    )
+    fun toUserPreferences(base: UserPreferences = UserPreferences()): UserPreferences {
+        val safeOffset =
+            if (calibrationOffsetDb.isFinite()) calibrationOffsetDb.coerceIn(-15f, 15f) else 0f
+        val safeThreshold =
+            if (thresholdAlertDb.isFinite()) thresholdAlertDb.coerceIn(40f, 130f) else 85f
+        return base.copy(
+            weighting = weighting,
+            timeWeighting = timeWeighting,
+            calibrationOffsetDb = safeOffset,
+            thresholdAlertDb = safeThreshold,
+            thresholdHapticsEnabled = thresholdHapticsEnabled,
+            peakHoldEnabled = peakHoldEnabled,
+            dynamicColorEnabled = dynamicColorEnabled,
+            themeMode = themeMode,
+        )
+    }
 
     companion object {
         fun from(prefs: UserPreferences): BackupPreferencesSnapshot = BackupPreferencesSnapshot(

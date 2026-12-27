@@ -12,6 +12,7 @@ import io.appfactory.decibelforge.domain.engine.FftProcessor
 import io.appfactory.decibelforge.domain.engine.SimulatedAcousticEngine
 import io.appfactory.decibelforge.domain.model.SignalSourceMode
 import io.appfactory.decibelforge.domain.model.SimulationProfile
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -80,31 +81,41 @@ class AndroidAudioRecordSource(
         }
 
         val pcmBuffer = ShortArray(FRAME_SIZE)
+        var hardwareFailed = false
         try {
-            audioRecord.startRecording()
-            if (audioRecord.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
-                emitSimulatedStream(simulationProfile)
-                return@flow
-            }
-
-            while (currentCoroutineContext().isActive) {
-                val readCount = audioRecord.read(pcmBuffer, 0, FRAME_SIZE)
-                if (readCount > 0) {
-                    val normalized =
-                        FloatArray(FRAME_SIZE) { i ->
-                            if (i < readCount) pcmBuffer[i] / 32768.0f else 0f
-                        }
-                    emit(
-                        AudioFrame(
-                            samples = normalized,
-                            actualSourceMode = SignalSourceMode.MICROPHONE,
-                            frameDurationMs = (readCount * 1000f) / SAMPLE_RATE_HZ,
-                            timestampMs = System.currentTimeMillis(),
-                        ),
-                    )
+            runCatching {
+                audioRecord.startRecording()
+                if (audioRecord.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
+                    hardwareFailed = true
                 } else {
-                    delay(SIMULATED_FRAME_DELAY_MS)
+                    while (currentCoroutineContext().isActive) {
+                        val readCount = audioRecord.read(pcmBuffer, 0, FRAME_SIZE)
+                        if (readCount > 0) {
+                            val normalized =
+                                FloatArray(FRAME_SIZE) { i ->
+                                    if (i < readCount) pcmBuffer[i] / 32768.0f else 0f
+                                }
+                            emit(
+                                AudioFrame(
+                                    samples = normalized,
+                                    actualSourceMode = SignalSourceMode.MICROPHONE,
+                                    frameDurationMs = (readCount * 1000f) / SAMPLE_RATE_HZ,
+                                    timestampMs = System.currentTimeMillis(),
+                                ),
+                            )
+                        } else if (readCount == AudioRecord.ERROR_DEAD_OBJECT ||
+                            readCount == AudioRecord.ERROR_INVALID_OPERATION
+                        ) {
+                            hardwareFailed = true
+                            break
+                        } else {
+                            delay(SIMULATED_FRAME_DELAY_MS)
+                        }
+                    }
                 }
+            }.onFailure { err ->
+                if (err is CancellationException) throw err
+                hardwareFailed = true
             }
         } finally {
             runCatching {
@@ -113,6 +124,9 @@ class AndroidAudioRecordSource(
                 }
                 audioRecord.release()
             }
+        }
+        if (hardwareFailed && currentCoroutineContext().isActive) {
+            emitSimulatedStream(simulationProfile)
         }
     }.flowOn(Dispatchers.IO)
 

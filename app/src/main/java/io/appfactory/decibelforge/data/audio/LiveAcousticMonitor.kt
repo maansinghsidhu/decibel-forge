@@ -32,6 +32,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -135,6 +136,8 @@ class LiveAcousticMonitor(
                     }.distinctUntilChanged()
                         .flatMapLatest { key ->
                             audioCaptureSource.observeFrames(key.mode, key.profile)
+                        }.catch { err ->
+                            _state.update { it.copy(statusNotice = err.message) }
                         }.collect { frame ->
                             processIncomingFrame(frame)
                         }
