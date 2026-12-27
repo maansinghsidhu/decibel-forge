@@ -326,31 +326,28 @@ class PlatformEntitlementRepository(
         billingClient.queryPurchasesAsync(params) { result, purchases ->
             deferred.complete(result to purchases)
         }
-        return withTimeoutOrNull(QUERY_TIMEOUT_MS) { deferred.await() }
-            ?: (
-                BillingResult
-                    .newBuilder()
-                    .setResponseCode(BillingClient.BillingResponseCode.ERROR)
-                    .build() to emptyList()
-                )
+        val fallback =
+            BillingResult
+                .newBuilder()
+                .setResponseCode(BillingClient.BillingResponseCode.ERROR)
+                .build() to emptyList<Purchase>()
+        return withTimeoutOrNull(QUERY_TIMEOUT_MS) { deferred.await() } ?: fallback
     }
 
     private suspend fun handlePurchasesUpdate(
         billingResult: BillingResult,
         purchases: List<Purchase>,
-    ): Boolean {
-        return when (billingResult.responseCode) {
-            BillingClient.BillingResponseCode.OK -> {
-                val epochNow = manualUpdateEpoch
-                applyPlayPurchases(purchases = purchases, allowRevoke = false, epochAtStart = epochNow)
-                tier.value == AppTier.PRO
-            }
-            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
-                refreshEntitlements()
-                tier.value == AppTier.PRO
-            }
-            else -> false
+    ): Boolean = when (billingResult.responseCode) {
+        BillingClient.BillingResponseCode.OK -> {
+            val epochNow = manualUpdateEpoch
+            applyPlayPurchases(purchases = purchases, allowRevoke = false, epochAtStart = epochNow)
+            tier.value == AppTier.PRO
         }
+        BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
+            refreshEntitlements()
+            tier.value == AppTier.PRO
+        }
+        else -> false
     }
 
     private suspend fun applyPlayPurchases(
