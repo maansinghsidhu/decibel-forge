@@ -304,9 +304,7 @@ class PlatformEntitlementRepository(
         _billingCatalog.update { it.copy(offersByProductId = collectedOffers) }
     }
 
-    private suspend fun queryTypeDetails(
-        products: List<QueryProductDetailsParams.Product>,
-    ): List<ProductDetails> {
+    private suspend fun queryTypeDetails(products: List<QueryProductDetailsParams.Product>): List<ProductDetails> {
         if (products.isEmpty()) return emptyList()
         val params = QueryProductDetailsParams.newBuilder().setProductList(products).build()
         val deferred = CompletableDeferred<List<ProductDetails>>()
@@ -334,27 +332,21 @@ class PlatformEntitlementRepository(
         return withTimeoutOrNull(QUERY_TIMEOUT_MS) { deferred.await() } ?: fallback
     }
 
-    private suspend fun handlePurchasesUpdate(
-        billingResult: BillingResult,
-        purchases: List<Purchase>,
-    ): Boolean = when (billingResult.responseCode) {
-        BillingClient.BillingResponseCode.OK -> {
-            val epochNow = manualUpdateEpoch
-            applyPlayPurchases(purchases = purchases, allowRevoke = false, epochAtStart = epochNow)
-            tier.value == AppTier.PRO
+    private suspend fun handlePurchasesUpdate(billingResult: BillingResult, purchases: List<Purchase>): Boolean =
+        when (billingResult.responseCode) {
+            BillingClient.BillingResponseCode.OK -> {
+                val epochNow = manualUpdateEpoch
+                applyPlayPurchases(purchases = purchases, allowRevoke = false, epochAtStart = epochNow)
+                tier.value == AppTier.PRO
+            }
+            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
+                refreshEntitlements()
+                tier.value == AppTier.PRO
+            }
+            else -> false
         }
-        BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
-            refreshEntitlements()
-            tier.value == AppTier.PRO
-        }
-        else -> false
-    }
 
-    private suspend fun applyPlayPurchases(
-        purchases: List<Purchase>,
-        allowRevoke: Boolean,
-        epochAtStart: Long,
-    ) {
+    private suspend fun applyPlayPurchases(purchases: List<Purchase>, allowRevoke: Boolean, epochAtStart: Long) {
         val matching =
             purchases.filter { purchase ->
                 purchase.products.any { it in SubscriptionPlanOption.allProductIds }

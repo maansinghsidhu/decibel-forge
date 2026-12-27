@@ -363,10 +363,7 @@ private fun SessionExportSection(
 }
 
 @Composable
-private fun ExportVerifiedBadgeCard(
-    lastExport: ExportedArtifact,
-    onShareArtifact: (ExportedArtifact) -> Unit,
-) {
+private fun ExportVerifiedBadgeCard(lastExport: ExportedArtifact, onShareArtifact: (ExportedArtifact) -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.tertiaryContainer,

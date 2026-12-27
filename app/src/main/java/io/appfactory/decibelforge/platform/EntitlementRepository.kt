@@ -16,10 +16,7 @@ enum class EntitlementSource {
 
 data class BillingPlanOption(val productId: String)
 
-data class BillingProductOffer(
-    val productId: String,
-    val formattedPrice: String,
-)
+data class BillingProductOffer(val productId: String, val formattedPrice: String)
 
 data class BillingCatalogState(
     val isStoreReady: Boolean = false,
