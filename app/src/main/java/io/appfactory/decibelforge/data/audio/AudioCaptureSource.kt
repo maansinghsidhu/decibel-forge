@@ -80,6 +80,15 @@ class AndroidAudioRecordSource(
             return@flow
         }
 
+        val hardwareFailed = streamMicrophoneFrames(audioRecord)
+        if (hardwareFailed && currentCoroutineContext().isActive) {
+            emitSimulatedStream(simulationProfile)
+        }
+    }.flowOn(Dispatchers.IO)
+
+    private suspend fun kotlinx.coroutines.flow.FlowCollector<AudioFrame>.streamMicrophoneFrames(
+        audioRecord: AudioRecord,
+    ): Boolean {
         val pcmBuffer = ShortArray(FRAME_SIZE)
         var hardwareFailed = false
         try {
@@ -103,7 +112,8 @@ class AndroidAudioRecordSource(
                                     timestampMs = System.currentTimeMillis(),
                                 ),
                             )
-                        } else if (readCount == AudioRecord.ERROR_DEAD_OBJECT ||
+                        } else if (
+                            readCount == AudioRecord.ERROR_DEAD_OBJECT ||
                             readCount == AudioRecord.ERROR_INVALID_OPERATION
                         ) {
                             hardwareFailed = true
@@ -125,10 +135,8 @@ class AndroidAudioRecordSource(
                 audioRecord.release()
             }
         }
-        if (hardwareFailed && currentCoroutineContext().isActive) {
-            emitSimulatedStream(simulationProfile)
-        }
-    }.flowOn(Dispatchers.IO)
+        return hardwareFailed
+    }
 
     private suspend fun kotlinx.coroutines.flow.FlowCollector<AudioFrame>.emitSimulatedStream(
         profile: SimulationProfile,
