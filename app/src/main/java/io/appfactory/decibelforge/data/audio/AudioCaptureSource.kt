@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
@@ -69,78 +70,71 @@ class AndroidAudioRecordSource(
         requestedMode: SignalSourceMode,
         simulationProfile: SimulationProfile,
     ): Flow<AudioFrame> = flow {
-        if (requestedMode == SignalSourceMode.SIMULATED || !hasMicrophonePermission()) {
-            emitSimulatedStream(simulationProfile)
-            return@flow
-        }
-
-        val audioRecord = createAudioRecord()
-        if (audioRecord == null) {
-            emitSimulatedStream(simulationProfile)
-            return@flow
-        }
-
-        val hardwareFailed = streamMicrophoneFrames(audioRecord)
-        if (hardwareFailed && currentCoroutineContext().isActive) {
+        val useMic = requestedMode == SignalSourceMode.MICROPHONE && hasMicrophonePermission()
+        val audioRecord = if (useMic) createAudioRecord() else null
+        val shouldFallback = audioRecord == null || streamMicrophoneFrames(audioRecord)
+        if (shouldFallback && currentCoroutineContext().isActive) {
             emitSimulatedStream(simulationProfile)
         }
     }.flowOn(Dispatchers.IO)
 
-    private suspend fun kotlinx.coroutines.flow.FlowCollector<AudioFrame>.streamMicrophoneFrames(
-        audioRecord: AudioRecord,
-    ): Boolean {
-        val pcmBuffer = ShortArray(FRAME_SIZE)
-        var hardwareFailed = false
-        try {
-            runCatching {
-                audioRecord.startRecording()
-                if (audioRecord.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
-                    hardwareFailed = true
-                } else {
-                    while (currentCoroutineContext().isActive) {
-                        val readCount = audioRecord.read(pcmBuffer, 0, FRAME_SIZE)
-                        if (readCount > 0) {
-                            val normalized =
-                                FloatArray(FRAME_SIZE) { i ->
-                                    if (i < readCount) pcmBuffer[i] / 32768.0f else 0f
-                                }
-                            emit(
-                                AudioFrame(
-                                    samples = normalized,
-                                    actualSourceMode = SignalSourceMode.MICROPHONE,
-                                    frameDurationMs = (readCount * 1000f) / SAMPLE_RATE_HZ,
-                                    timestampMs = System.currentTimeMillis(),
-                                ),
-                            )
-                        } else if (
-                            readCount == AudioRecord.ERROR_DEAD_OBJECT ||
-                            readCount == AudioRecord.ERROR_INVALID_OPERATION
-                        ) {
-                            hardwareFailed = true
-                            break
-                        } else {
-                            delay(SIMULATED_FRAME_DELAY_MS)
-                        }
-                    }
-                }
-            }.onFailure { err ->
-                if (err is CancellationException) throw err
-                hardwareFailed = true
+    private suspend fun FlowCollector<AudioFrame>.streamMicrophoneFrames(audioRecord: AudioRecord): Boolean = try {
+        runCatching {
+            audioRecord.startRecording()
+            if (audioRecord.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
+                readMicrophoneLoop(audioRecord)
+            } else {
+                true
             }
-        } finally {
-            runCatching {
-                if (audioRecord.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
-                    audioRecord.stop()
-                }
-                audioRecord.release()
-            }
+        }.getOrElse { err ->
+            if (err is CancellationException) throw err
+            true
         }
-        return hardwareFailed
+    } finally {
+        releaseAudioRecord(audioRecord)
     }
 
-    private suspend fun kotlinx.coroutines.flow.FlowCollector<AudioFrame>.emitSimulatedStream(
-        profile: SimulationProfile,
-    ) {
+    private suspend fun FlowCollector<AudioFrame>.readMicrophoneLoop(audioRecord: AudioRecord): Boolean {
+        val pcmBuffer = ShortArray(FRAME_SIZE)
+        while (currentCoroutineContext().isActive) {
+            val readCount = audioRecord.read(pcmBuffer, 0, FRAME_SIZE)
+            when {
+                readCount > 0 -> emitMicrophoneFrame(pcmBuffer, readCount)
+                isFatalReadError(readCount) -> return true
+                else -> delay(SIMULATED_FRAME_DELAY_MS)
+            }
+        }
+        return false
+    }
+
+    private fun isFatalReadError(readCount: Int): Boolean =
+        readCount == AudioRecord.ERROR_DEAD_OBJECT || readCount == AudioRecord.ERROR_INVALID_OPERATION
+
+    private suspend fun FlowCollector<AudioFrame>.emitMicrophoneFrame(pcmBuffer: ShortArray, readCount: Int) {
+        val normalized =
+            FloatArray(FRAME_SIZE) { i ->
+                if (i < readCount) pcmBuffer[i] / 32768.0f else 0f
+            }
+        emit(
+            AudioFrame(
+                samples = normalized,
+                actualSourceMode = SignalSourceMode.MICROPHONE,
+                frameDurationMs = (readCount * 1000f) / SAMPLE_RATE_HZ,
+                timestampMs = System.currentTimeMillis(),
+            ),
+        )
+    }
+
+    private fun releaseAudioRecord(audioRecord: AudioRecord) {
+        runCatching {
+            if (audioRecord.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
+                audioRecord.stop()
+            }
+            audioRecord.release()
+        }
+    }
+
+    private suspend fun FlowCollector<AudioFrame>.emitSimulatedStream(profile: SimulationProfile) {
         var frameIdx = 0
         while (currentCoroutineContext().isActive) {
             val samples = simulator.generateFrame(profile, frameIdx, FRAME_SIZE)
